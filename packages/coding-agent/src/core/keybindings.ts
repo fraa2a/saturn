@@ -169,6 +169,7 @@ const APP_KEYBINDINGS = {
 		defaultKeys: "shift+ctrl+o",
 		description: "Tree filter: cycle backward",
 	},
+	"app.agents.interrupt": { defaultKeys: "ctrl+x", description: "Agents panel: interrupt the selected agent" },
 } as const satisfies KeybindingDefinitions;
 
 export type AppKeybinding = keyof typeof APP_KEYBINDINGS;

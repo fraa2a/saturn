@@ -1,0 +1,334 @@
+// The second view of the panel: one agent's live conversation, manual scrolling, and an input line for `agent say`.
+
+import { Input, visibleWidth } from "@earendil-works/pi-tui";
+import type { Theme } from "../../modes/interactive/theme/theme.ts";
+import { clip, pad, wrap } from "./draw.ts";
+import {
+	agentElapsed,
+	agentName,
+	agentRuntime,
+	formatContext,
+	formatDuration,
+	formatTime,
+	statusLook,
+} from "./format.ts";
+import { INSTALL_URL } from "./list.ts";
+import { type LogSnapshot, LogStream } from "./log.ts";
+import type { CommandResult, Launch } from "./process.ts";
+import type { FeedAgent, LogEntry } from "./protocol.ts";
+
+export type SayFn = (session: string, message: string) => Promise<CommandResult>;
+
+const HEADER_WIDE = 56;
+
+export class AgentConversation {
+	readonly sessionId: string;
+	private readonly theme: Theme;
+	private readonly stream: LogStream;
+	private readonly say: SayFn;
+	private readonly onChange: () => void;
+	private readonly unsubscribe: () => void;
+	private readonly input: Input;
+
+	private scrollTop = 0;
+	private following = true;
+	private lastBodyHeight = 10;
+	private sending = false;
+	private sendError: string | null = null;
+	private disposed = false;
+
+	private cachedVersion = -1;
+	private cachedWidth = -1;
+	private cachedEnded: string | null | undefined = undefined;
+	private cachedLines: string[] = [];
+
+	constructor(sessionId: string, theme: Theme, launch: Launch, say: SayFn, onChange: () => void) {
+		this.sessionId = sessionId;
+		this.theme = theme;
+		this.say = say;
+		this.onChange = onChange;
+		this.stream = new LogStream(launch, sessionId);
+		this.input = new Input({
+			prompt: `${theme.fg("accent", ">")} `,
+			placeholder: "Message agent (Enter to send)",
+			placeholderStyle: (text) => theme.fg("dim", text),
+		});
+		this.unsubscribe = this.stream.subscribe(() => this.onChange());
+		this.stream.start();
+	}
+
+	snapshot(): LogSnapshot {
+		return this.stream.snapshot();
+	}
+
+	isFollowing(): boolean {
+		return this.following;
+	}
+
+	isSending(): boolean {
+		return this.sending;
+	}
+
+	getSendError(): string | null {
+		return this.sendError;
+	}
+
+	getInputValue(): string {
+		return this.input.getValue();
+	}
+
+	setFocused(focused: boolean): void {
+		this.input.focused = focused;
+	}
+
+	invalidate(): void {
+		this.cachedWidth = -1;
+		this.input.invalidate();
+	}
+
+	dispose(): void {
+		this.disposed = true;
+		this.unsubscribe();
+		this.stream.stop();
+	}
+
+	/** Scrolls the transcript by `delta` lines. Scrolling up detaches live follow; reaching the bottom re-attaches it. */
+	scroll(delta: number): void {
+		const maxScroll = Math.max(0, this.cachedLines.length - this.lastBodyHeight);
+		if (delta < 0) {
+			const base = this.following ? maxScroll : this.scrollTop;
+			this.scrollTop = Math.max(0, base + delta);
+			if (this.scrollTop < maxScroll) this.following = false;
+		} else if (delta > 0) {
+			if (this.following) return;
+			this.scrollTop = Math.min(maxScroll, this.scrollTop + delta);
+			if (this.scrollTop >= maxScroll) this.following = true;
+		}
+	}
+
+	scrollPage(direction: -1 | 1): void {
+		this.scroll(direction * Math.max(1, this.lastBodyHeight - 2));
+	}
+
+	scrollToTop(): void {
+		const maxScroll = Math.max(0, this.cachedLines.length - this.lastBodyHeight);
+		this.scrollTop = 0;
+		if (maxScroll > 0) this.following = false;
+	}
+
+	scrollToBottom(): void {
+		this.following = true;
+		this.scrollTop = Math.max(0, this.cachedLines.length - this.lastBodyHeight);
+	}
+
+	/** Passes text-editing input to the input line. Typing clears any prior send error. */
+	handleTextInput(data: string): void {
+		if (this.sending) return;
+		const before = this.input.getValue();
+		this.input.handleInput(data);
+		if (this.input.getValue() !== before) this.sendError = null;
+	}
+
+	/** Sends the current input via `agent say`. On failure, keeps the input text intact and records the reason. */
+	async submit(): Promise<void> {
+		if (this.sending) return;
+		const text = this.input.getValue().trim();
+		if (!text) return;
+		this.sending = true;
+		this.sendError = null;
+		this.onChange();
+
+		const result = await this.say(this.sessionId, text);
+		if (this.disposed) return;
+		this.sending = false;
+		if (result.kind === "ok") {
+			this.input.setValue("");
+			this.sendError = null;
+			this.following = true;
+			if (this.stream.snapshot().ended !== null || this.stream.snapshot().state.kind === "closed") {
+				this.stream.start();
+			}
+		} else {
+			// Keep the user's text untouched so they can retry or edit it.
+			this.sendError = result.message;
+		}
+		this.onChange();
+	}
+
+	/** Renders the compact agent metadata header (1-2 lines depending on width). */
+	renderHeader(agent: FeedAgent | undefined, width: number, now: number): string[] {
+		const theme = this.theme;
+		if (!agent) return [pad(` ${theme.bold(clip(this.sessionId, width - 2))} `, width)];
+		const look = statusLook(agent.status);
+		const state = theme.fg(look.color, `${look.mark} ${look.word}`);
+		const stateW = visibleWidth(state);
+		const elapsedSec = agentElapsed(agent, now);
+		const elapsed = elapsedSec === null ? "" : formatDuration(elapsedSec);
+		const context = formatContext(agent);
+		const runtime = agentRuntime(agent);
+		const metrics = [elapsed, context].filter(Boolean).join(" \u00b7 ");
+
+		if (width >= HEADER_WIDE) {
+			const rightW = metrics ? visibleWidth(metrics) + 2 : 0;
+			const titleW = Math.max(8, width - 2 - stateW - 2 - rightW - 1);
+			const title = pad(theme.bold(clip(agentName(agent), titleW)), titleW);
+			const line1 = metrics ? ` ${state}  ${title}  ${theme.fg("muted", metrics)} ` : ` ${state}  ${title} `;
+			const line2 = runtime ? `   ${theme.fg("dim", clip(runtime, width - 4))} ` : "";
+			return line2 ? [pad(line1, width), pad(line2, width)] : [pad(line1, width)];
+		}
+		const titleW = Math.max(6, width - 2 - stateW - 1 - 1);
+		const line1 = pad(` ${state} ${theme.bold(clip(agentName(agent), titleW))} `, width);
+		const meta = [metrics, runtime].filter(Boolean).join(" \u00b7 ");
+		return meta ? [line1, pad(` ${theme.fg("dim", clip(meta, width - 2))} `, width)] : [line1];
+	}
+
+	/** Renders exactly `height` lines of the scrollable transcript. */
+	renderTranscript(width: number, height: number, now: number): string[] {
+		this.lastBodyHeight = Math.max(1, height);
+		const snap = this.stream.snapshot();
+		if (snap.entries.length === 0) {
+			return this.fill(this.emptyLines(snap, width, now), height, width);
+		}
+		const lines = this.transcriptLines(snap, width);
+		const maxScroll = Math.max(0, lines.length - height);
+		if (this.following) {
+			this.scrollTop = maxScroll;
+		} else {
+			this.scrollTop = Math.max(0, Math.min(this.scrollTop, maxScroll));
+		}
+		return this.fill(lines.slice(this.scrollTop, this.scrollTop + height), height, width);
+	}
+
+	/** Renders the input line (plus one error/sending status line above it when relevant). */
+	renderInputLines(width: number): string[] {
+		const theme = this.theme;
+		const lines: string[] = [];
+		if (this.sendError !== null) {
+			lines.push(pad(` ${theme.fg("error", clip(`Send failed: ${this.sendError}`, width - 2))}`, width));
+		} else if (this.sending) {
+			lines.push(pad(` ${theme.fg("muted", "Sending...")}`, width));
+		}
+		const innerWidth = Math.max(4, width - 2);
+		const inputLine = this.input.render(innerWidth)[0] ?? "";
+		lines.push(` ${pad(inputLine, innerWidth)} `);
+		return lines;
+	}
+
+	/** Short note for the divider above the input (scroll state or reconnect status). */
+	dividerNote(now: number): string {
+		const snap = this.stream.snapshot();
+		const parts: string[] = [];
+		if (!this.following) parts.push("scroll paused");
+		if (snap.state.kind === "stopped") {
+			const wait = Math.max(1, Math.ceil((snap.state.retryAt - now * 1000) / 1000));
+			parts.push(`reconnecting in ${wait}s`);
+		}
+		return parts.join(" \u00b7 ");
+	}
+
+	private transcriptLines(snap: LogSnapshot, width: number): string[] {
+		if (this.cachedVersion === snap.version && this.cachedWidth === width && this.cachedEnded === snap.ended) {
+			return this.cachedLines;
+		}
+		const lines: string[] = [];
+		snap.entries.forEach((entry, index) => {
+			if (index > 0) lines.push("");
+			lines.push(...this.formatEntry(entry, width));
+		});
+		if (snap.ended !== null) {
+			lines.push("");
+			lines.push(pad(` ${this.theme.fg("dim", `Conversation ended (${snap.ended})`)}`, width));
+		}
+		this.cachedVersion = snap.version;
+		this.cachedWidth = width;
+		this.cachedEnded = snap.ended;
+		this.cachedLines = lines;
+		return lines;
+	}
+
+	private formatEntry(entry: LogEntry, width: number): string[] {
+		const theme = this.theme;
+		const time = formatTime(entry.at);
+		const timeSuffix = time ? `  ${theme.fg("dim", time)}` : "";
+		const bodyW = Math.max(8, width - 4);
+		switch (entry.kind) {
+			case "user": {
+				const header = ` ${theme.fg("accent", theme.bold("You"))}${timeSuffix}`;
+				const body = wrap(entry.text, bodyW).map((line) => `   ${theme.fg("userMessageText", line)}`);
+				return [header, ...body];
+			}
+			case "assistant": {
+				const header = ` ${theme.fg("text", theme.bold("Agent"))}${timeSuffix}`;
+				const body = wrap(entry.text, bodyW).map((line) => `   ${theme.fg("text", line)}`);
+				return [header, ...body];
+			}
+			case "tool": {
+				const name = entry.tool ?? "tool";
+				if (entry.ok === null) {
+					const first = ` ${theme.fg("accent", ">")} ${theme.bold(name)}${timeSuffix}`;
+					const body = entry.text ? wrap(entry.text, bodyW).map((line) => `   ${theme.fg("muted", line)}`) : [];
+					return [first, ...body];
+				}
+				const status = entry.ok
+					? theme.fg("success", `\u2713 ${name} ok`)
+					: theme.fg("error", `\u2715 ${name} failed`);
+				const first = ` ${status}${timeSuffix}`;
+				const color = entry.ok ? "toolOutput" : "error";
+				const body = entry.text ? wrap(entry.text, bodyW).map((line) => `   ${theme.fg(color, line)}`) : [];
+				return [first, ...body];
+			}
+			case "notice": {
+				const body = wrap(entry.text, Math.max(8, width - 4));
+				return body.map((line, i) => ` ${i === 0 ? theme.fg("dim", "\u00b7") : " "} ${theme.fg("muted", line)}`);
+			}
+			case "error": {
+				const body = wrap(entry.text, Math.max(8, width - 4));
+				return body.map((line, i) => ` ${i === 0 ? theme.fg("error", "\u2715") : " "} ${theme.fg("error", line)}`);
+			}
+		}
+	}
+
+	private emptyLines(snap: LogSnapshot, width: number, now: number): string[] {
+		const theme = this.theme;
+		const say = (text: string) => wrap(text, Math.max(10, width - 4)).map((line) => `  ${line}`);
+		if (snap.ended !== null) {
+			return ["", ...say(theme.fg("muted", `No messages (${snap.ended}).`))];
+		}
+		switch (snap.state.kind) {
+			case "missing":
+				return [
+					"",
+					...say(theme.fg("warning", "AgentMesh is not installed.")),
+					"",
+					...say(theme.fg("muted", `Install from ${INSTALL_URL}`)),
+				];
+			case "old":
+				return [
+					"",
+					...say(theme.fg("warning", "This AgentMesh is too old: it has no agent log command.")),
+					"",
+					...say(theme.fg("muted", `Update from ${INSTALL_URL}`)),
+				];
+			case "stopped": {
+				const wait = Math.max(1, Math.ceil((snap.state.retryAt - now * 1000) / 1000));
+				return [
+					"",
+					...say(theme.fg("warning", `Log stream stopped (${snap.state.reason}).`)),
+					"",
+					...say(theme.fg("muted", `Reconnecting in ${wait}s...`)),
+				];
+			}
+			case "connecting":
+			case "closed":
+				return ["", ...say(theme.fg("muted", "Loading conversation..."))];
+			case "live":
+				return ["", ...say(theme.fg("muted", "No messages yet."))];
+		}
+	}
+
+	private fill(lines: string[], height: number, width: number): string[] {
+		const out = lines.slice(0, height).map((line) => pad(line, width));
+		while (out.length < height) out.push(" ".repeat(width));
+		return out;
+	}
+}
