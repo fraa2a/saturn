@@ -58,9 +58,9 @@ import {
 import chalk from "chalk";
 import { spawn } from "child_process";
 import {
+	APP_DISPLAY_NAME,
 	APP_NAME,
 	APP_TITLE,
-	CONFIG_DIR_NAME,
 	detectInstallChange,
 	getAgentDir,
 	getAuthPath,
@@ -87,6 +87,7 @@ import {
 import { formatCacheWarmingStatus, formatCacheWarmingUsage } from "../../core/cache-warmer.ts";
 import { type CrashRecord, findExtensionStackMatches, recordCrash, takeUnnotifiedCrash } from "../../core/crash-log.ts";
 import { DEFAULT_THINKING_LEVEL, THINKING_LEVEL_OPTIONS } from "../../core/defaults.ts";
+import { IS_OFFICIAL_PI } from "../../core/distribution.ts";
 import type {
 	AutocompleteProviderFactory,
 	EditorFactory,
@@ -113,6 +114,7 @@ import {
 } from "../../core/model-resolver.ts";
 import { CredentialSynchronizationError } from "../../core/model-runtime.ts";
 import { DefaultPackageManager } from "../../core/package-manager.ts";
+import { PROJECT_CONFIG_DIRS_LABEL } from "../../core/project-config.ts";
 import { findMatchingProviders } from "../../core/provider-matching.ts";
 import { RADIUS_PROVIDER_ID } from "../../core/radius.ts";
 import { planRadiusMcpServer } from "../../core/radius-mcp.ts";
@@ -1385,8 +1387,8 @@ export class InteractiveMode {
 			const when = new Date(crash.timestamp).toLocaleString();
 			this.showWarning(
 				crash.kind === "terminal_lost"
-					? `${APP_NAME} exited on ${when} because its terminal went away (${crash.message}). Use /resume to continue that session.`
-					: `${APP_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`,
+					? `${APP_DISPLAY_NAME} exited on ${when} because its terminal went away (${crash.message}). Use /resume to continue that session.`
+					: `${APP_DISPLAY_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`,
 			);
 		}
 
@@ -1484,7 +1486,7 @@ export class InteractiveMode {
 		}
 
 		if (extendedKeysFormat === "xterm") {
-			return "tmux extended-keys-format is xterm. Pi works best with csi-u. Add `set -g extended-keys-format csi-u` to ~/.tmux.conf and restart tmux.";
+			return `tmux extended-keys-format is xterm. ${APP_DISPLAY_NAME} works best with csi-u. Add \`set -g extended-keys-format csi-u\` to ~/.tmux.conf and restart tmux.`;
 		}
 
 		return undefined;
@@ -1518,6 +1520,7 @@ export class InteractiveMode {
 		}
 		if (newEntries.length > 0) {
 			this.settingsManager.setLastChangelogVersion(VERSION);
+			if (!IS_OFFICIAL_PI) return undefined;
 			return newEntries.map((e) => normalizeChangelogLinks(e.content, e)).join("\n\n");
 		}
 
@@ -2407,7 +2410,9 @@ export class InteractiveMode {
 	}
 
 	private crashReportInstructions(): string {
-		const resume = this.session.sessionFile ? `run \`${APP_NAME} -r\` to resume the session, then` : "start pi and";
+		const resume = this.session.sessionFile
+			? `run \`${APP_NAME} -r\` to resume the session, then`
+			: `start ${APP_DISPLAY_NAME} and`;
 		return `To report this crash: ${resume} run /bug. The crash details are attached automatically.`;
 	}
 
@@ -2417,7 +2422,12 @@ export class InteractiveMode {
 		this.chatContainer.addChild(
 			new ThemedText(
 				() =>
-					theme.fg("muted", `If this looks like a ${APP_NAME} bug, use /bug to send a report to the developers.`),
+					theme.fg(
+						"muted",
+						IS_OFFICIAL_PI
+							? `If this looks like a ${APP_NAME} bug, use /bug to send a report to the developers.`
+							: `If this looks like a ${APP_DISPLAY_NAME} bug, use /bug to save a report.`,
+					),
 				this.outputPad,
 				0,
 			),
@@ -2444,12 +2454,12 @@ export class InteractiveMode {
 		this.installChangeWarningShown = true;
 		const cause =
 			change.kind === "updated"
-				? `${APP_NAME} was updated to ${change.version} while this session was running (${VERSION})`
-				: `The ${APP_NAME} installation this session runs from was removed or replaced`;
+				? `${APP_DISPLAY_NAME} was updated to ${change.version} while this session was running (${VERSION})`
+				: `The ${APP_DISPLAY_NAME} installation this session runs from was removed or replaced`;
 		const resumeCommand = formatResumeCommand(this.sessionManager);
 		const restart = resumeCommand
 			? `Restart with \`${resumeCommand}\` to continue this session.`
-			: `Restart ${APP_NAME}.`;
+			: `Restart ${APP_DISPLAY_NAME}.`;
 		this.showWarning(`${cause}. Features that load code on demand can fail until restart. ${restart}`);
 		return true;
 	}
@@ -4567,7 +4577,7 @@ export class InteractiveMode {
 				() =>
 					theme.fg(
 						"warning",
-						`This project is not trusted. Project ${CONFIG_DIR_NAME} resources and packages are ignored. Use /trust to save a trust decision, then restart pi.`,
+						`This project is not trusted. Project ${PROJECT_CONFIG_DIRS_LABEL} resources and packages are ignored. Use /trust to save a trust decision, then restart ${APP_DISPLAY_NAME}.`,
 					),
 				1,
 				0,
@@ -4729,7 +4739,7 @@ export class InteractiveMode {
 		try {
 			this.ui.stop();
 		} catch {}
-		console.error(`${APP_NAME} exiting due to uncaughtException:`);
+		console.error(`${APP_DISPLAY_NAME} exiting due to uncaughtException:`);
 		console.error(error);
 		const extensionHint = this.getCrashExtensionHint(error);
 		if (extensionHint) console.error(`\n${extensionHint}`);
@@ -5705,7 +5715,7 @@ export class InteractiveMode {
 					trustStore.setMany(selection.updates);
 					done();
 					this.showStatus(
-						`Saved trust decision: ${selection.trusted ? "trusted" : "untrusted"}. Restart ${APP_NAME} for this to take effect.`,
+						`Saved trust decision: ${selection.trusted ? "trusted" : "untrusted"}. Restart ${APP_DISPLAY_NAME} for this to take effect.`,
 					);
 				},
 				onCancel: () => {
@@ -6601,7 +6611,7 @@ export class InteractiveMode {
 			`${providerOption.name} setup`,
 		);
 		dialog.showInfo(
-			`${providerOption.method?.name ?? "Authentication"} is configured outside ${APP_NAME}.`,
+			`${providerOption.method?.name ?? "Authentication"} is configured outside ${APP_DISPLAY_NAME}.`,
 			[],
 			true,
 		);
@@ -7211,7 +7221,8 @@ export class InteractiveMode {
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder());
-		this.chatContainer.addChild(new ThemedText(() => theme.bold(theme.fg("accent", "What's New")), 1, 0));
+		const title = IS_OFFICIAL_PI ? "What's New" : "Changelog of Pi";
+		this.chatContainer.addChild(new ThemedText(() => theme.bold(theme.fg("accent", title)), 1, 0));
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(this.createChangelogMarkdown(changelogMarkdown, 1, 1));
 		this.chatContainer.addChild(new DynamicBorder());

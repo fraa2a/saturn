@@ -11,6 +11,7 @@ import chalk from "chalk";
 import { APP_NAME, CONFIG_DIR_NAME } from "../../config.ts";
 import { validateMcpServerConfig } from "../../core/mcp-servers.ts";
 import { ModelRuntime } from "../../core/model-runtime.ts";
+import { projectConfigPath } from "../../core/project-config.ts";
 import { ProjectTrustStore } from "../../core/trust-manager.ts";
 import { openBrowser } from "../../utils/open-browser.ts";
 import { questionTerminal } from "../../utils/terminal-question.ts";
@@ -231,7 +232,7 @@ export async function runMcpCommand(args: string[], options: McpCommandOptions):
 		return 0;
 	}
 
-	const projectConfig = join(options.cwd, CONFIG_DIR_NAME, "mcp.json");
+	const projectConfig = projectConfigPath(options.cwd, "mcp.json");
 	if (command === "add" || command === "remove") {
 		return command === "add"
 			? add(rest, projectConfig, options, log, error)
@@ -564,7 +565,9 @@ async function list(
 		return failed ? 1 : 0;
 	}
 	if (reports.length === 0 && loaded.errors.length === 0) {
-		log(`No MCP servers configured. Add them to ${join(options.agentDir, "mcp.json")} or .pi/mcp.json.`);
+		log(
+			`No MCP servers configured. Add them to ${join(options.agentDir, "mcp.json")} or ${CONFIG_DIR_NAME}/mcp.json.`,
+		);
 	}
 	for (const report of reports) {
 		const state =

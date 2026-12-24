@@ -52,6 +52,7 @@ export default defineConfig({
 			"packages/codemode",
 			"packages/coding-agent",
 			"packages/coding-agent/vitest.isolated.config.ts",
+			"packages/coding-agent/vitest.saturn.config.ts",
 			"packages/env",
 			"packages/mcp",
 			"packages/schema",

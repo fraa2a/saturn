@@ -1,5 +1,6 @@
 import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+import { piIdentity } from "./test/saturn/pi-identity.mjs";
 import baseConfig, { isolatedTestFiles, SHARED_WORKER_SETUP, workspaceSourcePaths } from "../../vitest.base.ts";
 
 // The tests share workers (`isolate: false`): a module the files import is evaluated once per worker instead of once
@@ -10,7 +11,7 @@ const ROOT = fileURLToPath(new URL(".", import.meta.url));
 // Vitest's default include, as this project uses it.
 export const ISOLATED = isolatedTestFiles(ROOT, ["**/*.{test,spec}.?(c|m)[jt]s?(x)"]);
 
-export const shared = mergeConfig(
+export const base = mergeConfig(
 	baseConfig,
 	defineConfig({
 		test: {
@@ -40,6 +41,17 @@ export const shared = mergeConfig(
 				{ find: /^@mariozechner\/pi-tui$/, replacement: workspaceSourcePaths.tuiIndex },
 			],
 		},
+	}),
+);
+
+const PI_IDENTITY_PRELOAD = ["--import", new URL("./test/saturn/pi-identity-preload.mjs", import.meta.url).href];
+
+// Pi's tests run with Pi's identity; Saturn's own are in vitest.saturn.config.ts.
+export const shared = mergeConfig(
+	base,
+	defineConfig({
+		plugins: [piIdentity()],
+		test: { exclude: ["test/saturn/**"], execArgv: PI_IDENTITY_PRELOAD, env: { NODE_OPTIONS: PI_IDENTITY_PRELOAD.join(" ") } },
 	}),
 );
 
