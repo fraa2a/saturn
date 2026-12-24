@@ -328,7 +328,7 @@ export class AgentsPanel implements Component, Focusable {
 				: null;
 		const compact = inner < 54;
 		const footer = this.footerLine(inner, [
-			["tui.select.up", "move"],
+			["tui.select.up", "move", "tui.select.down"],
 			["tui.select.confirm", "open"],
 			["app.agents.interrupt", compact ? "stop" : "interrupt"],
 			[["app.interrupt", "tui.select.cancel"], "close"],
@@ -354,7 +354,7 @@ export class AgentsPanel implements Component, Focusable {
 		const inputLines = conv.renderInputLines(inner);
 		const compact = inner < 54;
 		const footer = this.footerLine(inner, [
-			["tui.select.up", "scroll"],
+			["tui.select.up", "scroll", "tui.select.down"],
 			["tui.input.submit", "send"],
 			["app.agents.interrupt", compact ? "stop" : "interrupt"],
 			[["app.interrupt", "tui.select.cancel"], "back"],

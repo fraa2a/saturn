@@ -87,17 +87,20 @@ export function boxBottom(theme: Theme, width: number): string {
 	return theme.fg("border", `\u2570${"\u2500".repeat(inner)}\u256f`);
 }
 
-export type Hint = [keybinding: Keybinding | Keybinding[], label: string];
+/** One action: its first key that is set, and for a pair such as up and down the other direction's key. */
+export type Hint = [keybinding: Keybinding | Keybinding[], label: string, opposite?: Keybinding];
 
 /** "key label" pairs for the keys the user has set, joined with dots; actions without a key are left out. */
 export function hintLine(theme: Theme, keybindings: KeybindingsManager, hints: Hint[], width: number): string {
 	const compact = width < 54;
 	const parts: string[] = [];
-	for (const [ids, label] of hints) {
+	for (const [ids, label, opposite] of hints) {
 		const key = [ids].flat().flatMap((id) => keybindings.getKeys(id))[0];
 		if (key === undefined) continue;
 		const keyLabel = formatKeyText(key);
-		const shortKey = compact && keyLabel === "escape" ? "esc" : keyLabel;
+		const oppositeKey = opposite && keybindings.getKeys(opposite)[0];
+		const pair = oppositeKey ? `${keyLabel}/${formatKeyText(oppositeKey)}` : keyLabel;
+		const shortKey = compact && keyLabel === "escape" ? "esc" : pair;
 		parts.push(`${theme.fg("muted", shortKey)} ${theme.fg("dim", label)}`);
 	}
 	return pad(` ${clip(parts.join(theme.fg("dim", " \u00b7 ")), Math.max(0, width - 2))}`, width);
