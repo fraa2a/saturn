@@ -59,16 +59,16 @@ export const LIGHT_PALETTE: LogoPalette = {
 };
 
 /** Radii of the ring parts relative to the planet: inner edge, the dark division and the outer edge. */
-const RING_INNER = 1.32;
+const RING_INNER = 1.35;
 const DIVISION_INNER = 1.86;
 const DIVISION_OUTER = 1.98;
-const RING_OUTER = 2.25;
+const RING_OUTER = 2.2;
 /** Resting pose: rotation of the drawing and the sine of the angle the viewer sees the ring plane at. */
-const REST_ROLL = -0.2;
-const REST_TILT = 0.3;
+const REST_ROLL = -0.25;
+const REST_TILT = 0.2;
 /** Starting pose, before the ring swings open. */
 const START_ROLL = 0.32;
-const START_TILT = 0.1;
+const START_TILT = 0.14;
 /** Turns the ring spins while it opens. */
 const SPIN = 1.25;
 /** Direction of the sunlight in view space (x right, y down, z towards the viewer), normalized. */
@@ -212,8 +212,8 @@ function planetLight(u: number, v: number, pose: Pose): number {
 	const diffuse = Math.max(0, u * su + v * sv + z * sz);
 	// Height along the planet's axis, which stands upright on the ring plane.
 	const latitude = -v * pose.cosTilt + z * pose.tilt;
-	const bands = 0.2 * Math.cos(latitude * 7.5) + (Math.abs(latitude) > 0.75 ? -0.12 : 0);
-	return 0.2 + 0.68 * diffuse + bands;
+	const bands = 0.2 * Math.cos(latitude * 7.5) + (Math.abs(latitude) > 0.75 ? -0.06 : 0);
+	return 0.3 + 0.58 * diffuse + bands;
 }
 
 function normalize(x: number, y: number, z: number): [number, number, number] {
