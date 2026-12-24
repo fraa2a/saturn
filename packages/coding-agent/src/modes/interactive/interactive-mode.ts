@@ -207,6 +207,7 @@ import { getModelSearchPenalty, getModelSearchText } from "./model-search.ts";
 import { ProgramResumeReporter } from "./program-resume-reporter.ts";
 import { type BlockedStatus, dialogBlockedStatus, ProgramStatusReporter } from "./program-status-reporter.ts";
 import { shareSession } from "./session-share.ts";
+import { createStartupHeader } from "./startup-header.ts";
 import {
 	getAvailableThemes,
 	getAvailableThemesWithPaths,
@@ -1242,7 +1243,12 @@ export class InteractiveMode {
 				0,
 			);
 			if (showLogo) header.onLogoClick = (column, row) => playPiLogo3d(this.renderer, column, row);
-			this.builtInHeader = header;
+			this.builtInHeader =
+				createStartupHeader({
+					tui: this.ui,
+					keyHelp: expandedInstructions,
+					expanded: this.getStartupExpansionState(),
+				}) ?? header;
 
 			// Setup UI layout
 			this.headerContainer.addChild(new Spacer(1));
