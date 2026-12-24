@@ -85,6 +85,7 @@ import {
 } from "./provider-composer.ts";
 import { withPersonalizedCatalog, withRemoteCatalog } from "./remote-catalog-provider.ts";
 import { RuntimeCredentials } from "./runtime-credentials.ts";
+import { applyProviderPolicy, getSignInOffMessage } from "./saturn-provider-policy.ts";
 import {
 	createVirtualModel,
 	findLatestResponse,
@@ -105,6 +106,8 @@ interface ModelRuntimeSnapshot {
 	available: readonly Model<Api>[];
 	configuredProviders: ReadonlySet<string>;
 	storedProviders: ReadonlySet<string>;
+	/** Providers whose stored account sign-in Saturn does not use. */
+	ignoredProviders: ReadonlySet<string>;
 	auth: ReadonlyMap<string, AuthCheck | undefined>;
 }
 
@@ -190,6 +193,7 @@ export class ModelRuntime implements Models {
 		available: [],
 		configuredProviders: new Set(),
 		storedProviders: new Set(),
+		ignoredProviders: new Set(),
 		auth: new Map(),
 	};
 	private availabilityRefreshSeq = 0;
@@ -209,6 +213,10 @@ export class ModelRuntime implements Models {
 		modelNetworkEnabled: boolean,
 	) {
 		this.credentials = credentials;
+		credentials.ignoreStored(
+			(providerId, type) =>
+				type === "oauth" && getSignInOffMessage(providerId) !== undefined && !this.hasPluginSignIn(providerId),
+		);
 		this.config = config;
 		this.modelsPath = modelsPath;
 		this.modelNetworkEnabled = modelNetworkEnabled;
@@ -301,6 +309,21 @@ export class ModelRuntime implements Models {
 		]);
 	}
 
+	/** Whether a plugin brings its own sign-in for the provider; Saturn's provider policy leaves those alone. */
+	private hasPluginSignIn(providerId: string): boolean {
+		return (
+			this.nativeExtensionProviders.has(providerId) || this.extensionProviders.get(providerId)?.oauth !== undefined
+		);
+	}
+
+	private getBaseProvider(providerId: string): Provider | undefined {
+		const builtin = this.builtins.get(providerId);
+		if (!builtin || this.hasPluginSignIn(providerId)) {
+			return this.nativeExtensionProviders.get(providerId) ?? builtin;
+		}
+		return applyProviderPolicy(builtin);
+	}
+
 	/** Returns the provider without virtual models, or undefined when only virtual models define it. */
 	private recomposeProvider(providerId: string): Provider | undefined {
 		const provider = this.composeProvider(providerId);
@@ -313,7 +336,7 @@ export class ModelRuntime implements Models {
 
 	/** The provider without virtual models, or undefined when nothing defines it. */
 	private composeProvider(providerId: string): Provider | undefined {
-		const base = this.nativeExtensionProviders.get(providerId) ?? this.builtins.get(providerId);
+		const base = this.getBaseProvider(providerId);
 		const extension = this.extensionProviders.get(providerId);
 		if (!this.config.getProvider(providerId) && !extension) {
 			// No overlays: use the builtin untouched so its auth/login/stream behavior is exact.
@@ -348,7 +371,7 @@ export class ModelRuntime implements Models {
 
 	private async runAvailabilityRefresh(seq: number, errorSeq: number, signal: AbortSignal): Promise<void> {
 		const providers = this.models.getProviders();
-		const [available, checks, credentials] = await Promise.all([
+		const [available, checks, allCredentials, credentials] = await Promise.all([
 			this.models.getAvailable(undefined, { signal }),
 			Promise.all(
 				providers.map(
@@ -358,10 +381,12 @@ export class ModelRuntime implements Models {
 					],
 				),
 			),
+			this.credentials.listAll({ signal }),
 			this.credentials.list({ signal }),
 		]);
 		if (seq !== this.availabilityRefreshSeq) return;
 		const auth = new Map(checks);
+		const storedProviders = new Set(credentials.map((entry) => entry.providerId));
 		const configuredProviders = new Set(
 			checks
 				.filter((entry): entry is [string, AuthCheck] => entry[1] !== undefined)
@@ -371,7 +396,10 @@ export class ModelRuntime implements Models {
 			all: [...this.models.getModels()],
 			available: [...available],
 			configuredProviders,
-			storedProviders: new Set(credentials.map((entry) => entry.providerId)),
+			storedProviders,
+			ignoredProviders: new Set(
+				allCredentials.map((entry) => entry.providerId).filter((providerId) => !storedProviders.has(providerId)),
+			),
 			auth,
 		};
 		if (errorSeq === this.availabilityErrorSeq) this.availabilityError = undefined;
@@ -439,6 +467,7 @@ export class ModelRuntime implements Models {
 			else storedProviders.delete(providerId);
 			const others = this.snapshot.available.filter((model) => model.provider !== providerId);
 			this.snapshot = {
+				...this.snapshot,
 				...this.filteredCatalog([...others, ...available]),
 				configuredProviders,
 				storedProviders,
@@ -684,6 +713,16 @@ export class ModelRuntime implements Models {
 
 	listCredentials(options?: AuthOperationOptions): Promise<readonly CredentialInfo[]> {
 		return this.credentials.list(options);
+	}
+
+	/** Every stored credential, also those of account sign-ins Saturn does not use, so that they can be removed. */
+	listAllCredentials(options?: AuthOperationOptions): Promise<readonly CredentialInfo[]> {
+		return this.credentials.listAll(options);
+	}
+
+	/** Providers whose stored account sign-in Saturn does not use, as of the last availability check. */
+	getIgnoredProviders(): ReadonlySet<string> {
+		return this.snapshot.ignoredProviders;
 	}
 
 	getProviderAuthStatus(providerId: string): AuthStatus {
@@ -992,7 +1031,11 @@ export class ModelRuntime implements Models {
 		configuredStatus: AuthStatus | undefined,
 		type: AuthType,
 	): void {
-		if (!this.snapshot.storedProviders.has(providerId) && !configuredStatus?.configured) return;
+		// A plugin with its own sign-in uses the stored credential that Saturn's built-in provider ignores.
+		const stored =
+			this.snapshot.storedProviders.has(providerId) ||
+			(this.snapshot.ignoredProviders.has(providerId) && this.hasPluginSignIn(providerId));
+		if (!stored && !configuredStatus?.configured) return;
 		const configuredProviders = new Set(this.snapshot.configuredProviders).add(providerId);
 		const auth = new Map(this.snapshot.auth);
 		// Never clobber a real check result.

@@ -5,6 +5,7 @@ import { CredentialSynchronizationError, type ModelRuntime } from "../core/model
 import { findMatchingProviders } from "../core/provider-matching.ts";
 import { RADIUS_PROVIDER_ID } from "../core/radius.ts";
 import { planRadiusMcpServer } from "../core/radius-mcp.ts";
+import { getSignInOffMessage } from "../core/saturn-provider-policy.ts";
 import { addMcpServerConfig } from "../extensions/mcp/config.ts";
 import { displayUrl, webUrl } from "../utils/web-url.ts";
 
@@ -44,6 +45,11 @@ export async function runAuthLogin(args: string[], options: AuthLoginOptions): P
 	const { providerRef } = request;
 
 	const provider = findMatchingProviders(modelRuntime.getProviders(), providerRef)[0];
+	const signInOff = getSignInOffMessage(provider?.id ?? providerRef);
+	if (!provider && signInOff) {
+		terminal.error(signInOff);
+		return 1;
+	}
 	if (!provider) {
 		const loginProviders = modelRuntime
 			.getProviders()
@@ -64,6 +70,7 @@ export async function runAuthLogin(args: string[], options: AuthLoginOptions): P
 		terminal.error(authType.message);
 		return 1;
 	}
+	if (signInOff && !request.apiKey) terminal.write(signInOff);
 	const signedInLabel = provider.auth.oauth?.signedInLabel ?? `Logged in to ${provider.name}`;
 	try {
 		await modelRuntime.login(

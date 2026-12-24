@@ -108,6 +108,7 @@ import { createCompactionSummaryMessage, createCustomMessage } from "../../core/
 import {
 	defaultModelPerProvider,
 	findExactModelReferenceMatch,
+	findInitialModel,
 	findProviderDefault,
 	resolveModelScopeFromModels,
 } from "../../core/model-resolver.ts";
@@ -117,6 +118,7 @@ import { findMatchingProviders } from "../../core/provider-matching.ts";
 import { RADIUS_PROVIDER_ID } from "../../core/radius.ts";
 import { planRadiusMcpServer } from "../../core/radius-mcp.ts";
 import type { ResourceDiagnostic } from "../../core/resource-loader.ts";
+import { getSignInOffMessage } from "../../core/saturn-provider-policy.ts";
 import {
 	formatMissingSessionCwdPrompt,
 	getMissingSessionCwdOptions,
@@ -6227,7 +6229,7 @@ export class InteractiveMode {
 	}
 
 	private async getLogoutProviderOptions(): Promise<AuthSelectorProvider[]> {
-		return (await this.session.modelRuntime.listCredentials({ signal: AbortSignal.timeout(15_000) }))
+		return (await this.session.modelRuntime.listAllCredentials({ signal: AbortSignal.timeout(15_000) }))
 			.map(({ providerId, type }): AuthSelectorProvider => {
 				const provider = this.session.modelRuntime.getProvider(providerId);
 				return {
@@ -6259,6 +6261,12 @@ export class InteractiveMode {
 				this.showLoginAuthTypeSelector(providerOptions);
 				return;
 			}
+		}
+
+		const signInOff = providerOptions.length === 0 ? getSignInOffMessage(providerRef) : undefined;
+		if (signInOff) {
+			this.showError(signInOff);
+			return;
 		}
 
 		this.showLoginProviderSelector(undefined, providerRef);
@@ -6438,7 +6446,8 @@ export class InteractiveMode {
 							providerOption.authType === "oauth"
 								? `Logged out of ${providerOption.name}`
 								: `Removed stored API key for ${providerOption.name}. Environment variables and models.json config are unchanged.`;
-						this.showStatus(message);
+						const replacement = await this.replaceModelWithoutCredentials();
+						this.showStatus(replacement ? `${message.replace(/\.$/, "")}. ${replacement}` : message);
 					} catch (error: unknown) {
 						const message = error instanceof Error ? error.message : String(error);
 						this.showError(
@@ -6457,6 +6466,24 @@ export class InteractiveMode {
 			);
 			return { component: selector, focus: selector, dispose: () => selector.dispose() };
 		});
+	}
+
+	/** Switch from a model whose provider lost its credentials to a connected one, and describe the outcome. */
+	private async replaceModelWithoutCredentials(): Promise<string | undefined> {
+		const { model: current, modelRuntime } = this.session;
+		if (!current || isUnknownModel(current) || modelRuntime.hasConfiguredAuth(current.provider)) return undefined;
+		const { model } = await findInitialModel({
+			scopedModels: [],
+			isContinuing: true,
+			defaultProvider: this.settingsManager.getDefaultProvider(),
+			defaultModelId: this.settingsManager.getDefaultModel(),
+			modelRuntime,
+		});
+		if (!model) return "No other provider is connected. Use /login to connect one.";
+		await this.session.setModel(model, { persist: false });
+		this.footer.invalidate();
+		this.updateEditorBorderColor();
+		return `Now using ${model.provider}/${model.id}.`;
 	}
 
 	private async completeProviderAuthentication(
@@ -6478,8 +6505,12 @@ export class InteractiveMode {
 		const provider = session.modelRuntime.getProvider(providerId);
 		const accountDefault = !!provider?.getDefaultModelId;
 		const defaultModelId = hasDefaultModelProvider(providerId) ? defaultModelPerProvider[providerId] : undefined;
+		// Without credentials for the current model, a new sign-in brings the model to continue with.
+		const needsModel =
+			isUnknownModel(previousModel) ||
+			(previousModel !== undefined && !session.modelRuntime.hasConfiguredAuth(previousModel.provider));
 		const deferSelection =
-			isUnknownModel(previousModel) &&
+			needsModel &&
 			(isLlamaCpp ||
 				(accountDefault && provider.refreshModels !== undefined) ||
 				(defaultModelId !== undefined &&
@@ -6490,7 +6521,7 @@ export class InteractiveMode {
 			let selectedModel: Model<any> | undefined;
 			let selectionStatus: string | undefined;
 			let selectionError: string | undefined;
-			if (isUnknownModel(previousModel)) {
+			if (needsModel) {
 				const availableModels = this.session.modelRuntime.getAvailableSnapshot();
 				const providerModels = availableModels.filter((model) => model.provider === providerId);
 				if (isLlamaCpp) {
@@ -6623,6 +6654,9 @@ export class InteractiveMode {
 			},
 			providerName,
 		);
+
+		const signInOff = getSignInOffMessage(providerId);
+		if (signInOff) dialog.showDetails([theme.fg("text", signInOff)]);
 
 		if (providerId === "amazon-bedrock") {
 			dialog.showDetails([
