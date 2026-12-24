@@ -280,7 +280,8 @@ function importSettings(copy: CopyContext, selected: ReadonlySet<PiImportGroupId
 					if (added.length === 0) continue;
 					settings[name] = [...list, ...added];
 				} else if (own === undefined) {
-					settings[name] = value;
+					// A quiet Pi hides its long resource listing. Saturn's "header" does that too and keeps the logo.
+					settings[name] = name === "quietStartup" && value === true ? "header" : value;
 				} else {
 					result.kept.push(`setting ${name}`);
 					continue;

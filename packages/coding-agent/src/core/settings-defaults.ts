@@ -25,7 +25,7 @@ export const SETTINGS_DEFAULTS = {
 		},
 	},
 	hideThinkingBlock: false,
-	quietStartup: false,
+	quietStartup: "header",
 	theme: "saturn-light/saturn-dark",
 	defaultProjectTrust: "ask",
 	collapseChangelog: false,

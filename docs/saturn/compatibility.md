@@ -55,6 +55,7 @@ At the first interactive start, when `~/.pi/agent` exists and Saturn has not bee
 
 - It copies, and never changes `~/.pi`.
 - Files and settings Saturn already has are kept, and named at the end. Lists of packages and resource paths are joined.
+- `quietStartup: true` becomes `"header"`: the listing stays hidden, and the logo shows.
 - `npm` and `git` packages are copied as a whole, and only when Saturn has none.
 - Links that point inside `~/.pi/agent` point to the copy instead.
 - Credentials are off by default. Many providers replace the refresh token at each renewal, so of two programs that share one sign-in, one can be signed out. Signing in again with `/login` avoids it.
@@ -66,6 +67,7 @@ At the first interactive start, when `~/.pi/agent` exists and Saturn has not bee
 | `update` of the program itself, `PI_SELF_UPDATE_COMMAND` | Off, with a message: it would install Pi over Saturn. Updating packages and model catalogs works |
 | Notice of new versions | Off: it announces Pi's releases |
 | What's new at startup | Off. `/changelog` shows Pi's changelog, under that name |
+| Startup | Shows the header with its own logo and not the list of loaded resources (`quietStartup` is `"header"` by default, `false` brings the list back). The themes `saturn-dark` and `saturn-light` are the default |
 | `/bug` | Saves a zip archive in the current directory. The upload to Pi's developers is off |
 | First-time setup and analytics choice | Off, as Pi does for every fork |
 
