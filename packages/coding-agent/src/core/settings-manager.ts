@@ -783,7 +783,7 @@ export class SettingsManager {
 	getThemeSetting(): string | undefined {
 		const value = this.settings.theme;
 		if (typeof value === "string") return value;
-		return undefined;
+		return SETTINGS_DEFAULTS.theme;
 	}
 
 	getTheme(): string | undefined {

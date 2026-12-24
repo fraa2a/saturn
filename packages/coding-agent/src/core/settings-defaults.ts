@@ -26,6 +26,7 @@ export const SETTINGS_DEFAULTS = {
 	},
 	hideThinkingBlock: false,
 	quietStartup: false,
+	theme: "saturn-light/saturn-dark",
 	defaultProjectTrust: "ask",
 	collapseChangelog: false,
 	enableAnalytics: false,

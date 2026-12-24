@@ -2,6 +2,7 @@ import type { CredentialStore } from "@earendil-works/pi-ai";
 import { resolveCliModel } from "../core/model-resolver.ts";
 import { ModelRuntime } from "../core/model-runtime.ts";
 import { InMemoryCodingAgentModelsStore } from "../core/models-store.ts";
+import { getSignInOffMessage } from "../core/saturn-provider-policy.ts";
 import type { Args } from "./args.ts";
 import { AuthCommandError, getAuthCredential, validateAuthCommandArgs } from "./auth-command.ts";
 
@@ -59,7 +60,7 @@ export async function getProviderCredential(
 	options: { refresh: boolean },
 ): Promise<string | undefined> {
 	const credential = await credentials.read(providerId);
-	if (!options.refresh && credential?.type === "oauth") return credential.access;
+	if (!options.refresh && credential?.type === "oauth" && !getSignInOffMessage(providerId)) return credential.access;
 	return getAuthCredential(await modelRuntime.getAuth(providerId));
 }
 

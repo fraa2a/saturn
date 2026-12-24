@@ -1,6 +1,6 @@
-import { type ClientIdentity, PI_ATTRIBUTION } from "@earendil-works/pi-ai";
+import type { ClientIdentity } from "@earendil-works/pi-ai";
 import type { GoogleAiUltraClient } from "@earendil-works/pi-ai/providers/google-ai-ultra";
-import { VERSION } from "../config.ts";
+import { getSaturnIdentity } from "./saturn-provider-policy.ts";
 
 /**
  * pi's Google `Desktop app` OAuth client for the Google AI Ultra plan. Pi Roam signs in with the same client and keeps
@@ -14,15 +14,7 @@ export const PI_GOOGLE_AI_ULTRA_CLIENT: GoogleAiUltraClient = {
 	clientSecret: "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",
 };
 
-/**
- * How pi's requests identify it to providers: a detailed `User-Agent` with pi's version, and attribution to pi as a
- * CLI agent.
- */
-export function getClientIdentity(): ClientIdentity {
-	return {
-		userAgent: "detailed",
-		version: VERSION,
-		client: "pi-coding-agent",
-		attribution: PI_ATTRIBUTION,
-	};
+/** How a request for `model` identifies the app to its provider. */
+export function getClientIdentity(model: { provider: string; api: string }): ClientIdentity {
+	return getSaturnIdentity(model);
 }

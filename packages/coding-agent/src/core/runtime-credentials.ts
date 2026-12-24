@@ -1,4 +1,10 @@
-import type { AuthOperationOptions, Credential, CredentialInfo, CredentialStore } from "@earendil-works/pi-ai";
+import type {
+	AuthOperationOptions,
+	AuthType,
+	Credential,
+	CredentialInfo,
+	CredentialStore,
+} from "@earendil-works/pi-ai";
 
 /** Async credential store overlay for non-persistent runtime API keys. */
 export class RuntimeCredentials implements CredentialStore {
@@ -7,8 +13,15 @@ export class RuntimeCredentials implements CredentialStore {
 	/** Modifications not yet written or failed, for example an OAuth refresh. */
 	private readonly pendingModifications = new Set<Promise<void>>();
 
+	/** Stored credentials that are kept on disk but never used. */
+	private isIgnored: (providerId: string, type: AuthType) => boolean = () => false;
+
 	constructor(store: CredentialStore) {
 		this.store = store;
+	}
+
+	ignoreStored(isIgnored: (providerId: string, type: AuthType) => boolean): void {
+		this.isIgnored = isIgnored;
 	}
 
 	setRuntimeApiKey(providerId: string, apiKey: string): void {
@@ -26,10 +39,17 @@ export class RuntimeCredentials implements CredentialStore {
 	async read(providerId: string, options?: AuthOperationOptions): Promise<Credential | undefined> {
 		options?.signal?.throwIfAborted();
 		const override = this.overrides.get(providerId);
-		return override ? { type: "api_key", key: override } : this.store.read(providerId, options);
+		if (override) return { type: "api_key", key: override };
+		const stored = await this.store.read(providerId, options);
+		return stored && !this.isIgnored(providerId, stored.type) ? stored : undefined;
 	}
 
 	async list(options?: AuthOperationOptions): Promise<readonly CredentialInfo[]> {
+		return (await this.listAll(options)).filter((entry) => !this.isIgnored(entry.providerId, entry.type));
+	}
+
+	/** Like `list()`, with the ignored credentials, so that they can be removed. */
+	async listAll(options?: AuthOperationOptions): Promise<readonly CredentialInfo[]> {
 		const entries = new Map((await this.store.list(options)).map((entry) => [entry.providerId, entry]));
 		options?.signal?.throwIfAborted();
 		for (const providerId of this.overrides.keys()) {

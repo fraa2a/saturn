@@ -14,6 +14,7 @@ import { minimatch } from "minimatch";
 import { isValidThinkingLevel } from "../cli/args.ts";
 import { DEFAULT_THINKING_LEVEL } from "./defaults.ts";
 import type { ModelRuntime } from "./model-runtime.ts";
+import { getSignInOffMessage } from "./saturn-provider-policy.ts";
 
 /** Default chat model IDs for providers with built-in chat models. */
 export const defaultModelPerProvider: Partial<Record<KnownProvider, string>> = {
@@ -471,7 +472,9 @@ export function resolveCliModel(options: {
 		return {
 			model: undefined,
 			warning: undefined,
-			error: `Unknown provider "${cliProvider}". Use --list-models to see available providers/models.`,
+			error:
+				getSignInOffMessage(cliProvider) ??
+				`Unknown provider "${cliProvider}". Use --list-models to see available providers/models.`,
 		};
 	}
 
@@ -624,7 +627,12 @@ export async function findInitialModel(options: {
 		model = await restore(previous.provider, previous.modelId);
 		if (!model) warnings.push(`Could not restore model ${previous.provider}/${previous.modelId}.`);
 	}
-	if (!model && defaultProvider && defaultModelId) model = await restore(defaultProvider, defaultModelId);
+	if (!model && defaultProvider && defaultModelId) {
+		model = await restore(defaultProvider, defaultModelId);
+		if (!model && !(previous?.provider === defaultProvider && previous.modelId === defaultModelId)) {
+			warnings.push(`The default model ${defaultProvider}/${defaultModelId} is not available.`);
+		}
+	}
 
 	if (!model) {
 		const byProvider = Map.groupBy(modelRuntime.getAvailableSnapshot(), (entry) => entry.provider);
