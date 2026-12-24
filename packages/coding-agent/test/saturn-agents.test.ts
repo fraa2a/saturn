@@ -417,20 +417,52 @@ describe("agentmesh conversation scrolling and failed send preservation", () => 
 		conv.dispose();
 	});
 
-	it("deduplicates replayed entries by sequence number and restarts on say after end", async () => {
+	it("deduplicates replayed entries by sequence number and keeps full history beyond 5000 entries", () => {
 		const { launch, procs } = createFakeLauncher();
-		const log = new LogStream(launch, "s-1");
+		const conv = new AgentConversation(
+			"s-long",
+			theme,
+			launch,
+			async () => ({ kind: "ok" }),
+			() => {},
+		);
+
+		const total = 5500;
+		for (let i = 1; i <= total; i++) {
+			procs[0]!.emitLine(
+				JSON.stringify({
+					type: "entry",
+					n: i,
+					at: null,
+					kind: "assistant",
+					text: `Msg ${i}`,
+					tool: null,
+					ok: null,
+				}),
+			);
+		}
+		// Replay the beginning (as happens on reconnect): entries stay deduplicated and complete.
+		procs[0]!.emitLine(
+			JSON.stringify({ type: "entry", n: 1, at: null, kind: "assistant", text: "Msg 1", tool: null, ok: null }),
+		);
+		expect(conv.snapshot().entries).toHaveLength(total);
+		expect(conv.snapshot().entries[0]?.text).toBe("Msg 1");
+		expect(conv.snapshot().entries[total - 1]?.text).toBe(`Msg ${total}`);
+
+		// Latest entry is shown while following, and scrolling to the top reaches entry 1.
+		expect(conv.renderTranscript(60, 6, 2000).join("\n")).toContain(`Msg ${total}`);
+		conv.scrollToTop();
+		expect(conv.renderTranscript(60, 6, 2000).join("\n")).toContain("Msg 1");
+		conv.dispose();
+
+		const log = new LogStream(launch, "s-end");
 		log.start();
-		procs[0]!.emitLine(
+		procs[1]!.emitLine(
 			JSON.stringify({ type: "entry", n: 1, at: null, kind: "user", text: "hi", tool: null, ok: null }),
 		);
-		procs[0]!.emitLine(
-			JSON.stringify({ type: "entry", n: 1, at: null, kind: "user", text: "hi", tool: null, ok: null }),
-		);
-		expect(log.snapshot().entries).toHaveLength(1);
-		procs[0]!.emitLine(JSON.stringify({ type: "end", status: "idle" }));
+		procs[1]!.emitLine(JSON.stringify({ type: "end", status: "idle" }));
 		expect(log.snapshot().ended).toBe("idle");
-		expect(procs[0]!.stopped).toBe(true);
+		expect(procs[1]!.stopped).toBe(true);
 		log.stop();
 	});
 });

@@ -11,18 +11,27 @@ export interface LogSnapshot {
 	ended: string | null;
 	/** Grows with every change to the entries. */
 	version: number;
+	/** Grows only when an earlier entry is replaced or inserted out of order (not on append). */
+	resetVersion: number;
 }
 
-/** Entries kept, the newest. A log longer than this loses its start in the panel, not in AgentMesh. */
-export const MAX_ENTRIES = 5000;
-
 type Listener = () => void;
+
+function entriesEqual(a: LogEntry, b: LogEntry): boolean {
+	return a.n === b.n && a.at === b.at && a.kind === b.kind && a.text === b.text && a.tool === b.tool && a.ok === b.ok;
+}
 
 export class LogStream {
 	private readonly stream: ReconnectingStream;
 	private readonly listeners = new Set<Listener>();
-	private current: LogSnapshot = { state: { kind: "closed" }, entries: [], ended: null, version: 0 };
-	// Changed in place; `version` tells readers it changed.
+	private current: LogSnapshot = {
+		state: { kind: "closed" },
+		entries: [],
+		ended: null,
+		version: 0,
+		resetVersion: 0,
+	};
+	// Changed in place; `version` and `resetVersion` tell readers what changed.
 	private entries: LogEntry[] = [];
 
 	constructor(launch: Launch, session: string) {
@@ -53,8 +62,14 @@ export class LogStream {
 	private receive(line: string): void {
 		const message = parseLogLine(line);
 		if (message.kind === "entry") {
-			this.place(message.entry);
-			this.publish({ ended: null, entries: this.entries, version: this.current.version + 1 });
+			const outcome = this.place(message.entry);
+			if (outcome === "unchanged" && this.current.ended === null) return;
+			this.publish({
+				ended: null,
+				entries: this.entries,
+				version: this.current.version + 1,
+				resetVersion: outcome === "rewrite" ? this.current.resetVersion + 1 : this.current.resetVersion,
+			});
 		} else if (message.kind === "end") {
 			this.publish({ ended: message.status ?? "ended" });
 			this.stream.stop();
@@ -62,12 +77,28 @@ export class LogStream {
 	}
 
 	// A new connection replays the whole conversation, so an entry with a known number replaces the old one.
-	private place(entry: LogEntry): void {
-		let index = this.entries.length;
-		while (index > 0 && this.entries[index - 1]!.n > entry.n) index--;
-		if (index > 0 && this.entries[index - 1]!.n === entry.n) this.entries[index - 1] = entry;
-		else this.entries.splice(index, 0, entry);
-		if (this.entries.length > MAX_ENTRIES) this.entries.splice(0, this.entries.length - MAX_ENTRIES);
+	// Fast-path O(1) append for live streaming; binary search O(log N) for replay or out-of-order entries.
+	private place(entry: LogEntry): "appended" | "rewrite" | "unchanged" {
+		const len = this.entries.length;
+		if (len === 0 || this.entries[len - 1]!.n < entry.n) {
+			this.entries.push(entry);
+			return "appended";
+		}
+		let lo = 0;
+		let hi = len - 1;
+		while (lo <= hi) {
+			const mid = (lo + hi) >>> 1;
+			const midN = this.entries[mid]!.n;
+			if (midN === entry.n) {
+				if (entriesEqual(this.entries[mid]!, entry)) return "unchanged";
+				this.entries[mid] = entry;
+				return "rewrite";
+			}
+			if (midN < entry.n) lo = mid + 1;
+			else hi = mid - 1;
+		}
+		this.entries.splice(lo, 0, entry);
+		return "rewrite";
 	}
 
 	private publish(change: Partial<LogSnapshot>): void {

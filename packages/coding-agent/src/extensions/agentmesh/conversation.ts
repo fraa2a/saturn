@@ -38,8 +38,11 @@ export class AgentConversation {
 	private disposed = false;
 
 	private cachedVersion = -1;
+	private cachedResetVersion = -1;
+	private cachedEntryCount = 0;
 	private cachedWidth = -1;
 	private cachedEnded: string | null | undefined = undefined;
+	private cachedEntryLines: string[] = [];
 	private cachedLines: string[] = [];
 
 	constructor(sessionId: string, theme: Theme, launch: Launch, say: SayFn, onChange: () => void) {
@@ -230,20 +233,32 @@ export class AgentConversation {
 		if (this.cachedVersion === snap.version && this.cachedWidth === width && this.cachedEnded === snap.ended) {
 			return this.cachedLines;
 		}
-		const lines: string[] = [];
-		snap.entries.forEach((entry, index) => {
-			if (index > 0) lines.push("");
-			lines.push(...this.formatEntry(entry, width));
-		});
-		if (snap.ended !== null) {
-			lines.push("");
-			lines.push(pad(` ${this.theme.fg("dim", `Conversation ended (${snap.ended})`)}`, width));
+		const canAppend =
+			this.cachedWidth === width &&
+			this.cachedResetVersion === snap.resetVersion &&
+			this.cachedEntryCount <= snap.entries.length;
+		if (!canAppend) {
+			this.cachedEntryLines = [];
+			this.cachedEntryCount = 0;
 		}
+		for (let i = this.cachedEntryCount; i < snap.entries.length; i++) {
+			if (i > 0) this.cachedEntryLines.push("");
+			this.cachedEntryLines.push(...this.formatEntry(snap.entries[i]!, width));
+		}
+		this.cachedEntryCount = snap.entries.length;
+		this.cachedResetVersion = snap.resetVersion;
 		this.cachedVersion = snap.version;
 		this.cachedWidth = width;
 		this.cachedEnded = snap.ended;
-		this.cachedLines = lines;
-		return lines;
+		this.cachedLines =
+			snap.ended === null
+				? this.cachedEntryLines
+				: [
+						...this.cachedEntryLines,
+						"",
+						pad(` ${this.theme.fg("dim", `Conversation ended (${snap.ended})`)}`, width),
+					];
+		return this.cachedLines;
 	}
 
 	private formatEntry(entry: LogEntry, width: number): string[] {
