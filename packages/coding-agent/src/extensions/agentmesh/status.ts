@@ -2,23 +2,16 @@
 
 import type { Theme } from "../../modes/interactive/theme/theme.ts";
 import { clip } from "./draw.ts";
-import { agentName, busiestAgent, countWorking, statusLook } from "./format.ts";
+import { agentName, busiestAgent, countWorking, isOpenRun, statusLook } from "./format.ts";
 import type { FeedAgent, FeedRun } from "./protocol.ts";
+
+export { isOpenRun };
 
 export type RunCommandAction = "start" | "end" | "none";
 
 const RUN_START = /\bagentmesh(?:\.exe|\.cmd)?\s+(?:run\s+(?:start|attach)|agent\s+start)\b/i;
+const RUN_ATTACH_ID = /\bagentmesh(?:\.exe|\.cmd)?\s+run\s+attach\s+(?!-)([^\s;&|"'`]+)/i;
 const RUN_END = /\bagentmesh(?:\.exe|\.cmd)?\s+run\s+end\b/i;
-const CLOSED_RUN_STATUSES = new Set([
-	"done",
-	"completed",
-	"ended",
-	"closed",
-	"cancelled",
-	"canceled",
-	"failed",
-	"stopped",
-]);
 
 /** Tells whether a shell command started/attached an AgentMesh run or ended one. */
 export function detectRunCommand(command: string): RunCommandAction {
@@ -27,9 +20,15 @@ export function detectRunCommand(command: string): RunCommandAction {
 	return "none";
 }
 
+/** Extracts an explicit run id from `agentmesh run attach <id>`, or null when none was named. */
+export function detectAttachedRunId(command: string): string | null {
+	const match = RUN_ATTACH_ID.exec(command);
+	return match?.[1] ?? null;
+}
+
 /** True when at least one run from the feed is still open. */
 export function hasOpenRun(runs: readonly FeedRun[]): boolean {
-	return runs.some((run) => run.status === null || !CLOSED_RUN_STATUSES.has(run.status.toLowerCase()));
+	return runs.some(isOpenRun);
 }
 
 /** One quiet line saying how many agents work and what the busiest does, or null when none works. */

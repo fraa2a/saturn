@@ -1,8 +1,22 @@
-// The two JSON-line formats of `agentmesh feed` and `agentmesh agent log`, parsed into plain data.
+// The JSON-line formats of `agentmesh` (`feed`, `agent log`, `chat providers`, `chat start`), parsed into plain data.
 
 import { cleanLine, cleanMultiline } from "./text.ts";
 
 export type AgentStatus = "waiting" | "running" | "idle" | "failed" | "interrupted";
+
+export interface ChatProvider {
+	name: string;
+	label: string;
+	ready: boolean;
+	reason: string | null;
+	models: string[];
+}
+
+export interface StartedChat {
+	session: string;
+	provider: string;
+	model: string | null;
+}
 
 export interface FeedRun {
 	id: string;
@@ -157,5 +171,53 @@ export function parseLogLine(line: string): LogMessage {
 			tool: text(wire.tool),
 			ok: typeof wire.ok === "boolean" ? wire.ok : null,
 		},
+	};
+}
+
+function strings(value: unknown): string[] {
+	if (!Array.isArray(value)) return [];
+	const out: string[] = [];
+	const seen = new Set<string>();
+	for (const item of value) {
+		const cleaned = text(item);
+		if (cleaned !== null && !seen.has(cleaned)) {
+			seen.add(cleaned);
+			out.push(cleaned);
+		}
+	}
+	return out;
+}
+
+/** One JSON line from `agentmesh chat providers`, or null if malformed. */
+export function parseChatProviders(line: string): ChatProvider[] | null {
+	const wire = parseObject(line);
+	if (wire === null || !Array.isArray(wire.providers)) return null;
+	const providers: ChatProvider[] = [];
+	for (const item of objects(wire.providers)) {
+		const name = text(item.name);
+		if (name === null) continue;
+		const ready = typeof item.ready === "boolean" ? item.ready : false;
+		providers.push({
+			name,
+			label: text(item.label) ?? name,
+			ready,
+			reason: text(item.reason),
+			models: strings(item.models),
+		});
+	}
+	return providers;
+}
+
+/** One JSON line from `agentmesh chat start`, or null if malformed. */
+export function parseChatStart(line: string): StartedChat | null {
+	const wire = parseObject(line);
+	if (wire === null) return null;
+	const session = text(wire.session);
+	const provider = text(wire.provider);
+	if (session === null || provider === null) return null;
+	return {
+		session,
+		provider,
+		model: text(wire.model),
 	};
 }

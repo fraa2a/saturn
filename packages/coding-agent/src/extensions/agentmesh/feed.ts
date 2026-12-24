@@ -8,6 +8,8 @@ export interface FeedSnapshot {
 	state: StreamState;
 	runs: readonly FeedRun[];
 	agents: readonly FeedAgent[];
+	/** Grows with every `agents` message received from the live feed; 0 before the first one. */
+	version: number;
 }
 
 type Listener = () => void;
@@ -17,7 +19,7 @@ export class Feed {
 	private readonly stream: ReconnectingStream;
 	private readonly listeners = new Set<Listener>();
 	private holders = 0;
-	private current: FeedSnapshot = { state: { kind: "closed" }, runs: [], agents: [] };
+	private current: FeedSnapshot = { state: { kind: "closed" }, runs: [], agents: [], version: 0 };
 
 	constructor(launch: Launch) {
 		this.stream = new ReconnectingStream(launch, ["feed"], {
@@ -57,12 +59,19 @@ export class Feed {
 
 	private close(): void {
 		this.stream.stop();
-		this.update({ state: { kind: "closed" }, runs: [], agents: [] });
+		this.update({ state: { kind: "closed" }, runs: [], agents: [], version: 0 });
 	}
 
 	private receive(line: string): void {
 		const message = parseFeedLine(line);
-		if (message.kind === "agents") this.update({ ...this.current, runs: message.runs, agents: message.agents });
+		if (message.kind === "agents") {
+			this.update({
+				...this.current,
+				runs: message.runs,
+				agents: message.agents,
+				version: this.current.version + 1,
+			});
+		}
 	}
 
 	private update(snapshot: FeedSnapshot): void {

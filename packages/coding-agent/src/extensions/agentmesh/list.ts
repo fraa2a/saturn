@@ -7,14 +7,18 @@ import type { FeedSnapshot } from "./feed.ts";
 import {
 	agentElapsed,
 	agentName,
+	agentProgramLabel,
 	agentRuntime,
 	formatContext,
 	formatDuration,
 	groupAgents,
+	isChatAgent,
+	isOpenRun,
+	type RunGroup,
 	STATUS_WORD_WIDTH,
 	statusLook,
 } from "./format.ts";
-import type { FeedAgent, FeedRun } from "./protocol.ts";
+import type { FeedAgent } from "./protocol.ts";
 
 export const INSTALL_URL = "https://github.com/fraa2a/AgentMesh";
 
@@ -25,12 +29,14 @@ const MARK_WIDTH = 2 + STATUS_WORD_WIDTH;
 /** Selection and scrolling of the list. The selection is an agent id, so a reorder does not move it. */
 export class AgentList {
 	private readonly theme: Theme;
+	private readonly preferOpenRun: boolean;
 	private selectedId: string | null = null;
 	private scrollTop = 0;
 	private order: string[] = [];
 
-	constructor(theme: Theme) {
+	constructor(theme: Theme, preferOpenRun = false) {
 		this.theme = theme;
+		this.preferOpenRun = preferOpenRun;
 	}
 
 	selected(snapshot: FeedSnapshot): FeedAgent | undefined {
@@ -62,7 +68,7 @@ export class AgentList {
 		groups.forEach((group, index) => {
 			if (index > 0) lines.push(" ".repeat(width));
 			const groupStart = lines.length;
-			lines.push(this.runHeader(group.run, width));
+			lines.push(this.groupHeader(group, width));
 			if (group.agents.length === 0) {
 				lines.push(pad(`   ${this.theme.fg("dim", "No agents yet")}`, width));
 			}
@@ -87,8 +93,20 @@ export class AgentList {
 
 	/** Makes the selection an agent that exists, and keeps the order the keys move through. */
 	private sync(snapshot: FeedSnapshot): void {
-		this.order = groupAgents(snapshot.runs, snapshot.agents).flatMap((group) => group.agents.map((a) => a.id));
-		if (this.selectedId === null || !this.order.includes(this.selectedId)) this.selectedId = this.order[0] ?? null;
+		const groups = groupAgents(snapshot.runs, snapshot.agents);
+		this.order = groups.flatMap((group) => group.agents.map((a) => a.id));
+		if (this.selectedId === null || !this.order.includes(this.selectedId)) {
+			if (this.preferOpenRun) {
+				const openRunAgent = groups.find(
+					(group) => group.kind === "run" && group.run !== null && isOpenRun(group.run) && group.agents.length > 0,
+				)?.agents[0];
+				if (openRunAgent) {
+					this.selectedId = openRunAgent.id;
+					return;
+				}
+			}
+			this.selectedId = this.order[0] ?? null;
+		}
 	}
 
 	private fill(lines: string[], height: number, width: number): string[] {
@@ -140,10 +158,24 @@ export class AgentList {
 		}
 	}
 
-	private runHeader(run: FeedRun | null, width: number): string {
+	private groupHeader(group: RunGroup, width: number): string {
 		const theme = this.theme;
-		const title = run === null ? "Other agents" : (run.title ?? run.id);
-		const note = run === null ? "" : [run.project, run.status].filter(Boolean).join(" \u00b7 ");
+		let title: string;
+		let note = "";
+		switch (group.kind) {
+			case "run": {
+				const run = group.run!;
+				title = run.title ?? run.id;
+				note = [run.project, run.status].filter(Boolean).join(" \u00b7 ");
+				break;
+			}
+			case "chats":
+				title = "Chats";
+				break;
+			case "other":
+				title = "Other agents";
+				break;
+		}
 		if (!note) return pad(` ${theme.bold(clip(title, width - 2))}`, width);
 		const maxNote = Math.max(0, Math.min(note.length, Math.floor(width * 0.4)));
 		const fittedNote = clip(note, maxNote);
@@ -157,7 +189,9 @@ export class AgentList {
 		const elapsedSeconds = agentElapsed(agent, now);
 		const elapsed = elapsedSeconds === null ? "" : formatDuration(elapsedSeconds);
 		const context = formatContext(agent);
-		const runtime = agentRuntime(agent);
+		const runtime = isChatAgent(agent)
+			? [agentProgramLabel(agent), agent.model].filter(Boolean).join(" \u00b7 ")
+			: agentRuntime(agent);
 		const cursor = selected ? theme.fg("accent", "\u203a") : " ";
 		const what = agent.activity ?? agent.error;
 		const whatStyled = what === null ? "" : theme.fg(agent.activity === null ? "error" : "muted", what);

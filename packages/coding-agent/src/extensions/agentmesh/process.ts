@@ -1,9 +1,12 @@
-// Runs `agentmesh` commands: long ones that print JSON lines, short ones that print nothing. Children end with Saturn.
+// Runs `agentmesh` commands: streaming JSON lines, short actions, and JSON responses. Children end with Saturn.
 
 import { type ChildProcess, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { StringDecoder } from "node:string_decoder";
 import { spawnProcess } from "../../utils/child-process.ts";
+import { type ChatProvider, parseChatProviders, parseChatStart, type StartedChat } from "./protocol.ts";
 import { cleanLine } from "./text.ts";
 
 export type ExitResult = { kind: "missing" } | { kind: "exited"; code: number | null; stderr: string };
@@ -23,10 +26,35 @@ export type Launch = (args: string[], handlers: ProcessHandlers) => LaunchedProc
 
 export type CommandResult = { kind: "ok" } | { kind: "failed"; message: string };
 
+export type ChatProvidersResult =
+	| { kind: "ok"; providers: ChatProvider[] }
+	| { kind: "missing" }
+	| { kind: "old" }
+	| { kind: "failed"; message: string };
+
+export interface StartChatOptions {
+	provider: string;
+	model: string | null;
+	cwd: string;
+	prompt: string;
+}
+
+export type StartChatResult =
+	| { kind: "ok"; chat: StartedChat }
+	| { kind: "missing" }
+	| { kind: "old" }
+	| { kind: "failed"; message: string };
+
+/** What the command line of AgentMesh says when a subcommand or option does not exist. */
+export const UNKNOWN_COMMAND =
+	/no such (command|option)|unknown (command|option)|invalid choice|unrecognized arguments/i;
+
 const COMMAND = "agentmesh";
 const STOP_GRACE_MS = 1000;
 const COMMAND_TIMEOUT_MS = 30_000;
+const PROBE_TIMEOUT_MS = 5000;
 const STDERR_LIMIT = 8192;
+const STDOUT_LIMIT = 65_536;
 
 const children = new Set<ChildProcess>();
 let exitHookInstalled = false;
@@ -162,4 +190,126 @@ export function sayToAgent(session: string, message: string): Promise<CommandRes
 /** Interrupts the current turn of an agent. */
 export function interruptAgent(session: string): Promise<CommandResult> {
 	return runAgentmesh(["agent", "interrupt", session]);
+}
+
+type JsonCommandResult =
+	| { kind: "ok"; stdout: string }
+	| { kind: "missing" }
+	| { kind: "old" }
+	| { kind: "failed"; message: string };
+
+function runAgentmeshJson(args: string[]): Promise<JsonCommandResult> {
+	return new Promise((resolve) => {
+		const child = start(args);
+		const stderr = collectStderr(child);
+		const outDecoder = new StringDecoder("utf8");
+		let stdout = "";
+		child.stdout?.on("data", (chunk: Buffer) => {
+			if (stdout.length < STDOUT_LIMIT) stdout += outDecoder.write(chunk);
+		});
+		const timer = setTimeout(() => {
+			killTree(child);
+			settle({ kind: "failed", message: "AgentMesh did not answer in time" });
+		}, COMMAND_TIMEOUT_MS);
+		timer.unref();
+		child.stdin?.end();
+		let settled = false;
+		const settle = (result: JsonCommandResult) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			resolve(result);
+		};
+		child.once("error", (error: NodeJS.ErrnoException) => {
+			if (error.code === "ENOENT") settle({ kind: "missing" });
+			else settle({ kind: "failed", message: error.message });
+		});
+		child.once("close", (code) => {
+			stdout += outDecoder.end();
+			if (code === 0) {
+				settle({ kind: "ok", stdout });
+				return;
+			}
+			const errText = stderr();
+			if (UNKNOWN_COMMAND.test(errText)) {
+				settle({ kind: "old" });
+				return;
+			}
+			settle({ kind: "failed", message: summarizeStderr(errText, code) });
+		});
+	});
+}
+
+function firstJsonLine(stdout: string): string {
+	for (const raw of stdout.split("\n")) {
+		const trimmed = raw.trim();
+		if (trimmed) return trimmed;
+	}
+	return "";
+}
+
+/** Lists chat programs, their readiness and models via `agentmesh chat providers`. */
+export async function listChatProviders(): Promise<ChatProvidersResult> {
+	const result = await runAgentmeshJson(["chat", "providers"]);
+	if (result.kind !== "ok") return result;
+	const providers = parseChatProviders(firstJsonLine(result.stdout));
+	if (providers === null) return { kind: "failed", message: "AgentMesh returned an invalid provider list" };
+	return { kind: "ok", providers };
+}
+
+/** Starts a direct chat via `agentmesh chat start`, passing the prompt through a temporary file. */
+export async function startChat(options: StartChatOptions): Promise<StartChatResult> {
+	let dir: string;
+	let promptFile: string;
+	try {
+		dir = mkdtempSync(join(tmpdir(), "saturn-chat-"));
+		promptFile = join(dir, "prompt.txt");
+		writeFileSync(promptFile, options.prompt, { encoding: "utf8", mode: 0o600 });
+	} catch (error) {
+		return {
+			kind: "failed",
+			message: error instanceof Error ? error.message : "Could not write temporary prompt file",
+		};
+	}
+	try {
+		const args = ["chat", "start", "--provider", options.provider];
+		if (options.model) args.push("--model", options.model);
+		if (options.cwd) args.push("--path", options.cwd);
+		args.push("--prompt-file", promptFile);
+		const result = await runAgentmeshJson(args);
+		if (result.kind !== "ok") return result;
+		const chat = parseChatStart(firstJsonLine(result.stdout));
+		if (chat === null) return { kind: "failed", message: "AgentMesh returned an invalid chat response" };
+		return { kind: "ok", chat };
+	} finally {
+		try {
+			rmSync(dir, { recursive: true, force: true });
+		} catch {}
+	}
+}
+
+/** Checks whether the `agentmesh` command is installed on PATH (false only on ENOENT). */
+export function isAgentmeshAvailable(): Promise<boolean> {
+	return new Promise((resolve) => {
+		const child = start(["--version"]);
+		const timer = setTimeout(() => {
+			killTree(child);
+			settle(true);
+		}, PROBE_TIMEOUT_MS);
+		timer.unref();
+		child.stdout?.resume();
+		child.stderr?.resume();
+		child.stdin?.end();
+		let settled = false;
+		const settle = (available: boolean) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			resolve(available);
+		};
+		child.once("error", (error: NodeJS.ErrnoException) => {
+			settle(error.code !== "ENOENT");
+		});
+		child.once("close", () => settle(true));
+	});
 }
