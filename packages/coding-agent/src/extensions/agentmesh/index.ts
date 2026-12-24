@@ -1,49 +1,19 @@
-// Built-in Saturn extension for AgentMesh: `/agents`, `/chat`, `/agentmesh`, quiet status line, and run wake notices.
+// Built-in Saturn extension for AgentMesh: `/agents`, `/agentmesh`, quiet status line, and led-run wake notices.
 
-import { type AutocompleteItem, type Component, Text, type TUI } from "@earendil-works/pi-tui";
+import { type Component, Text, type TUI } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, ExtensionCommandContext, ExtensionContext } from "../../core/extensions/types.ts";
 import { Feed } from "./feed.ts";
-import { countWorking, providerLabel } from "./format.ts";
+import { countWorking } from "./format.ts";
 import { INSTALL_URL } from "./list.ts";
-import { AgentsPanel, type PanelInitialMode, panelOverlayOptions } from "./panel.ts";
-import {
-	interruptAgent,
-	isAgentmeshAvailable,
-	listChatProviders,
-	sayToAgent,
-	spawnAgentmesh,
-	startChat,
-} from "./process.ts";
+import { AgentsPanel, panelOverlayOptions } from "./panel.ts";
+import { interruptAgent, isAgentmeshAvailable, sayToAgent, spawnAgentmesh } from "./process.ts";
 import { detectAttachedRunId, detectRunCommand, formatQuietStatus } from "./status.ts";
 import { type EndedAgent, formatWakeNotice, LED_RUN_PROMPT_LINE, RunWatcher, WAKE_MESSAGE_TYPE } from "./wake.ts";
 
 const WIDGET_KEY = "agentmesh-agents";
-const CHAT_PROVIDERS = ["claude", "codex", "antigravity"] as const;
-const CHAT_PROVIDER_SET = new Set<string>(CHAT_PROVIDERS);
 
 interface WakeNoticeDetails {
 	agents: EndedAgent[];
-}
-
-/** Parses `/chat [claude|codex|antigravity] [first message]` into the panel's initial view. */
-export function parseChatCommandArgs(rawArgs: string): PanelInitialMode {
-	const trimmed = rawArgs.trim();
-	if (!trimmed) return { kind: "chat-pick" };
-	const match = /^(\S+)(?:\s+([\s\S]*))?$/.exec(trimmed);
-	const first = match?.[1]?.toLowerCase() ?? "";
-	const rest = match?.[2]?.trim() ?? "";
-	if (CHAT_PROVIDER_SET.has(first)) {
-		if (!rest) return { kind: "chat-pick", preferredProvider: first };
-		return {
-			kind: "chat-compose",
-			provider: first,
-			label: providerLabel(first),
-			model: null,
-			initialMessage: rest,
-			autoSend: true,
-		};
-	}
-	return { kind: "chat-pick", draftMessage: trimmed };
 }
 
 export default function agentmeshExtension(pi: ExtensionAPI): void {
@@ -58,7 +28,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 
 	const watcher = new RunWatcher((ended) => {
 		const content = formatWakeNotice(ended);
-		const hasModel = activeCtx?.model !== undefined;
+		const hasModel = activeCtx?.model !== undefined && activeCtx.model.provider !== "unknown";
 		pi.sendMessage<WakeNoticeDetails>(
 			{
 				customType: WAKE_MESSAGE_TYPE,
@@ -123,7 +93,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 		}
 	};
 
-	const openPanel = async (ctx: ExtensionCommandContext, initialMode: PanelInitialMode, commandName: string) => {
+	const openPanel = async (ctx: ExtensionCommandContext, preferOpenRun: boolean, commandName: string) => {
 		activeCtx = ctx;
 		if (!ctx.hasUI) {
 			ctx.ui.notify(`The /${commandName} panel requires interactive mode.`, "error");
@@ -143,10 +113,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 						launch: spawnAgentmesh,
 						say: sayToAgent,
 						interrupt: interruptAgent,
-						listProviders: listChatProviders,
-						startChat,
-						cwd: ctx.cwd,
-						initialMode,
+						preferOpenRun,
 						done: () => done(),
 					});
 				},
@@ -237,24 +204,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 	pi.registerCommand("agents", {
 		description: "Open the AgentMesh agents panel",
 		handler: async (_args: string, ctx: ExtensionCommandContext) => {
-			await openPanel(ctx, { kind: "list" }, "agents");
-		},
-	});
-
-	pi.registerCommand("chat", {
-		description: "Start a direct chat with Claude Code, Codex or Antigravity",
-		getArgumentCompletions: (argumentPrefix: string): AutocompleteItem[] | null => {
-			if (argumentPrefix.includes(" ")) return null;
-			const lower = argumentPrefix.toLowerCase();
-			const items = CHAT_PROVIDERS.filter((name) => name.startsWith(lower)).map((name) => ({
-				value: name,
-				label: name,
-				description: providerLabel(name),
-			}));
-			return items.length > 0 ? items : null;
-		},
-		handler: async (args: string, ctx: ExtensionCommandContext) => {
-			await openPanel(ctx, parseChatCommandArgs(args), "chat");
+			await openPanel(ctx, false, "agents");
 		},
 	});
 
@@ -264,7 +214,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 			activeCtx = ctx;
 			const request = args.trim();
 			if (!request) {
-				await openPanel(ctx, { kind: "list", preferOpenRun: true }, "agentmesh");
+				await openPanel(ctx, true, "agentmesh");
 				return;
 			}
 			const available = await isAgentmeshAvailable();

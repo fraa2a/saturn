@@ -1,22 +1,18 @@
-# Agents Panel, Direct Chat and /agentmesh
+# Agents Panel and /agentmesh
 
-`/agents` opens a panel over the chat showing [AgentMesh](https://github.com/fraa2a/AgentMesh) runs, their agents, and direct chats: state, title, provider and program, model, elapsed time, context usage and current activity. Active groups and open runs are listed first, and direct chats appear in their own `Chats` group where they can be resumed.
+`/agents` opens a panel over the chat showing [AgentMesh](https://github.com/fraa2a/AgentMesh) runs and their agents: state, title, provider and program, model, elapsed time, context usage and current activity. Agents at work and open runs are listed first.
 
 ## Commands
 
-- `/agents`: open the AgentMesh panel listing runs, agents and `Chats`.
-- `/chat [claude|codex|antigravity] [first message]`: start a direct chat with Claude Code, Codex or Antigravity in the current folder without touching Saturn's own conversation or model.
-  - Without a provider, a picker inside the panel lists available programs with the reason beside any program that is not ready, then lets you choose a model (with the program's own default first), then opens the conversation view to type your first message.
-  - With a provider and a first message, the conversation opens right away and streams live. If starting fails, your text stays in the input alongside the error reason.
-  - The conversation view always displays which program is answering.
+- `/agents`: open the AgentMesh panel listing runs and their agents.
 - `/agentmesh [request]`: with a request, expands the installed `agentmesh` skill (from `~/.agents/skills` or another configured skill folder) in Saturn's current conversation. Without a request, opens the panel focused on open runs. If AgentMesh or the `agentmesh` skill is missing, Saturn shows a one-line notice with where to install it.
 
 ## Keys
 
-- `Up` / `Down` (or `PageUp` / `PageDown`): move selection in the list or chat picker, or scroll an open conversation without being pulled back to the bottom while reading.
-- `Enter`: pick a program or model, open the selected agent or chat, or send the typed message with `agentmesh chat start` / `agentmesh agent say`. If starting or sending fails, the typed text stays in the input and the reason is shown.
-- `Ctrl+X` (`app.agents.interrupt` in `keybindings.json`): interrupt the selected or open agent or chat after a confirmation inside the panel.
-- `Escape`: cancel a confirmation, step back in the chat picker, return from a conversation to the list, or close the panel.
+- `Up` / `Down` (or `PageUp` / `PageDown`): move selection in the list, or scroll an open conversation without being pulled back to the bottom while reading.
+- `Enter`: open the selected agent's live conversation, or send the typed message with `agentmesh agent say`. If sending fails, the typed text stays in the input and the reason is shown.
+- `Ctrl+X` (`app.agents.interrupt` in `keybindings.json`): interrupt the selected or open agent after a confirmation inside the panel.
+- `Escape`: cancel a confirmation, return from a conversation to the list, or close the panel.
 
 ## Background status and run wake notices
 

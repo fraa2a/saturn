@@ -91,38 +91,13 @@ const CLOSED_RUN_STATUSES = new Set([
 	"stopped",
 ]);
 
-const PROVIDER_LABELS: Readonly<Record<string, string>> = {
-	claude: "Claude Code",
-	codex: "Codex",
-	antigravity: "Antigravity",
-};
-
 /** True when a run from the feed is still open. */
 export function isOpenRun(run: FeedRun): boolean {
 	return run.status === null || !CLOSED_RUN_STATUSES.has(run.status.toLowerCase());
 }
 
-/** True when an agent in the feed represents a direct `/chat` conversation. */
-export function isChatAgent(agent: FeedAgent): boolean {
-	return agent.role === "chat";
-}
-
-/** Human-facing name of a chat program (`claude` -> `Claude Code`, `codex` -> `Codex`, `antigravity` -> `Antigravity`). */
-export function providerLabel(name: string | null): string {
-	if (!name) return "";
-	return PROVIDER_LABELS[name.toLowerCase()] ?? name;
-}
-
-/** Human-facing program name for an agent, preferring its program field over its provider field. */
-export function agentProgramLabel(agent: FeedAgent): string {
-	return providerLabel(agent.program ?? agent.provider);
-}
-
-export type RunGroupKind = "run" | "chats" | "other";
-
 export interface RunGroup {
-	kind: RunGroupKind;
-	/** The run for `kind === "run"`, null for Chats and Other agents. */
+	/** Null for agents whose run the feed did not list. */
 	run: FeedRun | null;
 	agents: FeedAgent[];
 }
@@ -134,36 +109,30 @@ export function isActiveAgent(agent: FeedAgent): boolean {
 function groupPriority(group: RunGroup): number {
 	if (group.agents.some((agent) => agent.status === "running")) return 0;
 	if (group.agents.some((agent) => agent.status === "waiting")) return 1;
-	if (group.kind === "run" && group.run !== null && isOpenRun(group.run)) return 2;
-	if (group.kind === "chats") return 3;
-	return 4;
+	if (group.run !== null && isOpenRun(group.run)) return 2;
+	return 3;
 }
 
-/** Runs, Chats and other agents: working groups and open runs first, then latest news; agents ordered by {@link compareAgents}. */
+/** Runs with their agents: runs with agents at work first, then the latest news; agents ordered by {@link compareAgents}. */
 export function groupAgents(runs: readonly FeedRun[], agents: readonly FeedAgent[]): RunGroup[] {
-	const runGroups = new Map<string, RunGroup>();
-	for (const run of runs) runGroups.set(run.id, { kind: "run", run, agents: [] });
-	const chats: FeedAgent[] = [];
-	const other: FeedAgent[] = [];
+	const groups = new Map<string | null, RunGroup>();
+	for (const run of runs) groups.set(run.id, { run, agents: [] });
 	for (const agent of agents) {
-		if (isChatAgent(agent)) {
-			chats.push(agent);
-			continue;
+		let group = groups.get(agent.run);
+		if (!group) {
+			group = { run: null, agents: [] };
+			groups.set(agent.run, group);
 		}
-		const group = agent.run === null ? undefined : runGroups.get(agent.run);
-		if (group) group.agents.push(agent);
-		else other.push(agent);
+		group.agents.push(agent);
 	}
-	const result: RunGroup[] = [...runGroups.values()];
-	if (chats.length > 0) result.push({ kind: "chats", run: null, agents: chats });
-	if (other.length > 0) result.push({ kind: "other", run: null, agents: other });
 	const latest = (group: RunGroup) => Math.max(0, ...group.agents.map((agent) => agent.updatedAt ?? 0));
+	const result = [...groups.values()];
 	for (const group of result) group.agents.sort(compareAgents);
 	return result.sort(
 		(a, b) =>
 			groupPriority(a) - groupPriority(b) ||
 			latest(b) - latest(a) ||
-			(a.run?.id ?? a.kind).localeCompare(b.run?.id ?? b.kind),
+			(a.run?.id ?? "").localeCompare(b.run?.id ?? ""),
 	);
 }
 

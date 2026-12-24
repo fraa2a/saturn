@@ -1,7 +1,7 @@
 // A JSON-line child process that starts again by itself, with a growing pause, when it stops.
 
 import type { ExitResult, Launch, LaunchedProcess } from "./process.ts";
-import { summarizeStderr, UNKNOWN_COMMAND } from "./process.ts";
+import { summarizeStderr } from "./process.ts";
 
 export type StreamState =
 	| { kind: "closed" }
@@ -19,6 +19,9 @@ export interface StreamHandlers {
 export const BACKOFF_MS = [1000, 2000, 4000, 8000, 15_000, 30_000];
 /** A stream that stayed up this long before it stopped starts the pauses again from the shortest. */
 export const STABLE_MS = 30_000;
+
+// What the command line of AgentMesh says when `feed` or one of its options does not exist.
+const UNKNOWN_COMMAND = /no such (command|option)|unknown (command|option)|invalid choice|unrecognized arguments/i;
 
 /** Keeps `agentmesh <args>` running between `start()` and `stop()`, and reports what it prints and how it is. */
 export class ReconnectingStream {

@@ -2,7 +2,7 @@
 
 import { clip } from "./draw.ts";
 import type { FeedSnapshot } from "./feed.ts";
-import { agentName, isActiveAgent, isChatAgent, isOpenRun } from "./format.ts";
+import { agentName, isActiveAgent, isOpenRun } from "./format.ts";
 import type { AgentStatus, FeedAgent } from "./protocol.ts";
 
 export type EndedStatus = "idle" | "failed" | "interrupted";
@@ -126,7 +126,7 @@ export class RunWatcher {
 			const prev = this.seen.get(agent.id);
 			this.seen.set(agent.id, { status: agent.status, endedAt: agent.endedAt });
 
-			if (isChatAgent(agent) || agent.run === null || !openRunIds.has(agent.run)) continue;
+			if (agent.run === null || !openRunIds.has(agent.run)) continue;
 			if (!isEndedStatus(agent.status)) continue;
 
 			const wasActive = prev !== undefined && (prev.status === "running" || prev.status === "waiting");
@@ -165,9 +165,7 @@ export class RunWatcher {
 				openRunIds.add(run.id);
 			}
 		}
-		return snapshot.agents.some(
-			(agent) => !isChatAgent(agent) && agent.run !== null && openRunIds.has(agent.run) && isActiveAgent(agent),
-		);
+		return snapshot.agents.some((agent) => agent.run !== null && openRunIds.has(agent.run) && isActiveAgent(agent));
 	}
 
 	private baseline(agents: readonly FeedAgent[]): void {
