@@ -38,11 +38,32 @@ Every API key provider of Pi stays available, Anthropic and Google Gemini includ
 
 A Claude account token is ignored in `auth.json`, in `ANTHROPIC_OAUTH_TOKEN`, in `ANTHROPIC_AUTH_TOKEN` and in an API key field of the `anthropic` provider. `ANTHROPIC_AUTH_TOKEN` still works with a gateway's token. `/logout` removes an ignored token.
 
+## Claude Code (`claude-code`)
+
+When the official `claude` CLI is installed on `PATH`, Saturn exposes Claude Code under provider `claude-code` ("Claude Code") with the aliases `opus`, `sonnet`, and `haiku`.
+
+How it works:
+
+- Saturn starts the unmodified `claude` program on `PATH` for each turn using its headless `stream-json` protocol (`-p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --permission-prompt-tool stdio`).
+- Claude Code runs with its own sign-in, its own system prompt, its own tools, and its own settings and permission rules. If Claude Code is not signed in, sign in directly by running `claude`.
+- Text and thinking stream as they arrive. Thinking level maps to `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). Prompt images are sent as base64 image blocks.
+- Tool activity from Claude Code (name, command or file, running/ok/failed) is shown live while it runs and saved in Saturn's history so later models can read what Claude did. Saturn never executes Claude Code's tool calls itself.
+- When Claude Code asks for tool approval over the stdio control protocol, Saturn shows an Allow/Deny dialog and sends the answer back. In non-interactive modes without a dialog, prompts are denied and refusals point to Claude Code's `/permissions` or `~/.claude/settings.json`.
+- Consecutive turns resume the same Claude Code session (`--resume`), with the link saved in Saturn's session file. Switching to Claude mid-conversation passes Saturn's earlier messages once as context. Navigating `/tree`, forking, compacting, aborting, or switching away and back starts a fresh Claude Code session with the current branch's context rather than resuming a diverged session.
+- Saturn's own small requests on a Claude Code model (compaction and branch summaries) run a standalone call without tools (`--tools ""`) and without saving a session (`--no-session-persistence`).
+- Token usage is reported to Saturn's footer. Dollar cost is not shown because Claude Code runs on your plan.
+
+What it does not do:
+
+- It never reads, copies, stores, or passes Claude account credentials or tokens, never calls Anthropic's API with plan tokens, and never imitates Claude Code.
+- It never passes `--dangerously-skip-permissions` or other permission-bypass flags, and does not change Claude Code's settings.
+- It does not turn off Claude Code's tools to run Saturn's own tools or extension tools during a Claude Code turn, and does not replace Claude Code's system prompt.
+
 ## What works with only one account
 
 | You have only | In Saturn's own chat | Needs a later phase |
 |---|---|---|
-| Claude | Claude models with an Anthropic API key, billed per use. The Claude plan alone gives no model here | The plan, through Claude Code |
+| Claude | Claude models through your own installed Claude Code (`claude-code`), or with an Anthropic API key billed per use | Nothing |
 | Gemini | Gemini models with a Gemini API key. A Google plan alone gives no model here | The plan, through `agy` |
 | ChatGPT | OpenAI models on an eligible plan, with Sign in with ChatGPT or Codex | Nothing |
 

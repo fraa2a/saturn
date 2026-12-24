@@ -198,6 +198,7 @@ export class ModelRuntime implements Models {
 	};
 	private availabilityRefreshSeq = 0;
 	private availabilityErrorSeq = 0;
+	private latestAvailabilityRefresh: Promise<void> | undefined;
 	private readonly providerAvailabilitySeq = new Map<string, number>();
 	private availabilityError: string | undefined;
 	private readonly credentialOperations = new Map<string, Promise<unknown>>();
@@ -384,7 +385,11 @@ export class ModelRuntime implements Models {
 			this.credentials.listAll({ signal }),
 			this.credentials.list({ signal }),
 		]);
-		if (seq !== this.availabilityRefreshSeq) return;
+		if (seq !== this.availabilityRefreshSeq) {
+			const superseding = this.latestAvailabilityRefresh;
+			if (superseding) await raceWithAbortSignal(superseding, signal).catch(() => {});
+			return;
+		}
 		const auth = new Map(checks);
 		const storedProviders = new Set(credentials.map((entry) => entry.providerId));
 		const configuredProviders = new Set(
@@ -412,12 +417,18 @@ export class ModelRuntime implements Models {
 		}
 		const errorSeq = ++this.availabilityErrorSeq;
 		const effectiveSignal = operationSignal(signal);
-		return this.runAvailabilityRefresh(seq, errorSeq, effectiveSignal).catch((error) => {
+		const run = this.runAvailabilityRefresh(seq, errorSeq, effectiveSignal).catch((error) => {
 			if (errorSeq === this.availabilityErrorSeq && !effectiveSignal.aborted) {
 				this.availabilityError = error instanceof Error ? error.message : String(error);
 			}
 			throw error;
 		});
+		const settled = run.catch(() => {});
+		this.latestAvailabilityRefresh = settled;
+		void settled.finally(() => {
+			if (this.latestAvailabilityRefresh === settled) this.latestAvailabilityRefresh = undefined;
+		});
+		return run;
 	}
 
 	/**

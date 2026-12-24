@@ -3,6 +3,7 @@ import { resolveCliModel } from "../core/model-resolver.ts";
 import { ModelRuntime } from "../core/model-runtime.ts";
 import { InMemoryCodingAgentModelsStore } from "../core/models-store.ts";
 import { getSignInOffMessage } from "../core/saturn-provider-policy.ts";
+import { createClaudeCodeProvider } from "../extensions/claude-code/provider.ts";
 import type { Args } from "./args.ts";
 import { AuthCommandError, getAuthCredential, validateAuthCommandArgs } from "./auth-command.ts";
 
@@ -65,10 +66,12 @@ export async function getProviderCredential(
 }
 
 export async function createAuthCheckModelRuntime(credentials: CredentialStore): Promise<ModelRuntime> {
-	return ModelRuntime.create({
+	const runtime = await ModelRuntime.create({
 		credentials,
 		modelsStore: new InMemoryCodingAgentModelsStore(),
 		allowModelNetwork: false,
 		refreshOnCreate: false,
 	});
+	runtime.registerNativeProvider(createClaudeCodeProvider({ verifySignInOnCheck: true }));
+	return runtime;
 }
