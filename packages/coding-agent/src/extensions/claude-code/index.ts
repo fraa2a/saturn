@@ -3,7 +3,7 @@
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 import { type Component, Text, type TUI, truncateToWidth } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, ExtensionContext, TurnEndEvent } from "../../core/extensions/types.ts";
-import { type ClaudeAuthProbeResult, findClaudeExecutable, probeClaudeAuth } from "./process.ts";
+import { findClaudeExecutable } from "./process.ts";
 import {
 	formatPermissionDenials,
 	formatPermissionPrompt,
@@ -14,8 +14,9 @@ import {
 	type PermissionRequest,
 	type ToolActivity,
 } from "./protocol.ts";
-import { CLAUDE_CODE_PROVIDER_ID, createClaudeCodeProvider } from "./provider.ts";
-import type { CompletedClaudeTurn } from "./runner.ts";
+import { CLAUDE_CODE_PROVIDER_ID, createClaudeCodeProviderHandle } from "./provider.ts";
+import { loadClaudeCodeSdkRunner } from "./sdk-runner.lazy.ts";
+import type { ClaudeSdkProbeResult, CompletedClaudeTurn } from "./sdk-runner.ts";
 import {
 	type ClaudeCodeSessionLink,
 	resolveClaudeSessionAction,
@@ -49,50 +50,51 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 	let widgetTui: TUI | null = null;
 	let widgetShown = false;
 	let liveActivities: readonly ToolActivity[] = [];
-	let backgroundProbeAbort: AbortController | null = null;
+	let probeAbort: AbortController | null = null;
 
-	// Short-lived auth probe cache so picking models or running turns never spawns redundant checks.
-	let cachedAuth: { result: ClaudeAuthProbeResult; checkedAt: number } | null = null;
-	let inFlightAuth: Promise<ClaudeAuthProbeResult> | null = null;
+	// Short-lived SDK probe cache so selecting models never spawns redundant probes.
+	let cachedProbe: { result: ClaudeSdkProbeResult; checkedAt: number } | null = null;
+	let inFlightProbe: Promise<ClaudeSdkProbeResult> | null = null;
 
 	// Associates each finished Claude Code AssistantMessage with its session link & tool summary for `turn_end`.
 	const completedTurns = new WeakMap<AssistantMessage, CompletedClaudeTurn>();
 	let latestCompletedTurn: { timestamp: number; meta: CompletedClaudeTurn } | null = null;
 
 	const invalidateAuthCache = () => {
-		cachedAuth = null;
+		cachedProbe = null;
 	};
 
-	const getAuthStatus = async (signal?: AbortSignal): Promise<ClaudeAuthProbeResult> => {
+	const recordProbeResult = (result: ClaudeSdkProbeResult) => {
+		if (result.kind === "signed_in" || result.kind === "signed_out") {
+			cachedProbe = { result, checkedAt: Date.now() };
+			providerHandle.updateSupportedModels(result.models);
+		}
+	};
+
+	// Lazily loads the SDK only when the user actually selects a Claude Code model.
+	const probeWhenSelected = async (signal?: AbortSignal): Promise<ClaudeSdkProbeResult> => {
 		if (!findClaudeExecutable()) {
-			cachedAuth = null;
+			cachedProbe = null;
 			return { kind: "not_installed" };
 		}
-		if (cachedAuth && Date.now() - cachedAuth.checkedAt < AUTH_CACHE_TTL_MS) {
-			return cachedAuth.result;
+		if (cachedProbe && Date.now() - cachedProbe.checkedAt < AUTH_CACHE_TTL_MS) {
+			return cachedProbe.result;
 		}
-		if (inFlightAuth) {
-			const existing = await inFlightAuth;
+		if (inFlightProbe) {
+			const existing = await inFlightProbe;
 			if (!(existing.kind === "unknown" && existing.reason === "aborted" && !signal?.aborted)) {
 				return existing;
 			}
 		}
-		const probe = probeClaudeAuth({ signal }).then((result) => {
-			if (inFlightAuth === probe) inFlightAuth = null;
-			if (result.kind === "signed_in" || result.kind === "signed_out") {
-				cachedAuth = { result, checkedAt: Date.now() };
-			}
-			return result;
-		});
-		inFlightAuth = probe;
+		const probe = loadClaudeCodeSdkRunner()
+			.then(({ probeClaudeSdk }) => probeClaudeSdk({ cwd: activeCtx?.cwd, signal }))
+			.then((result) => {
+				if (inFlightProbe === probe) inFlightProbe = null;
+				recordProbeResult(result);
+				return result;
+			});
+		inFlightProbe = probe;
 		return probe;
-	};
-
-	const startBackgroundAuthProbe = () => {
-		if (!findClaudeExecutable() || cachedAuth || inFlightAuth) return;
-		backgroundProbeAbort?.abort();
-		backgroundProbeAbort = new AbortController();
-		void getAuthStatus(backgroundProbeAbort.signal);
 	};
 
 	const clearLiveWidget = () => {
@@ -180,15 +182,18 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 		return { kind: "deny", message: "Denied by user in Saturn." };
 	};
 
-	const provider = createClaudeCodeProvider({
+	const providerHandle = createClaudeCodeProviderHandle({
 		isMainSessionRequest: (options) => {
 			if (!activeCtx) return false;
 			if (options?.cacheRetention === "none") return false;
 			return options?.sessionId === activeCtx.sessionManager.getSessionId();
 		},
+		onModelsChanged: () => {
+			pi.registerProvider(providerHandle.provider);
+		},
 		getCallbacks: () => ({
 			cwd: activeCtx?.cwd,
-			getAuthStatus,
+			onProbeResult: recordProbeResult,
 			invalidateAuthStatus: invalidateAuthCache,
 			resolveSessionAction: (transcript) => {
 				if (!activeCtx) {
@@ -219,6 +224,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 					// Persist non-completed touch immediately so an aborted or errored turn never gets resumed later.
 					const link: ClaudeCodeSessionLink = {
 						claudeSessionId: info.claudeSessionId,
+						...(info.assistantMessageUuid ? { assistantMessageUuid: info.assistantMessageUuid } : {}),
 						saturnSessionId: activeCtx.sessionManager.getSessionId(),
 						cwd: activeCtx.cwd,
 						status: info.status,
@@ -230,7 +236,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 		}),
 	});
 
-	pi.registerProvider(provider);
+	pi.registerProvider(providerHandle.provider);
 
 	pi.registerMessageRenderer<ToolSummaryDetails>(TOOLS_MESSAGE_TYPE, (message, { outputPad }, theme) => {
 		const activities = message.details?.activities;
@@ -249,17 +255,19 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 		return new Text(theme.fg("muted", body), outputPad, 0);
 	});
 
+	// Never load @anthropic-ai/claude-agent-sdk at startup: wait until the user picks or runs a Claude model.
 	pi.on("session_start", (_event, ctx) => {
 		activeCtx = ctx;
 		clearLiveWidget();
-		startBackgroundAuthProbe();
 	});
 
 	pi.on("model_select", async (event, ctx) => {
 		activeCtx = ctx;
 		if (event.model.provider !== CLAUDE_CODE_PROVIDER_ID) return;
 		if (event.source !== "set" && event.source !== "cycle") return;
-		const status = await getAuthStatus();
+		probeAbort?.abort();
+		probeAbort = new AbortController();
+		const status = await probeWhenSelected(probeAbort.signal);
 		if (status.kind === "signed_out") {
 			ctx.ui.notify(NOT_SIGNED_IN_ERROR, "warning");
 		}
@@ -301,6 +309,7 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 
 		const link: ClaudeCodeSessionLink = {
 			claudeSessionId: meta.claudeSessionId,
+			...(meta.assistantMessageUuid ? { assistantMessageUuid: meta.assistantMessageUuid } : {}),
 			saturnSessionId: ctx.sessionManager.getSessionId(),
 			cwd: ctx.cwd,
 			assistantEntryId: event.messageEntryId,
@@ -321,8 +330,8 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_shutdown", () => {
-		backgroundProbeAbort?.abort();
-		backgroundProbeAbort = null;
+		probeAbort?.abort();
+		probeAbort = null;
 		clearLiveWidget();
 		activeCtx = null;
 	});

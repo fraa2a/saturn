@@ -10,6 +10,8 @@ export const TOOLS_MESSAGE_TYPE = "claude-code-tools";
 
 export interface ClaudeCodeSessionLink {
 	claudeSessionId: string;
+	/** Claude Code SDK assistant message UUID for `resumeSessionAt` when continuing this turn. */
+	assistantMessageUuid?: string;
 	saturnSessionId: string;
 	cwd: string;
 	assistantEntryId?: string;
@@ -22,9 +24,10 @@ export type ClaudeSessionAction =
 	| {
 			kind: "resume";
 			claudeSessionId: string;
+			resumeSessionAt?: string;
 			userText: string;
 			images: ImageContent[];
-			/** Built lazily in case `--resume` fails because the Claude session no longer exists on disk. */
+			/** Built in case `resume` fails because the Claude session no longer exists on disk. */
 			fallbackPromptText: string;
 	  }
 	| {
@@ -51,6 +54,7 @@ function readLinkData(entry: SessionEntry): ClaudeCodeSessionLink | undefined {
 	}
 	return {
 		claudeSessionId: record.claudeSessionId,
+		...(typeof record.assistantMessageUuid === "string" ? { assistantMessageUuid: record.assistantMessageUuid } : {}),
 		saturnSessionId: record.saturnSessionId,
 		cwd: record.cwd,
 		...(typeof record.assistantEntryId === "string" ? { assistantEntryId: record.assistantEntryId } : {}),
@@ -134,11 +138,10 @@ function findResumableLink(params: {
 }): { link: ClaudeCodeSessionLink; linkEntryId: string } | undefined {
 	const { branch, allEntries, saturnSessionId, cwd } = params;
 
-	// Find the most recent Claude Code session link on this branch.
 	let latestLinkEntry: SessionEntry | undefined;
 	let latestLink: ClaudeCodeSessionLink | undefined;
 	for (let i = branch.length - 1; i >= 0; i--) {
-		const data = readLinkData(branch[i]);
+		const data = readLinkData(branch[i]!);
 		if (data) {
 			latestLinkEntry = branch[i];
 			latestLink = data;
@@ -155,20 +158,20 @@ function findResumableLink(params: {
 	const linkGlobalIndex = allEntries.findIndex((entry) => entry.id === latestLinkEntry.id);
 	if (linkGlobalIndex < 0) return undefined;
 	for (let i = linkGlobalIndex + 1; i < allEntries.length; i++) {
-		const laterLink = readLinkData(allEntries[i]);
+		const laterLink = readLinkData(allEntries[i]!);
 		if (laterLink && laterLink.claudeSessionId === latestLink.claudeSessionId) {
 			return undefined;
 		}
 	}
 
 	// Verify nothing on the current branch after the linked assistant turn altered the history
-	// (no compaction, branch summary, context edit, other model response, bash execution, or extra custom message).
+	// (no compaction, branch summary, context edit, other model response, or extra custom message).
 	const assistantIndex = branch.findIndex((entry) => entry.id === latestLink.assistantEntryId);
 	if (assistantIndex < 0) return undefined;
 
 	let userMessageCount = 0;
 	for (let i = assistantIndex + 1; i < branch.length; i++) {
-		const entry = branch[i];
+		const entry = branch[i]!;
 		if (entry.id === latestLinkEntry.id) continue;
 		if (latestLink.toolsEntryId && entry.id === latestLink.toolsEntryId) continue;
 
@@ -181,7 +184,6 @@ function findResumableLink(params: {
 			case "custom":
 				continue;
 			case "custom_message":
-				// Allow the companion tools record from this same linked turn if it was written without toolsEntryId.
 				if (entry.customType === TOOLS_MESSAGE_TYPE && userMessageCount === 0) continue;
 				return undefined;
 			case "message":
@@ -197,7 +199,6 @@ function findResumableLink(params: {
 		}
 	}
 
-	// Only resume when there is at least one new user message following the linked assistant turn.
 	if (userMessageCount === 0) return undefined;
 
 	return { link: latestLink, linkEntryId: latestLinkEntry.id };
@@ -207,7 +208,7 @@ function findResumableLink(params: {
 function countTrailingBranchUsers(branch: readonly SessionEntry[]): number | undefined {
 	let count = 0;
 	for (let i = branch.length - 1; i >= 0; i--) {
-		const entry = branch[i];
+		const entry = branch[i]!;
 		switch (entry.type) {
 			case "model_change":
 			case "thinking_level_change":
@@ -248,6 +249,7 @@ export function resolveClaudeSessionAction(params: {
 		return {
 			kind: "resume",
 			claudeSessionId: resumable.link.claudeSessionId,
+			...(resumable.link.assistantMessageUuid ? { resumeSessionAt: resumable.link.assistantMessageUuid } : {}),
 			userText,
 			images: currentImages,
 			fallbackPromptText,
@@ -277,7 +279,7 @@ function extractTrailingPromptFromBranch(
 	if (assistantIndex < 0) return fallback;
 	const parts: string[] = [];
 	for (let i = assistantIndex + 1; i < branch.length; i++) {
-		const entry = branch[i];
+		const entry = branch[i]!;
 		if (entry.type !== "message" || entry.message.role !== "user") continue;
 		const text = contentText(entry.message.content, "");
 		if (text) parts.push(text);

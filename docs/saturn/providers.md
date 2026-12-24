@@ -40,23 +40,24 @@ A Claude account token is ignored in `auth.json`, in `ANTHROPIC_OAUTH_TOKEN`, in
 
 ## Claude Code (`claude-code`)
 
-When the official `claude` CLI is installed on `PATH`, Saturn exposes Claude Code under provider `claude-code` ("Claude Code") with the aliases `opus`, `sonnet`, and `haiku`.
+When the official `claude` CLI is installed on `PATH`, Saturn exposes Claude Code under provider `claude-code` ("Claude Code") with the aliases `opus`, `sonnet`, and `haiku` (plus any additional models that Claude Code itself reports via `supportedModels()`).
 
 How it works:
 
-- Saturn starts the unmodified `claude` program on `PATH` for each turn using its headless `stream-json` protocol (`-p --input-format stream-json --output-format stream-json --verbose --include-partial-messages --permission-prompt-tool stdio`).
-- Claude Code runs with its own sign-in, its own system prompt, its own tools, and its own settings and permission rules. If Claude Code is not signed in, sign in directly by running `claude`.
-- Text and thinking stream as they arrive. Thinking level maps to `--effort` (`low`, `medium`, `high`, `xhigh`, `max`). Prompt images are sent as base64 image blocks.
+- Saturn drives the unmodified `claude` program found on `PATH` through the official `@anthropic-ai/claude-agent-sdk` (`pathToClaudeCodeExecutable` always points to the user's installed `claude`), using Claude Code's own `claude_code` system prompt preset, `claude_code` tools preset, and `settingSources: ["user", "project", "local"]`.
+- The SDK is loaded lazily only when a Claude Code model is selected or used (or when `saturn auth check --provider claude-code` runs), never at Saturn startup. Its optional platform binary packages (`@anthropic-ai/claude-agent-sdk-*`) are omitted from Saturn's install lock because Saturn always runs the user's own `claude` binary (for a direct global npm install, pass `--omit=optional`). The SDK stays external to Saturn's bundle and is never copied into bundled output.
+- Claude Code runs with its own sign-in, its own system prompt, its own tools, and its own settings and permission rules. Sign-in status is checked through the SDK's `accountInfo()` only to know whether an account is signed in; when signed out, Saturn tells you to sign in directly by running `claude`.
+- Text and thinking stream as they arrive (`includePartialMessages: true`). Thinking level maps to `effort` (`low`, `medium`, `high`, `xhigh`, `max`). Prompt images are sent as base64 image blocks. Escape interrupts the running turn via `interrupt()`.
 - Tool activity from Claude Code (name, command or file, running/ok/failed) is shown live while it runs and saved in Saturn's history so later models can read what Claude did. Saturn never executes Claude Code's tool calls itself.
-- When Claude Code asks for tool approval over the stdio control protocol, Saturn shows an Allow/Deny dialog and sends the answer back. In non-interactive modes without a dialog, prompts are denied and refusals point to Claude Code's `/permissions` or `~/.claude/settings.json`.
-- Consecutive turns resume the same Claude Code session (`--resume`), with the link saved in Saturn's session file. Switching to Claude mid-conversation passes Saturn's earlier messages once as context. Navigating `/tree`, forking, compacting, aborting, or switching away and back starts a fresh Claude Code session with the current branch's context rather than resuming a diverged session.
-- Saturn's own small requests on a Claude Code model (compaction and branch summaries) run a standalone call without tools (`--tools ""`) and without saving a session (`--no-session-persistence`).
+- When Claude Code asks for tool approval through `canUseTool`, Saturn shows an Allow/Deny dialog and returns the answer. In non-interactive modes without a dialog, prompts are denied and refusals point to Claude Code's `/permissions` or `~/.claude/settings.json`.
+- Consecutive turns resume the same Claude Code session (`resume` and `resumeSessionAt`), with the link and assistant message UUID saved in Saturn's session file. Switching to Claude mid-conversation passes Saturn's earlier messages once as context. Navigating `/tree`, forking, compacting, aborting, or switching away and back starts a fresh Claude Code session with the current branch's context rather than resuming a diverged session.
+- Saturn's own small requests on a Claude Code model (compaction and branch summaries) run a standalone SDK call without tools (`tools: []`) and without saving a session (`persistSession: false`).
 - Token usage is reported to Saturn's footer. Dollar cost is not shown because Claude Code runs on your plan.
 
 What it does not do:
 
 - It never reads, copies, stores, or passes Claude account credentials or tokens, never calls Anthropic's API with plan tokens, and never imitates Claude Code.
-- It never passes `--dangerously-skip-permissions` or other permission-bypass flags, and does not change Claude Code's settings.
+- It never passes `bypassPermissions`, `allowDangerouslySkipPermissions`, or other permission-bypass flags, and does not change Claude Code's settings.
 - It does not turn off Claude Code's tools to run Saturn's own tools or extension tools during a Claude Code turn, and does not replace Claude Code's system prompt.
 
 ## What works with only one account

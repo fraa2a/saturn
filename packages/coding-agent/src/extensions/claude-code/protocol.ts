@@ -1,12 +1,13 @@
-// Parses and builds Claude Code's stream-json protocol, tool activity display, permission payloads, and plain errors.
+// Formats Claude Code SDK tool activity, permissions, usage, models, sign-in status, and plain errors.
 
-import type { ImageContent, Usage } from "@earendil-works/pi-ai";
+import type { AccountInfo, ModelInfo, SDKRateLimitInfo } from "@anthropic-ai/claude-agent-sdk";
+import type { Model, ThinkingLevelMap, Usage } from "@earendil-works/pi-ai";
 
 export interface RawUsage {
-	input_tokens?: number;
-	output_tokens?: number;
-	cache_read_input_tokens?: number;
-	cache_creation_input_tokens?: number;
+	input_tokens?: number | null;
+	output_tokens?: number | null;
+	cache_read_input_tokens?: number | null;
+	cache_creation_input_tokens?: number | null;
 }
 
 export interface RawModelUsage {
@@ -17,76 +18,11 @@ export interface RawModelUsage {
 	contextWindow?: number;
 }
 
-export type RawAssistantBlock =
-	| { kind: "text"; text: string }
-	| { kind: "thinking"; thinking: string }
-	| { kind: "tool_use"; id: string; name: string; input?: Record<string, unknown> };
-
-export interface RawToolResult {
-	toolUseId: string;
-	isError: boolean;
-}
-
 export interface PermissionDenial {
 	toolName: string;
 	toolUseId?: string;
 	input?: Record<string, unknown>;
 }
-
-export type RawStreamEvent =
-	| { kind: "message_start"; model?: string; usage?: RawUsage }
-	| { kind: "message_delta"; stopReason?: string; usage?: RawUsage }
-	| { kind: "content_block_start"; index: number; block: RawStreamBlockStart }
-	| { kind: "content_block_delta"; index: number; delta: RawStreamBlockDelta }
-	| { kind: "content_block_stop"; index: number };
-
-export type RawStreamBlockStart =
-	| { kind: "text"; text: string }
-	| { kind: "thinking"; thinking: string }
-	| { kind: "tool_use"; id: string; name: string };
-
-export type RawStreamBlockDelta =
-	| { kind: "text_delta"; text: string }
-	| { kind: "thinking_delta"; thinking: string }
-	| { kind: "input_json_delta"; partialJson: string };
-
-export type ClaudeStreamEvent =
-	| { kind: "init"; sessionId?: string; model?: string; raw: Record<string, unknown> }
-	| { kind: "stream_event"; parentToolUseId: string | null; event: RawStreamEvent; raw: Record<string, unknown> }
-	| {
-			kind: "assistant";
-			parentToolUseId: string | null;
-			model?: string;
-			content: RawAssistantBlock[];
-			usage?: RawUsage;
-			error?: string;
-			raw: Record<string, unknown>;
-	  }
-	| { kind: "user"; parentToolUseId: string | null; toolResults: RawToolResult[]; raw: Record<string, unknown> }
-	| {
-			kind: "result";
-			sessionId?: string;
-			isError: boolean;
-			subtype?: string;
-			resultText?: string;
-			errors: string[];
-			usage?: RawUsage;
-			modelUsage?: Record<string, RawModelUsage>;
-			permissionDenials: PermissionDenial[];
-			raw: Record<string, unknown>;
-	  }
-	| {
-			kind: "control_request";
-			requestId: string;
-			subtype: string;
-			toolName?: string;
-			input?: Record<string, unknown>;
-			decisionReason?: string;
-			blockedPath?: string;
-			raw: Record<string, unknown>;
-	  }
-	| { kind: "rate_limit"; resetsAt?: number; status?: string; raw: Record<string, unknown> }
-	| { kind: "other"; raw: Record<string, unknown> };
 
 export type ToolActivityStatus = "running" | "ok" | "failed";
 
@@ -98,7 +34,6 @@ export interface ToolActivity {
 }
 
 export interface PermissionRequest {
-	requestId: string;
 	toolName: string;
 	input: Record<string, unknown>;
 	decisionReason?: string;
@@ -115,356 +50,14 @@ export const ENDED_EARLY_ERROR = "Claude Code ended before finishing the respons
 
 const MAX_TARGET_LENGTH = 80;
 
-type UserInputBlock =
-	| { type: "text"; text: string }
-	| { type: "image"; source: { type: "base64"; media_type: string; data: string } };
-
-/** Builds a Claude Code stream-json user message line with optional base64 images. */
-export function buildUserInputLine(text: string, images: readonly ImageContent[] = []): string {
-	let content: string | UserInputBlock[];
-	if (images.length === 0) {
-		content = text;
-	} else {
-		const blocks: UserInputBlock[] = images.map((image) => ({
-			type: "image",
-			source: { type: "base64", media_type: image.mimeType, data: image.data },
-		}));
-		if (text) blocks.push({ type: "text", text });
-		content = blocks;
-	}
-	return `${JSON.stringify({
-		type: "user",
-		message: { role: "user", content },
-		parent_tool_use_id: null,
-	})}\n`;
-}
-
-/** Builds a Claude Code stream-json control_response line for a `can_use_tool` request. */
-export function buildControlResponseLine(requestId: string, decision: PermissionDecision): string {
-	const response =
-		decision.kind === "allow"
-			? { behavior: "allow", updatedInput: decision.updatedInput }
-			: { behavior: "deny", message: decision.message };
-	return `${JSON.stringify({
-		type: "control_response",
-		response: { subtype: "success", request_id: requestId, response },
-	})}\n`;
-}
-
-/** Builds an error control_response for control_request subtypes Saturn does not handle. */
-export function buildControlErrorLine(requestId: string, error: string): string {
-	return `${JSON.stringify({
-		type: "control_response",
-		response: { subtype: "error", request_id: requestId, error },
-	})}\n`;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-	return typeof value === "object" && value !== null && !Array.isArray(value)
-		? (value as Record<string, unknown>)
-		: undefined;
-}
-
-function asString(value: unknown): string | undefined {
-	return typeof value === "string" ? value : undefined;
-}
-
-function asNonNegativeInt(value: unknown): number | undefined {
-	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : undefined;
-}
-
-function parseRawUsage(value: unknown): RawUsage | undefined {
-	const obj = asRecord(value);
-	if (!obj) return undefined;
-	const usage: RawUsage = {
-		...(asNonNegativeInt(obj.input_tokens) !== undefined ? { input_tokens: asNonNegativeInt(obj.input_tokens) } : {}),
-		...(asNonNegativeInt(obj.output_tokens) !== undefined
-			? { output_tokens: asNonNegativeInt(obj.output_tokens) }
-			: {}),
-		...(asNonNegativeInt(obj.cache_read_input_tokens) !== undefined
-			? { cache_read_input_tokens: asNonNegativeInt(obj.cache_read_input_tokens) }
-			: {}),
-		...(asNonNegativeInt(obj.cache_creation_input_tokens) !== undefined
-			? { cache_creation_input_tokens: asNonNegativeInt(obj.cache_creation_input_tokens) }
-			: {}),
-	};
-	return Object.keys(usage).length > 0 ? usage : undefined;
-}
-
-function parseModelUsage(value: unknown): Record<string, RawModelUsage> | undefined {
-	const obj = asRecord(value);
-	if (!obj) return undefined;
-	const entries: Record<string, RawModelUsage> = {};
-	for (const [key, entry] of Object.entries(obj)) {
-		const record = asRecord(entry);
-		if (!record) continue;
-		entries[key] = {
-			...(asNonNegativeInt(record.inputTokens) !== undefined
-				? { inputTokens: asNonNegativeInt(record.inputTokens) }
-				: {}),
-			...(asNonNegativeInt(record.outputTokens) !== undefined
-				? { outputTokens: asNonNegativeInt(record.outputTokens) }
-				: {}),
-			...(asNonNegativeInt(record.cacheReadInputTokens) !== undefined
-				? { cacheReadInputTokens: asNonNegativeInt(record.cacheReadInputTokens) }
-				: {}),
-			...(asNonNegativeInt(record.cacheCreationInputTokens) !== undefined
-				? { cacheCreationInputTokens: asNonNegativeInt(record.cacheCreationInputTokens) }
-				: {}),
-			...(asNonNegativeInt(record.contextWindow) !== undefined
-				? { contextWindow: asNonNegativeInt(record.contextWindow) }
-				: {}),
-		};
-	}
-	return Object.keys(entries).length > 0 ? entries : undefined;
-}
-
-function parseRawStreamEvent(value: unknown): RawStreamEvent | undefined {
-	const event = asRecord(value);
-	if (!event) return undefined;
-	const type = asString(event.type);
-	if (type === "message_start") {
-		const message = asRecord(event.message);
-		return {
-			kind: "message_start",
-			model: asString(message?.model),
-			usage: parseRawUsage(message?.usage),
-		};
-	}
-	if (type === "message_delta") {
-		const delta = asRecord(event.delta);
-		return {
-			kind: "message_delta",
-			stopReason: asString(delta?.stop_reason),
-			usage: parseRawUsage(event.usage),
-		};
-	}
-	if (type === "content_block_start") {
-		const index = asNonNegativeInt(event.index);
-		const block = asRecord(event.content_block);
-		if (index === undefined || !block) return undefined;
-		const blockType = asString(block.type);
-		if (blockType === "text") {
-			return { kind: "content_block_start", index, block: { kind: "text", text: asString(block.text) ?? "" } };
-		}
-		if (blockType === "thinking") {
-			return {
-				kind: "content_block_start",
-				index,
-				block: { kind: "thinking", thinking: asString(block.thinking) ?? "" },
-			};
-		}
-		if (blockType === "tool_use") {
-			const id = asString(block.id);
-			const name = asString(block.name);
-			if (!id || !name) return undefined;
-			return { kind: "content_block_start", index, block: { kind: "tool_use", id, name } };
-		}
-		return undefined;
-	}
-	if (type === "content_block_delta") {
-		const index = asNonNegativeInt(event.index);
-		const delta = asRecord(event.delta);
-		if (index === undefined || !delta) return undefined;
-		const deltaType = asString(delta.type);
-		if (deltaType === "text_delta" && typeof delta.text === "string") {
-			return { kind: "content_block_delta", index, delta: { kind: "text_delta", text: delta.text } };
-		}
-		if (deltaType === "thinking_delta" && typeof delta.thinking === "string") {
-			return { kind: "content_block_delta", index, delta: { kind: "thinking_delta", thinking: delta.thinking } };
-		}
-		if (deltaType === "input_json_delta" && typeof delta.partial_json === "string") {
-			return {
-				kind: "content_block_delta",
-				index,
-				delta: { kind: "input_json_delta", partialJson: delta.partial_json },
-			};
-		}
-		return undefined;
-	}
-	if (type === "content_block_stop") {
-		const index = asNonNegativeInt(event.index);
-		if (index === undefined) return undefined;
-		return { kind: "content_block_stop", index };
-	}
-	return undefined;
-}
-
-function parseAssistantBlocks(content: unknown): RawAssistantBlock[] {
-	if (!Array.isArray(content)) return [];
-	const blocks: RawAssistantBlock[] = [];
-	for (const item of content) {
-		const block = asRecord(item);
-		if (!block) continue;
-		const type = asString(block.type);
-		if (type === "text" && typeof block.text === "string") {
-			blocks.push({ kind: "text", text: block.text });
-		} else if (type === "thinking" && typeof block.thinking === "string") {
-			blocks.push({ kind: "thinking", thinking: block.thinking });
-		} else if (type === "tool_use") {
-			const id = asString(block.id);
-			const name = asString(block.name);
-			if (id && name) {
-				blocks.push({ kind: "tool_use", id, name, input: asRecord(block.input) });
-			}
-		}
-	}
-	return blocks;
-}
-
-function parseToolResults(content: unknown): RawToolResult[] {
-	if (!Array.isArray(content)) return [];
-	const results: RawToolResult[] = [];
-	for (const item of content) {
-		const block = asRecord(item);
-		if (!block || asString(block.type) !== "tool_result") continue;
-		const toolUseId = asString(block.tool_use_id);
-		if (!toolUseId) continue;
-		results.push({ toolUseId, isError: block.is_error === true });
-	}
-	return results;
-}
-
-function parsePermissionDenials(value: unknown): PermissionDenial[] {
-	if (!Array.isArray(value)) return [];
-	const denials: PermissionDenial[] = [];
-	for (const item of value) {
-		const record = asRecord(item);
-		if (!record) continue;
-		const toolName = asString(record.tool_name) ?? asString(record.toolName);
-		if (!toolName) continue;
-		denials.push({
-			toolName,
-			toolUseId: asString(record.tool_use_id) ?? asString(record.toolUseId),
-			input: asRecord(record.tool_input) ?? asRecord(record.input),
-		});
-	}
-	return denials;
-}
-
-function parseResetsAt(value: unknown): number | undefined {
-	if (typeof value === "number" && Number.isFinite(value) && value > 0) {
-		return value > 1e12 ? value : value * 1000;
-	}
-	if (typeof value === "string" && value.trim()) {
-		const parsed = Date.parse(value);
-		if (Number.isFinite(parsed)) return parsed;
-	}
-	return undefined;
-}
-
-function extractRateLimitInfo(raw: Record<string, unknown>): { resetsAt?: number; status?: string } {
-	const info = asRecord(raw.rate_limit_info);
-	if (!info) return {};
-	let resetsAt = parseResetsAt(info.resetsAt ?? info.resets_at);
-	let status = asString(info.status);
-	const unified = asRecord(info.unifiedWindows);
-	if (unified) {
-		for (const windowEntry of Object.values(unified)) {
-			const win = asRecord(windowEntry);
-			if (!win) continue;
-			const winStatus = asString(win.status);
-			const winReset = parseResetsAt(win.resetsAt ?? win.resets_at);
-			if (winStatus === "rejected" || (typeof win.utilization === "number" && win.utilization >= 1)) {
-				status = "rejected";
-				if (winReset !== undefined) resetsAt = winReset;
-				break;
-			}
-			if (resetsAt === undefined && winReset !== undefined) resetsAt = winReset;
-		}
-	}
-	return { resetsAt, status };
-}
-
-/** Parses one line from `claude --output-format stream-json`. Returns undefined for empty or malformed lines. */
-export function parseStreamLine(line: string): ClaudeStreamEvent | undefined {
-	const trimmed = line.trim();
-	if (!trimmed) return undefined;
-	let parsed: unknown;
-	try {
-		parsed = JSON.parse(trimmed);
-	} catch {
-		return undefined;
-	}
-	const raw = asRecord(parsed);
-	if (!raw) return undefined;
-	const type = asString(raw.type);
-
-	if (type === "system" && asString(raw.subtype) === "init") {
-		return { kind: "init", sessionId: asString(raw.session_id), model: asString(raw.model), raw };
-	}
-
-	if (type === "stream_event") {
-		const event = parseRawStreamEvent(raw.event);
-		if (!event) return { kind: "other", raw };
-		return { kind: "stream_event", parentToolUseId: asString(raw.parent_tool_use_id) ?? null, event, raw };
-	}
-
-	if (type === "assistant") {
-		const message = asRecord(raw.message);
-		return {
-			kind: "assistant",
-			parentToolUseId: asString(raw.parent_tool_use_id) ?? null,
-			model: asString(message?.model),
-			content: parseAssistantBlocks(message?.content),
-			usage: parseRawUsage(message?.usage),
-			error: asString(raw.error),
-			raw,
-		};
-	}
-
-	if (type === "user") {
-		const message = asRecord(raw.message);
-		return {
-			kind: "user",
-			parentToolUseId: asString(raw.parent_tool_use_id) ?? null,
-			toolResults: parseToolResults(message?.content),
-			raw,
-		};
-	}
-
-	if (type === "result") {
-		const errors = Array.isArray(raw.errors)
-			? raw.errors.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
-			: [];
-		return {
-			kind: "result",
-			sessionId: asString(raw.session_id),
-			isError: raw.is_error === true,
-			subtype: asString(raw.subtype),
-			resultText: asString(raw.result),
-			errors,
-			usage: parseRawUsage(raw.usage),
-			modelUsage: parseModelUsage(raw.modelUsage),
-			permissionDenials: parsePermissionDenials(raw.permission_denials),
-			raw,
-		};
-	}
-
-	if (type === "control_request") {
-		const requestId = asString(raw.request_id);
-		const request = asRecord(raw.request);
-		const subtype = asString(request?.subtype);
-		if (!requestId || !subtype) return { kind: "other", raw };
-		return {
-			kind: "control_request",
-			requestId,
-			subtype,
-			toolName: asString(request?.tool_name),
-			input: asRecord(request?.input),
-			decisionReason: asString(request?.decision_reason) ?? asString(request?.reason),
-			blockedPath: asString(request?.blocked_path),
-			raw,
-		};
-	}
-
-	if (type === "rate_limit_event") {
-		const { resetsAt, status } = extractRateLimitInfo(raw);
-		return { kind: "rate_limit", resetsAt, status, raw };
-	}
-
-	return { kind: "other", raw };
-}
+const DEFAULT_THINKING_MAP: ThinkingLevelMap = {
+	minimal: null,
+	low: "low",
+	medium: "medium",
+	high: "high",
+	xhigh: "xhigh",
+	max: "max",
+};
 
 function compactSingleLine(value: string, maxLength: number): string {
 	const cleaned = value
@@ -473,6 +66,108 @@ function compactSingleLine(value: string, maxLength: number): string {
 		.trim();
 	if (cleaned.length <= maxLength) return cleaned;
 	return `${cleaned.slice(0, maxLength - 3)}...`;
+}
+
+/**
+ * Determines whether Claude Code is signed in from `Query.accountInfo()`.
+ * Follows T3 Code's rule: only `tokenSource === "none"` on firstParty without an API key or account disproves sign-in.
+ */
+export function isClaudeAccountSignedIn(account: AccountInfo | undefined): boolean {
+	if (!account) return true;
+	if (account.apiProvider !== undefined && account.apiProvider !== "firstParty") return true;
+	if (account.tokenSource !== "none") return true;
+	const hasApiKey = Boolean(account.apiKeySource) && account.apiKeySource !== "none";
+	return Boolean(hasApiKey || account.email || account.subscriptionType);
+}
+
+function buildThinkingMap(levels: ModelInfo["supportedEffortLevels"]): ThinkingLevelMap {
+	if (!levels || levels.length === 0) return DEFAULT_THINKING_MAP;
+	const supported = new Set(levels);
+	return {
+		minimal: null,
+		low: supported.has("low") ? "low" : null,
+		medium: supported.has("medium") ? "medium" : null,
+		high: supported.has("high") ? "high" : null,
+		xhigh: supported.has("xhigh") ? "xhigh" : null,
+		max: supported.has("max") ? "max" : null,
+	};
+}
+
+function sameThinkingMap(a: ThinkingLevelMap | undefined, b: ThinkingLevelMap | undefined): boolean {
+	if (a === b) return true;
+	if (!a || !b) return false;
+	return (
+		a.minimal === b.minimal &&
+		a.low === b.low &&
+		a.medium === b.medium &&
+		a.high === b.high &&
+		a.xhigh === b.xhigh &&
+		a.max === b.max
+	);
+}
+
+/** Merges models reported by `Query.supportedModels()` into the base Claude Code aliases (`opus`, `sonnet`, `haiku`). */
+export function mergeSupportedModels(
+	baseModels: readonly Model<"claude-code">[],
+	reported: readonly ModelInfo[],
+): { models: readonly Model<"claude-code">[]; changed: boolean } {
+	if (reported.length === 0) return { models: baseModels, changed: false };
+	const result = baseModels.map((model) => ({ ...model }));
+	const indexById = new Map<string, number>();
+	for (let i = 0; i < result.length; i++) {
+		indexById.set(result[i]!.id.toLowerCase(), i);
+	}
+	let changed = false;
+
+	for (const item of reported) {
+		const id = item.value.trim();
+		if (!id) continue;
+		const key = id.toLowerCase();
+		if (key === "default") continue;
+
+		const existingIndex = indexById.get(key);
+		if (existingIndex !== undefined) {
+			const existing = result[existingIndex]!;
+			const nextMap = item.supportedEffortLevels
+				? buildThinkingMap(item.supportedEffortLevels)
+				: existing.thinkingLevelMap;
+			if (!sameThinkingMap(existing.thinkingLevelMap, nextMap)) {
+				result[existingIndex] = { ...existing, thinkingLevelMap: nextMap };
+				changed = true;
+			}
+			continue;
+		}
+
+		const displayName = item.displayName.trim() || id;
+		const template = baseModels[0]!;
+		result.push({
+			id,
+			name: displayName,
+			api: template.api,
+			provider: template.provider,
+			baseUrl: "",
+			reasoning: item.supportsEffort !== false,
+			thinkingLevelMap: item.supportedEffortLevels
+				? buildThinkingMap(item.supportedEffortLevels)
+				: DEFAULT_THINKING_MAP,
+			input: ["text", "image"],
+			cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+			contextWindow: id.includes("[1m]") ? 1_000_000 : template.contextWindow,
+			maxTokens: template.maxTokens,
+		});
+		indexById.set(key, result.length - 1);
+		changed = true;
+	}
+
+	return { models: changed ? result : baseModels, changed };
+}
+
+/** Extracts a rate-limit reset timestamp in milliseconds from an SDK rate-limit event payload. */
+export function extractRateLimitResetMs(info: SDKRateLimitInfo | undefined): number | undefined {
+	if (!info) return undefined;
+	const candidate = info.resetsAt ?? info.overageResetsAt;
+	if (typeof candidate !== "number" || !Number.isFinite(candidate) || candidate <= 0) return undefined;
+	return candidate > 1e12 ? candidate : candidate * 1000;
 }
 
 /** Extracts a short human-readable target (command, file path, pattern, or URL) from a Claude Code tool input. */
@@ -541,19 +236,23 @@ export function formatPermissionDenials(denials: readonly PermissionDenial[]): s
 	return `Claude Code refused ${names.join(", ")}. Adjust permissions in Claude Code with /permissions or ~/.claude/settings.json.`;
 }
 
+function safeCount(value: number | null | undefined): number {
+	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : 0;
+}
+
 /** Converts Claude Code token usage to Saturn's Usage shape with zero money cost (plan billing). */
 export function buildPlanUsage(usage: RawUsage | undefined, modelUsage?: Record<string, RawModelUsage>): Usage {
-	let input = usage?.input_tokens ?? 0;
-	let output = usage?.output_tokens ?? 0;
-	let cacheRead = usage?.cache_read_input_tokens ?? 0;
-	let cacheWrite = usage?.cache_creation_input_tokens ?? 0;
+	let input = safeCount(usage?.input_tokens);
+	let output = safeCount(usage?.output_tokens);
+	let cacheRead = safeCount(usage?.cache_read_input_tokens);
+	let cacheWrite = safeCount(usage?.cache_creation_input_tokens);
 
 	if (input === 0 && output === 0 && cacheRead === 0 && cacheWrite === 0 && modelUsage) {
 		for (const entry of Object.values(modelUsage)) {
-			input += entry.inputTokens ?? 0;
-			output += entry.outputTokens ?? 0;
-			cacheRead += entry.cacheReadInputTokens ?? 0;
-			cacheWrite += entry.cacheCreationInputTokens ?? 0;
+			input += safeCount(entry.inputTokens);
+			output += safeCount(entry.outputTokens);
+			cacheRead += safeCount(entry.cacheReadInputTokens);
+			cacheWrite += safeCount(entry.cacheCreationInputTokens);
 		}
 	}
 
@@ -588,7 +287,7 @@ function extractInlineResetTime(text: string): string | undefined {
 	return match[1].replace(/[.)\s]+$/u, "").trim() || undefined;
 }
 
-/** Detects whether an error from `claude --resume` indicates the Claude Code session cannot be resumed. */
+/** Detects whether an error from resuming a Claude Code session means the session cannot be resumed. */
 export function isSessionNotFoundError(text: string): boolean {
 	return /no conversation found|session(?:\s+id)?\s+(?:not found|does not exist)|could not find session/iu.test(text);
 }
@@ -599,7 +298,6 @@ export function formatClaudeError(params: {
 	stderr?: string;
 	modelId: string;
 	resetsAtMs?: number;
-	exitCode?: number | null;
 	missing?: boolean;
 }): string {
 	if (params.missing) return NOT_INSTALLED_ERROR;
@@ -633,7 +331,12 @@ export function formatClaudeError(params: {
 		const firstLine = combined
 			.split(/\r?\n/u)
 			.map((line) => line.replace(/[\u2013\u2014]/gu, "-").trim())
-			.find((line) => line.length > 0 && !/^error:?$/iu.test(line));
+			.find(
+				(line) =>
+					line.length > 0 &&
+					!/^error:?$/iu.test(line) &&
+					!/^claude code process exited with (?:code|signal)\b/iu.test(line),
+			);
 		if (firstLine) {
 			const clipped = compactSingleLine(firstLine, 200);
 			return /[.!?]$/u.test(clipped) ? clipped : `${clipped}.`;

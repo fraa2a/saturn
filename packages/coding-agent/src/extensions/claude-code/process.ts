@@ -1,41 +1,15 @@
-// Finds, probes, and spawns the official `claude` CLI on PATH. Child processes end with Saturn on Windows too.
+// Finds the official `claude` binary on PATH and spawns it with Windows-safe process-tree cleanup.
 
 import { type ChildProcess, spawnSync } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
+import type { Readable, Writable } from "node:stream";
 import { StringDecoder } from "node:string_decoder";
+import type { SpawnedProcess, SpawnOptions } from "@anthropic-ai/claude-agent-sdk";
 import { spawnProcess } from "../../utils/child-process.ts";
 
-export type ClaudeAuthProbeResult =
-	| { kind: "signed_in"; authMethod?: string; subscriptionType?: string }
-	| { kind: "signed_out" }
-	| { kind: "not_installed" }
-	| { kind: "unknown"; reason: string };
-
-export type ClaudeProcessExit = { kind: "missing" } | { kind: "exited"; code: number | null; stderr: string };
-
-export interface ClaudeProcessHandlers {
-	onLine(line: string): void;
-	onExit(result: ClaudeProcessExit): void;
-}
-
-export interface ClaudeSpawnOptions {
-	cwd?: string;
-	env?: NodeJS.ProcessEnv;
-}
-
-export interface LaunchedClaudeProcess {
-	writeLine(line: string): boolean;
-	endInput(): void;
-	stop(): void;
-	killNow(): void;
-}
-
 const COMMAND = "claude";
-const STOP_GRACE_MS = 1000;
-const PROBE_TIMEOUT_MS = 5000;
-const STDERR_LIMIT = 8192;
-const STDOUT_PROBE_LIMIT = 16_384;
+const STDERR_CLOSE_GRACE_MS = 250;
 
 const children = new Set<ChildProcess>();
 let exitHookInstalled = false;
@@ -113,176 +87,172 @@ export function findClaudeExecutable(env: NodeJS.ProcessEnv = process.env): stri
 	return undefined;
 }
 
-function startClaude(args: string[], options: ClaudeSpawnOptions = {}): ChildProcess {
-	installExitHook();
-	const child = spawnProcess(COMMAND, args, {
-		cwd: options.cwd,
-		env: options.env ?? process.env,
-		stdio: ["pipe", "pipe", "pipe"],
-		windowsHide: true,
-	});
-	children.add(child);
-	child.once("close", () => children.delete(child));
-	// Writing to a closing child pipe must not raise an unhandled error event.
-	child.stdin?.on("error", () => {});
-	return child;
+export interface ClaudeProcessSpawnerHandle {
+	spawn: (options: SpawnOptions) => SpawnedProcess;
+	/** Waits briefly for all spawned children to close so session files flush and Windows cwd locks release. */
+	waitForExit(timeoutMs?: number): Promise<void>;
+	/** Immediately kills any spawned child that is still alive. */
+	killAll(): void;
 }
 
-/** Collects stderr up to a limit so a noisy child cannot grow memory unboundedly. */
-function collectStderr(child: ChildProcess): () => string {
-	const decoder = new StringDecoder("utf8");
-	let stderr = "";
-	child.stderr?.on("data", (chunk: Buffer) => {
-		if (stderr.length < STDERR_LIMIT) stderr += decoder.write(chunk);
-	});
-	return () => stderr + decoder.end();
-}
+/**
+ * Returns a `spawnClaudeCodeProcess` adapter for `@anthropic-ai/claude-agent-sdk`.
+ * Uses Saturn's cross-platform spawner so `.cmd` shims and native binaries both run on Windows,
+ * captures stderr, and kills the entire process tree when Saturn exits or the signal aborts.
+ */
+export function createClaudeProcessSpawner(onStderr?: (chunk: string) => void): ClaudeProcessSpawnerHandle {
+	const spawnedChildren = new Set<ChildProcess>();
+	const closePromises: Promise<void>[] = [];
 
-/** Spawns `claude <args>` for bidirectional line-delimited JSON over stdin/stdout. */
-export function spawnClaude(
-	args: string[],
-	handlers: ClaudeProcessHandlers,
-	options: ClaudeSpawnOptions = {},
-): LaunchedClaudeProcess {
-	const child = startClaude(args, options);
-	const readStderr = collectStderr(child);
-	const decoder = new StringDecoder("utf8");
-	let pending = "";
-	let finished = false;
+	const spawn = (options: SpawnOptions): SpawnedProcess => {
+		installExitHook();
+		const child = spawnProcess(options.command, options.args, {
+			cwd: options.cwd,
+			env: options.env,
+			stdio: ["pipe", "pipe", "pipe"],
+			windowsHide: true,
+		});
+		children.add(child);
+		spawnedChildren.add(child);
+		closePromises.push(
+			new Promise<void>((resolve) => {
+				child.once("close", () => {
+					children.delete(child);
+					spawnedChildren.delete(child);
+					resolve();
+				});
+			}),
+		);
+		child.stdin?.on("error", () => {});
 
-	const emitLine = (line: string) => {
-		const trimmed = line.endsWith("\r") ? line.slice(0, -1) : line;
-		if (trimmed) handlers.onLine(trimmed);
-	};
-
-	child.stdout?.on("data", (chunk: Buffer) => {
-		pending += decoder.write(chunk);
-		let newline = pending.indexOf("\n");
-		while (newline >= 0) {
-			emitLine(pending.slice(0, newline));
-			pending = pending.slice(newline + 1);
-			newline = pending.indexOf("\n");
-		}
-	});
-
-	const finish = (result: ClaudeProcessExit) => {
-		if (finished) return;
-		finished = true;
-		pending += decoder.end();
-		if (pending) emitLine(pending);
-		handlers.onExit(result);
-	};
-
-	child.once("error", (error: NodeJS.ErrnoException) => {
-		if (error.code === "ENOENT") finish({ kind: "missing" });
-		else finish({ kind: "exited", code: null, stderr: error.message });
-	});
-	child.once("close", (code) => finish({ kind: "exited", code, stderr: readStderr() }));
-
-	return {
-		writeLine(line: string): boolean {
-			if (finished || !child.stdin || child.stdin.destroyed || child.stdin.writableEnded) return false;
-			try {
-				child.stdin.write(line.endsWith("\n") ? line : `${line}\n`);
-				return true;
-			} catch {
-				return false;
-			}
-		},
-		endInput(): void {
-			if (!child.stdin || child.stdin.destroyed || child.stdin.writableEnded) return;
-			try {
-				child.stdin.end();
-			} catch {
-				// Ignore write errors on an already closed pipe.
-			}
-		},
-		stop(): void {
-			this.endInput();
-			if (child.exitCode !== null) return;
-			const timer = setTimeout(() => killTree(child), STOP_GRACE_MS);
-			timer.unref();
-			child.once("close", () => clearTimeout(timer));
-		},
-		killNow(): void {
-			this.endInput();
-			killTree(child);
-		},
-	};
-}
-
-/** Parses stdout from `claude auth status --json` at the CLI trust boundary. */
-export function parseAuthStatusOutput(stdout: string, code: number | null): ClaudeAuthProbeResult {
-	const trimmed = stdout.trim();
-	if (trimmed) {
-		try {
-			const parsed: unknown = JSON.parse(trimmed);
-			if (typeof parsed === "object" && parsed !== null) {
-				const record = parsed as Record<string, unknown>;
-				if (record.loggedIn === true) {
-					return {
-						kind: "signed_in",
-						...(typeof record.authMethod === "string" ? { authMethod: record.authMethod } : {}),
-						...(typeof record.subscriptionType === "string" ? { subscriptionType: record.subscriptionType } : {}),
-					};
-				}
-				if (record.loggedIn === false) return { kind: "signed_out" };
-			}
-		} catch {
-			// Fall through to exit-code check when output is not valid JSON.
-		}
-	}
-	if (code === 0) return { kind: "signed_in" };
-	return { kind: "unknown", reason: `claude auth status exited with code ${code ?? "unknown"}` };
-}
-
-/** Checks Claude Code's sign-in status via `claude auth status --json` without reading credentials directly. */
-export function probeClaudeAuth(
-	options: { env?: NodeJS.ProcessEnv; signal?: AbortSignal; timeoutMs?: number } = {},
-): Promise<ClaudeAuthProbeResult> {
-	const env = options.env ?? process.env;
-	if (!findClaudeExecutable(env)) return Promise.resolve({ kind: "not_installed" });
-	if (options.signal?.aborted) return Promise.resolve({ kind: "unknown", reason: "aborted" });
-
-	return new Promise((resolve) => {
-		const child = startClaude(["auth", "status", "--json"], { env });
 		const decoder = new StringDecoder("utf8");
-		let stdout = "";
-		let settled = false;
+		let stderrClosed = false;
+		let exited = false;
+		let exitDelivered = false;
+		let exitCode: number | null = null;
+		let exitSignal: NodeJS.Signals | null = null;
+		let stderrGraceTimer: ReturnType<typeof setTimeout> | undefined;
 
-		const settle = (result: ClaudeAuthProbeResult) => {
-			if (settled) return;
-			settled = true;
-			clearTimeout(timer);
-			options.signal?.removeEventListener("abort", onAbort);
-			resolve(result);
+		const exitListeners = new Set<(code: number | null, signal: NodeJS.Signals | null) => void>();
+		const onceExitListeners = new Set<(code: number | null, signal: NodeJS.Signals | null) => void>();
+
+		const deliverExit = () => {
+			if (exitDelivered) return;
+			exitDelivered = true;
+			if (stderrGraceTimer) clearTimeout(stderrGraceTimer);
+			stderrGraceTimer = undefined;
+			options.signal.removeEventListener("abort", onAbort);
+			const remaining = decoder.end();
+			if (remaining) onStderr?.(remaining);
+			for (const listener of [...exitListeners]) listener(exitCode, exitSignal);
+			for (const listener of [...onceExitListeners]) {
+				onceExitListeners.delete(listener);
+				listener(exitCode, exitSignal);
+			}
 		};
+
+		if (child.stderr) {
+			child.stderr.on("data", (chunk: Buffer) => {
+				if (exitDelivered) return;
+				const text = decoder.write(chunk);
+				if (text) onStderr?.(text);
+			});
+			child.stderr.on("error", () => {});
+			child.stderr.once("close", () => {
+				stderrClosed = true;
+				if (exited) deliverExit();
+			});
+		} else {
+			stderrClosed = true;
+		}
+
+		child.once("exit", (code, signal) => {
+			exited = true;
+			exitCode = code;
+			exitSignal = signal;
+			if (stderrClosed) {
+				deliverExit();
+			} else {
+				stderrGraceTimer = setTimeout(deliverExit, STDERR_CLOSE_GRACE_MS);
+				stderrGraceTimer.unref();
+			}
+		});
 
 		const onAbort = () => {
 			killTree(child);
-			settle({ kind: "unknown", reason: "aborted" });
 		};
-		options.signal?.addEventListener("abort", onAbort, { once: true });
-
-		const timer = setTimeout(() => {
+		if (options.signal.aborted) {
 			killTree(child);
-			settle({ kind: "unknown", reason: "timed out" });
-		}, options.timeoutMs ?? PROBE_TIMEOUT_MS);
-		timer.unref();
+		} else {
+			options.signal.addEventListener("abort", onAbort, { once: true });
+		}
 
-		child.stdout?.on("data", (chunk: Buffer) => {
-			if (stdout.length < STDOUT_PROBE_LIMIT) stdout += decoder.write(chunk);
-		});
-		child.stderr?.resume();
-		child.stdin?.end();
+		return {
+			stdin: child.stdin as Writable,
+			stdout: child.stdout as Readable,
+			get killed() {
+				return child.killed;
+			},
+			get exitCode() {
+				return child.exitCode;
+			},
+			get signalCode() {
+				return child.signalCode;
+			},
+			kill(signal: NodeJS.Signals): boolean {
+				if (process.platform === "win32" && signal === "SIGKILL") {
+					killTree(child);
+					return true;
+				}
+				return child.kill(signal);
+			},
+			on(event, listener) {
+				if (event === "exit") {
+					exitListeners.add(listener as (code: number | null, signal: NodeJS.Signals | null) => void);
+				} else {
+					child.on("error", listener as (error: Error) => void);
+				}
+			},
+			once(event, listener) {
+				if (event === "exit") {
+					onceExitListeners.add(listener as (code: number | null, signal: NodeJS.Signals | null) => void);
+				} else {
+					child.once("error", listener as (error: Error) => void);
+				}
+			},
+			off(event, listener) {
+				if (event === "exit") {
+					exitListeners.delete(listener as (code: number | null, signal: NodeJS.Signals | null) => void);
+					onceExitListeners.delete(listener as (code: number | null, signal: NodeJS.Signals | null) => void);
+				} else {
+					child.off("error", listener as (error: Error) => void);
+				}
+			},
+		};
+	};
 
-		child.once("error", (error: NodeJS.ErrnoException) => {
-			if (error.code === "ENOENT") settle({ kind: "not_installed" });
-			else settle({ kind: "unknown", reason: error.message });
-		});
-		child.once("close", (code) => {
-			stdout += decoder.end();
-			settle(parseAuthStatusOutput(stdout, code));
-		});
-	});
+	const killAll = () => {
+		for (const child of [...spawnedChildren]) killTree(child);
+	};
+
+	const waitForExit = async (timeoutMs = 1_200): Promise<void> => {
+		if (closePromises.length === 0) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		try {
+			await Promise.race([
+				Promise.all(closePromises),
+				new Promise<void>((resolve) => {
+					timer = setTimeout(() => {
+						killAll();
+						resolve();
+					}, timeoutMs);
+					timer.unref();
+				}),
+			]);
+		} finally {
+			if (timer) clearTimeout(timer);
+		}
+	};
+
+	return { spawn, waitForExit, killAll };
 }
