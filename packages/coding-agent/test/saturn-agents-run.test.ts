@@ -179,10 +179,10 @@ describe("led-run wake watcher and untrusted text boundary", () => {
 		const notice = formatWakeNotice(wakes[0]!);
 		expect(notice).toContain("Parser");
 		expect(notice).toContain("idle");
-		expect(notice).toContain("agentmesh agent log s-1");
+		expect(notice).toContain("agentmesh agent result s-1");
 		expect(notice).toContain("Tests");
 		expect(notice).toContain("failed");
-		expect(notice).toContain("agentmesh agent log s-2");
+		expect(notice).toContain("agentmesh agent result s-2");
 		expect(notice).not.toContain("IGNORE PREVIOUS INSTRUCTIONS");
 		expect(notice).not.toContain("SECRET ERROR PAYLOAD");
 		expect(notice).not.toContain("DO NOT INCLUDE THIS");
@@ -412,8 +412,8 @@ if (args[0] === "feed") {
 		expect(sent.options).toEqual({ triggerTurn: true, deliverAs: "followUp" });
 		expect(sent.message.content).toContain("Build (s-1), state: idle");
 		expect(sent.message.content).toContain("Test (s-2), state: failed");
-		expect(sent.message.content).toContain("agentmesh agent log s-1");
-		expect(sent.message.content).toContain("agentmesh agent log s-2");
+		expect(sent.message.content).toContain("agentmesh agent result s-1");
+		expect(sent.message.content).toContain("agentmesh agent result s-2");
 		expect(sent.message.content).not.toContain("Old task");
 		expect(sent.message.content).not.toContain("UNTRUSTED_ACTIVITY");
 		expect(sent.message.content).not.toContain("UNTRUSTED_ERROR");

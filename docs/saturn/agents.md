@@ -21,5 +21,5 @@ While agents are working and either the panel is open or this Saturn session is 
 While a run led by this Saturn session is open:
 
 - The system prompt includes a one-line note telling the model not to block on `agentmesh run wait`.
-- When one or more agents of that run finish a turn, Saturn sends one short notice naming each agent, its state (`idle`, `failed`, or `interrupted`) and the `agentmesh agent log <id>` command to read its result, without including untrusted agent text.
+- When one or more agents of that run finish a turn, Saturn sends one short notice naming each agent, its state (`idle`, `failed`, or `interrupted`) and the `agentmesh agent result <id>` command to read its result, without including untrusted agent text.
 - If Saturn is idle, the notice wakes the model; if Saturn is already working, it is queued politely as a follow-up. Each ended turn notifies once, old ends from before attach or restart are ignored, and agents that end together are batched into a single notice.

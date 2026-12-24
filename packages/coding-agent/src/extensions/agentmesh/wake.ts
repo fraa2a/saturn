@@ -40,12 +40,12 @@ export function formatWakeNotice(ended: readonly EndedAgent[]): string {
 	if (ended.length === 1) {
 		const agent = ended[0]!;
 		const label = agent.name === agent.id ? agent.id : `${agent.name} (${agent.id})`;
-		return `Agent ended: ${label}, state: ${agent.status}. Read result: agentmesh agent log ${shellToken(agent.id)}`;
+		return `Agent ended: ${label}, state: ${agent.status}. Read result: agentmesh agent result ${shellToken(agent.id)}`;
 	}
 	const lines = ["Agents ended:"];
 	for (const agent of ended) {
 		const label = agent.name === agent.id ? agent.id : `${agent.name} (${agent.id})`;
-		lines.push(`- ${label}, state: ${agent.status} (agentmesh agent log ${shellToken(agent.id)})`);
+		lines.push(`- ${label}, state: ${agent.status} (agentmesh agent result ${shellToken(agent.id)})`);
 	}
 	return lines.join("\n");
 }
