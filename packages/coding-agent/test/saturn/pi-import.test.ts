@@ -72,10 +72,12 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("importPiHome", () => {
 	it("copies the default groups without credentials and without changing Pi's files", async () => {
+		write(piDir, "web-search.json", "{}");
 		const before = snapshot(piDir);
 		const result = await importPiHome(piDir, saturnDir, defaultGroups());
 
 		expect(result.failed).toEqual([]);
+		expect(result.unknown).toEqual(["web-search.json"]);
 		expect(snapshot(piDir)).toEqual(before);
 		expect(readFileSync(join(saturnDir, "sessions/project/s.jsonl"), "utf8")).toBe("{}\n");
 		// Sessions are listed by modification time.
@@ -103,8 +105,11 @@ describe("importPiHome", () => {
 	});
 
 	it("imports only what was selected", async () => {
+		// Any earlier run leaves an empty auth.json.
+		write(saturnDir, "auth.json", "{}");
 		await importPiHome(piDir, saturnDir, new Set<PiImportGroupId>(["settings", "credentials"]));
 		expect(readdirSync(saturnDir).sort()).toEqual(["auth.json", "settings.json"]);
+		expect(readJson(join(saturnDir, "auth.json"))).toEqual({ invented: "secret" });
 		expect(readJson(join(saturnDir, "settings.json"))).toEqual({ theme: "light", defaultModel: "a" });
 	});
 
@@ -130,6 +135,7 @@ describe("importPiHome", () => {
 it("offers the import only while Saturn's home is unused", () => {
 	expect(isAgentDirUnused(saturnDir)).toBe(true);
 	write(saturnDir, "models-store.json", "{}");
+	write(saturnDir, "auth.json", "{}");
 	expect(isAgentDirUnused(saturnDir)).toBe(true);
 	write(saturnDir, "settings.json", "{}");
 	expect(isAgentDirUnused(saturnDir)).toBe(false);

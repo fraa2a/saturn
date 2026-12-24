@@ -92,6 +92,11 @@ function describeImport(result: PiImportResult): string[] {
 	if (result.failed.length > 0) {
 		lines.push(`Not copied: ${listSome(result.failed.map(({ path, reason }) => `${path} (${reason})`))}.`);
 	}
+	if (result.unknown.length > 0) {
+		lines.push(
+			`Not copied, because they are not Pi's own: ${listSome(result.unknown)}. If an extension needs one, copy it yourself.`,
+		);
+	}
 	return lines;
 }
 

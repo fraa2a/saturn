@@ -1,5 +1,5 @@
 // Copies a Pi home (~/.pi/agent) into Saturn's. Only reads Pi's files, and keeps every file Saturn already has.
-import { type Dirent, existsSync, constants as fsConstants, readdirSync, readFileSync } from "node:fs";
+import { type Dirent, existsSync, constants as fsConstants, readdirSync, readFileSync, statSync } from "node:fs";
 import { chmod, copyFile, lstat, mkdir, readdir, realpath, symlink, utimes } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -35,6 +35,8 @@ export interface PiImportResult {
 	/** Files, folders and settings Saturn already had, which stay as they are. */
 	kept: string[];
 	failed: Array<{ path: string; reason: string }>;
+	/** Files and folders of no group, usually the configuration of an extension. Never copied: they may hold secrets. */
+	unknown: string[];
 }
 
 interface GroupDefinition extends PiImportGroup {
@@ -136,7 +138,13 @@ const PI_ONLY_SETTINGS = [
 const WHOLE_FOLDERS = ["npm", "git"];
 
 /** What Saturn writes by itself, also when it only prints its help. */
-const GENERATED_ENTRIES = ["bin", "crashes.json", "models-store.json", "tmp", "trust.json"];
+const GENERATED_ENTRIES = ["bin", "crashes.json", "mcp.log", "models-store.json", "tmp", "trust.json"];
+
+/** Pi's managed installation and logs. */
+const PI_INTERNAL_ENTRIES = ["install", "pi-debug.log"];
+
+/** Any run creates auth.json as `{}`. */
+const EMPTY_JSON_SIZE = 2;
 
 /** Pi's default agent directory. */
 export function getPiAgentDir(): string {
@@ -146,7 +154,13 @@ export function getPiAgentDir(): string {
 /** True when `agentDir` holds nothing the user configured, signed in to or said. */
 export function isAgentDirUnused(agentDir: string): boolean {
 	if (!existsSync(agentDir)) return true;
-	return readdirSync(agentDir).every((entry) => GENERATED_ENTRIES.includes(entry));
+	return readdirSync(agentDir).every(
+		(entry) => GENERATED_ENTRIES.includes(entry) || (entry === "auth.json" && isEmptyJsonFile(join(agentDir, entry))),
+	);
+}
+
+function isEmptyJsonFile(path: string): boolean {
+	return existsSync(path) && statSync(path).size <= EMPTY_JSON_SIZE;
 }
 
 /** The groups that have something to import from `piDir`. */
@@ -163,7 +177,13 @@ export async function importPiHome(
 	agentDir: string,
 	selected: ReadonlySet<PiImportGroupId>,
 ): Promise<PiImportResult> {
-	const result: PiImportResult = { copied: 0, settingsChanged: false, kept: [], failed: [] };
+	const result: PiImportResult = {
+		copied: 0,
+		settingsChanged: false,
+		kept: [],
+		failed: [],
+		unknown: findUnknownEntries(piDir),
+	};
 	const copy: CopyContext = { piDir, agentDir, realPiDir: await realpath(piDir), result };
 	for (const group of GROUPS) {
 		if (!selected.has(group.id)) continue;
@@ -175,6 +195,16 @@ export async function importPiHome(
 	}
 	importSettings(copy, selected);
 	return result;
+}
+
+function findUnknownEntries(piDir: string): string[] {
+	const known = [
+		"settings.json",
+		...PI_INTERNAL_ENTRIES,
+		...GENERATED_ENTRIES,
+		...GROUPS.flatMap((group) => group.entries),
+	];
+	return readdirSync(piDir).filter((entry) => !known.includes(entry) && !entry.endsWith(".lock"));
 }
 
 interface CopyContext {
@@ -198,7 +228,8 @@ async function copyEntry(copy: CopyContext, path: string): Promise<void> {
 			return;
 		} else if (stats.isFile()) {
 			await mkdir(dirname(target), { recursive: true });
-			await copyFile(source, target, fsConstants.COPYFILE_EXCL);
+			const replaceEmpty = path === "auth.json" && isEmptyJsonFile(target);
+			await copyFile(source, target, replaceEmpty ? 0 : fsConstants.COPYFILE_EXCL);
 			await utimes(target, stats.atime, stats.mtime);
 			if (path === "auth.json" || path === "mcp-auth.json") await chmod(target, 0o600);
 		} else {

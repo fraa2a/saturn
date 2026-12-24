@@ -2,6 +2,7 @@
 import { type Component, Container, getKeybindings, Spacer, Text, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { APP_DISPLAY_NAME } from "../../../config.ts";
 import type { PiImportGroup, PiImportGroupId } from "../../../core/pi-import.ts";
+import { shortenHomePath } from "../../../utils/paths.ts";
 import { theme } from "../theme/theme.ts";
 import { DynamicBorder } from "./dynamic-border.ts";
 import { keyHint, rawKeyHint } from "./keybinding-hints.ts";
@@ -105,7 +106,10 @@ export class PiImportComponent extends Container {
 		this.addChild(new Text(theme.fg("accent", theme.bold(`Import from Pi into ${APP_DISPLAY_NAME}`)), 1, 0));
 		this.addChild(
 			new Text(
-				theme.fg("muted", `Copies from ${piDir}. Pi's files do not change, and files already here are kept.`),
+				theme.fg(
+					"muted",
+					`Copies from ${shortenHomePath(piDir)}. Pi's files do not change, and files already here are kept.`,
+				),
 				1,
 				0,
 			),
