@@ -5,10 +5,11 @@ import { randomUUID } from "crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import lockfile from "proper-lockfile";
-import { CONFIG_DIR_NAME, getAgentDir } from "../config.ts";
+import { getAgentDir } from "../config.ts";
 import { normalizePath, resolvePath } from "../utils/paths.ts";
 import { stripBom } from "../utils/text.ts";
 import { DEFAULT_HTTP_IDLE_TIMEOUT_MS, parseHttpIdleTimeoutMs } from "./http-dispatcher.ts";
+import { projectConfigPath } from "./project-config.ts";
 import { SETTINGS_DEFAULTS } from "./settings-defaults.ts";
 import type {
 	CacheWarmingMode,
@@ -193,7 +194,7 @@ export class FileSettingsStorage implements SettingsStorage {
 		const resolvedCwd = resolvePath(cwd);
 		const resolvedAgentDir = resolvePath(agentDir);
 		this.globalSettingsPath = join(resolvedAgentDir, "settings.json");
-		this.projectSettingsPath = join(resolvedCwd, CONFIG_DIR_NAME, "settings.json");
+		this.projectSettingsPath = projectConfigPath(resolvedCwd, "settings.json");
 	}
 
 	private acquireLockSyncWithRetry(path: string): () => void {
@@ -319,7 +320,7 @@ export class SettingsManager {
 		const storage = new FileSettingsStorage(resolvedCwd, resolvedAgentDir);
 		return SettingsManager.fromStorageWithPaths(storage, options, {
 			global: join(resolvedAgentDir, "settings.json"),
-			project: join(resolvedCwd, CONFIG_DIR_NAME, "settings.json"),
+			project: projectConfigPath(resolvedCwd, "settings.json"),
 		});
 	}
 
@@ -782,7 +783,7 @@ export class SettingsManager {
 	getThemeSetting(): string | undefined {
 		const value = this.settings.theme;
 		if (typeof value === "string") return value;
-		return undefined;
+		return SETTINGS_DEFAULTS.theme;
 	}
 
 	getTheme(): string | undefined {
@@ -1024,7 +1025,7 @@ export class SettingsManager {
 
 	getQuietStartup(): QuietStartup {
 		const value = this.settings.quietStartup;
-		return value === true || value === "header" ? value : SETTINGS_DEFAULTS.quietStartup;
+		return typeof value === "boolean" || value === "header" ? value : SETTINGS_DEFAULTS.quietStartup;
 	}
 
 	setQuietStartup(quiet: QuietStartup): void {

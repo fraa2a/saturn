@@ -166,6 +166,12 @@ On native Windows, `app.suspend` has no default because Windows terminals do not
 | `app.message.followUp` | `alt+enter` (`ctrl+q` on Windows and WSL) | Queue follow-up message |
 | `app.message.dequeue` | `alt+up` (`alt+q` on Windows and WSL) | Restore queued messages to editor |
 
+### Agents Panel
+
+| Keybinding id | Default | Description |
+|--------|---------|-------------|
+| `app.agents.interrupt` | `ctrl+x` | Interrupt the selected agent in `/agents`, after a confirmation |
+
 ### Tree Navigation
 
 | Keybinding id | Default | Description |

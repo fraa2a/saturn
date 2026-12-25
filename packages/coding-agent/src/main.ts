@@ -34,6 +34,7 @@ import { resolveCredentialForPrint } from "./cli/credential-print.ts";
 import { processFileArguments } from "./cli/file-processor.ts";
 import { buildInitialMessage } from "./cli/initial-message.ts";
 import { listModels } from "./cli/list-models.ts";
+import { handlePiImportCommand, shouldOfferPiImport, showPiImport } from "./cli/pi-import.ts";
 import { createProjectTrustContext } from "./cli/project-trust.ts";
 import { selectSession } from "./cli/session-picker.ts";
 import { shouldRunFirstTimeSetup, showFirstTimeSetup, showStartupSelector } from "./cli/startup-ui.ts";
@@ -53,6 +54,7 @@ import { resolveCliModel, resolveModelScopeWithDiagnostics, type ScopedModel } f
 import { ModelRuntime } from "./core/model-runtime.ts";
 import { restoreStdout, takeOverStdout } from "./core/output-guard.ts";
 import type { ProgressEvent } from "./core/package-manager.ts";
+import { exportPiEnv } from "./core/pi-env.ts";
 import { type AppMode, resolveProjectTrusted } from "./core/project-trust.ts";
 import type { CreateAgentSessionOptions } from "./core/sdk.ts";
 import {
@@ -612,6 +614,7 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 		console.error(chalk.red(`Error: ${agentDirArg.message}`));
 		process.exit(1);
 	}
+	exportPiEnv();
 	const args = agentDirArg.args;
 	// Taken in every mode, before anything starts a child process: pi reports its own resume command, and
 	// shells, editors and extension processes it starts must not replace it or register commands that later
@@ -675,6 +678,10 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 		return;
 	}
 
+	if (await handlePiImportCommand(args, bootstrapSettingsManager)) {
+		return;
+	}
+
 	const parsed = parseArgs(args);
 	if (parsed.diagnostics.length > 0) {
 		for (const d of parsed.diagnostics) {
@@ -719,6 +726,11 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 
 	validateForkFlags(parsed);
 	validateSessionIdFlags(parsed);
+
+	// Before migrations and settings, which then see what was imported.
+	if (appMode === "interactive" && !parsed.help && parsed.listModels === undefined && shouldOfferPiImport()) {
+		await showPiImport(bootstrapSettingsManager);
+	}
 
 	// Run migrations (pass cwd for project-local migrations)
 	const { migratedAuthProviders: migratedProviders, deprecationWarnings } = runMigrations(cwd);

@@ -58,9 +58,9 @@ import {
 import chalk from "chalk";
 import { spawn } from "child_process";
 import {
+	APP_DISPLAY_NAME,
 	APP_NAME,
 	APP_TITLE,
-	CONFIG_DIR_NAME,
 	detectInstallChange,
 	getAgentDir,
 	getAuthPath,
@@ -87,6 +87,7 @@ import {
 import { formatCacheWarmingStatus, formatCacheWarmingUsage } from "../../core/cache-warmer.ts";
 import { type CrashRecord, findExtensionStackMatches, recordCrash, takeUnnotifiedCrash } from "../../core/crash-log.ts";
 import { DEFAULT_THINKING_LEVEL, THINKING_LEVEL_OPTIONS } from "../../core/defaults.ts";
+import { IS_OFFICIAL_PI } from "../../core/distribution.ts";
 import type {
 	AutocompleteProviderFactory,
 	EditorFactory,
@@ -108,15 +109,18 @@ import { createCompactionSummaryMessage, createCustomMessage } from "../../core/
 import {
 	defaultModelPerProvider,
 	findExactModelReferenceMatch,
+	findInitialModel,
 	findProviderDefault,
 	resolveModelScopeFromModels,
 } from "../../core/model-resolver.ts";
 import { CredentialSynchronizationError } from "../../core/model-runtime.ts";
 import { DefaultPackageManager } from "../../core/package-manager.ts";
+import { PROJECT_CONFIG_DIRS_LABEL } from "../../core/project-config.ts";
 import { findMatchingProviders } from "../../core/provider-matching.ts";
 import { RADIUS_PROVIDER_ID } from "../../core/radius.ts";
 import { planRadiusMcpServer } from "../../core/radius-mcp.ts";
 import type { ResourceDiagnostic } from "../../core/resource-loader.ts";
+import { getSignInOffMessage } from "../../core/saturn-provider-policy.ts";
 import {
 	formatMissingSessionCwdPrompt,
 	getMissingSessionCwdOptions,
@@ -207,6 +211,7 @@ import { getModelSearchPenalty, getModelSearchText } from "./model-search.ts";
 import { ProgramResumeReporter } from "./program-resume-reporter.ts";
 import { type BlockedStatus, dialogBlockedStatus, ProgramStatusReporter } from "./program-status-reporter.ts";
 import { shareSession } from "./session-share.ts";
+import { createStartupHeader } from "./startup-header.ts";
 import {
 	getAvailableThemes,
 	getAvailableThemesWithPaths,
@@ -1242,7 +1247,12 @@ export class InteractiveMode {
 				0,
 			);
 			if (showLogo) header.onLogoClick = (column, row) => playPiLogo3d(this.renderer, column, row);
-			this.builtInHeader = header;
+			this.builtInHeader =
+				createStartupHeader({
+					tui: this.ui,
+					keyHelp: expandedInstructions,
+					expanded: this.getStartupExpansionState(),
+				}) ?? header;
 
 			// Setup UI layout
 			this.headerContainer.addChild(new Spacer(1));
@@ -1385,8 +1395,8 @@ export class InteractiveMode {
 			const when = new Date(crash.timestamp).toLocaleString();
 			this.showWarning(
 				crash.kind === "terminal_lost"
-					? `${APP_NAME} exited on ${when} because its terminal went away (${crash.message}). Use /resume to continue that session.`
-					: `${APP_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`,
+					? `${APP_DISPLAY_NAME} exited on ${when} because its terminal went away (${crash.message}). Use /resume to continue that session.`
+					: `${APP_DISPLAY_NAME} crashed on ${when} (${crash.message}). Run /bug to report it; the crash details are attached automatically.`,
 			);
 		}
 
@@ -1484,7 +1494,7 @@ export class InteractiveMode {
 		}
 
 		if (extendedKeysFormat === "xterm") {
-			return "tmux extended-keys-format is xterm. Pi works best with csi-u. Add `set -g extended-keys-format csi-u` to ~/.tmux.conf and restart tmux.";
+			return `tmux extended-keys-format is xterm. ${APP_DISPLAY_NAME} works best with csi-u. Add \`set -g extended-keys-format csi-u\` to ~/.tmux.conf and restart tmux.`;
 		}
 
 		return undefined;
@@ -1518,6 +1528,7 @@ export class InteractiveMode {
 		}
 		if (newEntries.length > 0) {
 			this.settingsManager.setLastChangelogVersion(VERSION);
+			if (!IS_OFFICIAL_PI) return undefined;
 			return newEntries.map((e) => normalizeChangelogLinks(e.content, e)).join("\n\n");
 		}
 
@@ -2407,7 +2418,9 @@ export class InteractiveMode {
 	}
 
 	private crashReportInstructions(): string {
-		const resume = this.session.sessionFile ? `run \`${APP_NAME} -r\` to resume the session, then` : "start pi and";
+		const resume = this.session.sessionFile
+			? `run \`${APP_NAME} -r\` to resume the session, then`
+			: `start ${APP_DISPLAY_NAME} and`;
 		return `To report this crash: ${resume} run /bug. The crash details are attached automatically.`;
 	}
 
@@ -2417,7 +2430,12 @@ export class InteractiveMode {
 		this.chatContainer.addChild(
 			new ThemedText(
 				() =>
-					theme.fg("muted", `If this looks like a ${APP_NAME} bug, use /bug to send a report to the developers.`),
+					theme.fg(
+						"muted",
+						IS_OFFICIAL_PI
+							? `If this looks like a ${APP_NAME} bug, use /bug to send a report to the developers.`
+							: `If this looks like a ${APP_DISPLAY_NAME} bug, use /bug to save a report.`,
+					),
 				this.outputPad,
 				0,
 			),
@@ -2444,12 +2462,12 @@ export class InteractiveMode {
 		this.installChangeWarningShown = true;
 		const cause =
 			change.kind === "updated"
-				? `${APP_NAME} was updated to ${change.version} while this session was running (${VERSION})`
-				: `The ${APP_NAME} installation this session runs from was removed or replaced`;
+				? `${APP_DISPLAY_NAME} was updated to ${change.version} while this session was running (${VERSION})`
+				: `The ${APP_DISPLAY_NAME} installation this session runs from was removed or replaced`;
 		const resumeCommand = formatResumeCommand(this.sessionManager);
 		const restart = resumeCommand
 			? `Restart with \`${resumeCommand}\` to continue this session.`
-			: `Restart ${APP_NAME}.`;
+			: `Restart ${APP_DISPLAY_NAME}.`;
 		this.showWarning(`${cause}. Features that load code on demand can fail until restart. ${restart}`);
 		return true;
 	}
@@ -4567,7 +4585,7 @@ export class InteractiveMode {
 				() =>
 					theme.fg(
 						"warning",
-						`This project is not trusted. Project ${CONFIG_DIR_NAME} resources and packages are ignored. Use /trust to save a trust decision, then restart pi.`,
+						`This project is not trusted. Project ${PROJECT_CONFIG_DIRS_LABEL} resources and packages are ignored. Use /trust to save a trust decision, then restart ${APP_DISPLAY_NAME}.`,
 					),
 				1,
 				0,
@@ -4729,7 +4747,7 @@ export class InteractiveMode {
 		try {
 			this.ui.stop();
 		} catch {}
-		console.error(`${APP_NAME} exiting due to uncaughtException:`);
+		console.error(`${APP_DISPLAY_NAME} exiting due to uncaughtException:`);
 		console.error(error);
 		const extensionHint = this.getCrashExtensionHint(error);
 		if (extensionHint) console.error(`\n${extensionHint}`);
@@ -5705,7 +5723,7 @@ export class InteractiveMode {
 					trustStore.setMany(selection.updates);
 					done();
 					this.showStatus(
-						`Saved trust decision: ${selection.trusted ? "trusted" : "untrusted"}. Restart ${APP_NAME} for this to take effect.`,
+						`Saved trust decision: ${selection.trusted ? "trusted" : "untrusted"}. Restart ${APP_DISPLAY_NAME} for this to take effect.`,
 					);
 				},
 				onCancel: () => {
@@ -6227,7 +6245,7 @@ export class InteractiveMode {
 	}
 
 	private async getLogoutProviderOptions(): Promise<AuthSelectorProvider[]> {
-		return (await this.session.modelRuntime.listCredentials({ signal: AbortSignal.timeout(15_000) }))
+		return (await this.session.modelRuntime.listAllCredentials({ signal: AbortSignal.timeout(15_000) }))
 			.map(({ providerId, type }): AuthSelectorProvider => {
 				const provider = this.session.modelRuntime.getProvider(providerId);
 				return {
@@ -6259,6 +6277,12 @@ export class InteractiveMode {
 				this.showLoginAuthTypeSelector(providerOptions);
 				return;
 			}
+		}
+
+		const signInOff = providerOptions.length === 0 ? getSignInOffMessage(providerRef) : undefined;
+		if (signInOff) {
+			this.showError(signInOff);
+			return;
 		}
 
 		this.showLoginProviderSelector(undefined, providerRef);
@@ -6438,7 +6462,8 @@ export class InteractiveMode {
 							providerOption.authType === "oauth"
 								? `Logged out of ${providerOption.name}`
 								: `Removed stored API key for ${providerOption.name}. Environment variables and models.json config are unchanged.`;
-						this.showStatus(message);
+						const replacement = await this.replaceModelWithoutCredentials();
+						this.showStatus(replacement ? `${message.replace(/\.$/, "")}. ${replacement}` : message);
 					} catch (error: unknown) {
 						const message = error instanceof Error ? error.message : String(error);
 						this.showError(
@@ -6457,6 +6482,24 @@ export class InteractiveMode {
 			);
 			return { component: selector, focus: selector, dispose: () => selector.dispose() };
 		});
+	}
+
+	/** Switch from a model whose provider lost its credentials to a connected one, and describe the outcome. */
+	private async replaceModelWithoutCredentials(): Promise<string | undefined> {
+		const { model: current, modelRuntime } = this.session;
+		if (!current || isUnknownModel(current) || modelRuntime.hasConfiguredAuth(current.provider)) return undefined;
+		const { model } = await findInitialModel({
+			scopedModels: [],
+			isContinuing: true,
+			defaultProvider: this.settingsManager.getDefaultProvider(),
+			defaultModelId: this.settingsManager.getDefaultModel(),
+			modelRuntime,
+		});
+		if (!model) return "No other provider is connected. Use /login to connect one.";
+		await this.session.setModel(model, { persist: false });
+		this.footer.invalidate();
+		this.updateEditorBorderColor();
+		return `Now using ${model.provider}/${model.id}.`;
 	}
 
 	private async completeProviderAuthentication(
@@ -6478,8 +6521,12 @@ export class InteractiveMode {
 		const provider = session.modelRuntime.getProvider(providerId);
 		const accountDefault = !!provider?.getDefaultModelId;
 		const defaultModelId = hasDefaultModelProvider(providerId) ? defaultModelPerProvider[providerId] : undefined;
+		// Without credentials for the current model, a new sign-in brings the model to continue with.
+		const needsModel =
+			isUnknownModel(previousModel) ||
+			(previousModel !== undefined && !session.modelRuntime.hasConfiguredAuth(previousModel.provider));
 		const deferSelection =
-			isUnknownModel(previousModel) &&
+			needsModel &&
 			(isLlamaCpp ||
 				(accountDefault && provider.refreshModels !== undefined) ||
 				(defaultModelId !== undefined &&
@@ -6490,7 +6537,7 @@ export class InteractiveMode {
 			let selectedModel: Model<any> | undefined;
 			let selectionStatus: string | undefined;
 			let selectionError: string | undefined;
-			if (isUnknownModel(previousModel)) {
+			if (needsModel) {
 				const availableModels = this.session.modelRuntime.getAvailableSnapshot();
 				const providerModels = availableModels.filter((model) => model.provider === providerId);
 				if (isLlamaCpp) {
@@ -6601,7 +6648,7 @@ export class InteractiveMode {
 			`${providerOption.name} setup`,
 		);
 		dialog.showInfo(
-			`${providerOption.method?.name ?? "Authentication"} is configured outside ${APP_NAME}.`,
+			`${providerOption.method?.name ?? "Authentication"} is configured outside ${APP_DISPLAY_NAME}.`,
 			[],
 			true,
 		);
@@ -6623,6 +6670,9 @@ export class InteractiveMode {
 			},
 			providerName,
 		);
+
+		const signInOff = getSignInOffMessage(providerId);
+		if (signInOff) dialog.showDetails([theme.fg("text", signInOff)]);
 
 		if (providerId === "amazon-bedrock") {
 			dialog.showDetails([
@@ -7211,7 +7261,8 @@ export class InteractiveMode {
 
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(new DynamicBorder());
-		this.chatContainer.addChild(new ThemedText(() => theme.bold(theme.fg("accent", "What's New")), 1, 0));
+		const title = IS_OFFICIAL_PI ? "What's New" : "Changelog of Pi";
+		this.chatContainer.addChild(new ThemedText(() => theme.bold(theme.fg("accent", title)), 1, 0));
 		this.chatContainer.addChild(new Spacer(1));
 		this.chatContainer.addChild(this.createChangelogMarkdown(changelogMarkdown, 1, 1));
 		this.chatContainer.addChild(new DynamicBorder());

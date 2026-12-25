@@ -13,6 +13,7 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
+import { projectConfigPath, projectSettingsDir } from "./project-config.ts";
 
 function getEnv(): NodeJS.ProcessEnv {
 	if (process.platform !== "linux" || Object.keys(process.env).length > 0) {
@@ -38,7 +39,7 @@ import type { Readable } from "node:stream";
 import ignore from "ignore";
 import { minimatch } from "minimatch";
 import { gt, maxSatisfying, rcompare, satisfies, valid, validRange } from "semver";
-import { CONFIG_DIR_NAME } from "../config.ts";
+import { APP_DISPLAY_NAME, APP_NAME } from "../config.ts";
 import { spawnProcess, spawnProcessSync, waitForChildProcess } from "../utils/child-process.ts";
 import { type GitSource, parseGitUrl } from "../utils/git.ts";
 import {
@@ -65,8 +66,7 @@ const CAPTURED_OUTPUT_TAIL_CHARS = 8000;
 const GIT_PROMPT_FAILURE =
 	/terminal prompts disabled|could not read (Username|Password)|Permission denied \(publickey|Host key verification failed|passphrase/i;
 
-const GIT_CREDENTIALS_HINT =
-	"git cannot ask for a password or passphrase while pi runs. Set up a git credential helper or an ssh agent, or install the package once from the shell with `pi install <source>`.";
+const GIT_CREDENTIALS_HINT = `git cannot ask for a password or passphrase while ${APP_DISPLAY_NAME} runs. Set up a git credential helper or an ssh agent, or install the package once from the shell with \`${APP_NAME} install <source>\`.`;
 
 /** Make git and ssh fail instead of prompting on the terminal, which a captured command cannot answer. */
 function getNonInteractiveGitEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -1039,7 +1039,7 @@ export class DefaultPackageManager implements PackageManager {
 		const installFailures = await this.resolvePackageSources(packageSources, accumulator, onMissing);
 
 		const globalBaseDir = this.agentDir;
-		const projectBaseDir = join(this.cwd, CONFIG_DIR_NAME);
+		const projectBaseDir = projectSettingsDir(this.cwd);
 
 		for (const resourceType of RESOURCE_TYPES) {
 			const target = this.getTargetMap(accumulator, resourceType);
@@ -2323,7 +2323,7 @@ export class DefaultPackageManager implements PackageManager {
 		}
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME, "npm");
+			return join(projectSettingsDir(this.cwd), "npm");
 		}
 		return join(this.agentDir, "npm");
 	}
@@ -2364,7 +2364,7 @@ export class DefaultPackageManager implements PackageManager {
 		}
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME, "npm", "node_modules", source.name);
+			return join(projectSettingsDir(this.cwd), "npm", "node_modules", source.name);
 		}
 		return join(this.agentDir, "npm", "node_modules", source.name);
 	}
@@ -2404,7 +2404,7 @@ export class DefaultPackageManager implements PackageManager {
 		}
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME, "git");
+			return join(projectSettingsDir(this.cwd), "git");
 		}
 		return join(this.agentDir, "git");
 	}
@@ -2430,7 +2430,7 @@ export class DefaultPackageManager implements PackageManager {
 	private getBaseDirForScope(scope: SourceScope): string {
 		if (scope === "project") {
 			this.assertProjectTrustedForScope(scope);
-			return join(this.cwd, CONFIG_DIR_NAME);
+			return projectSettingsDir(this.cwd);
 		}
 		if (scope === "user") {
 			return this.agentDir;
@@ -2692,10 +2692,10 @@ export class DefaultPackageManager implements PackageManager {
 			themes: join(globalBaseDir, "themes"),
 		};
 		const projectDirs = {
-			extensions: join(projectBaseDir, "extensions"),
-			skills: join(projectBaseDir, "skills"),
-			prompts: join(projectBaseDir, "prompts"),
-			themes: join(projectBaseDir, "themes"),
+			extensions: projectConfigPath(this.cwd, "extensions"),
+			skills: projectConfigPath(this.cwd, "skills"),
+			prompts: projectConfigPath(this.cwd, "prompts"),
+			themes: projectConfigPath(this.cwd, "themes"),
 		};
 		const userAgentsSkillsDir = join(getHomeDir(), ".agents", "skills");
 		const projectTrusted = this.settingsManager.isProjectTrusted();
@@ -2722,18 +2722,18 @@ export class DefaultPackageManager implements PackageManager {
 			addResources(
 				"extensions",
 				collectAutoExtensionEntries(projectDirs.extensions),
-				projectMetadata,
+				{ ...projectMetadata, baseDir: dirname(projectDirs.extensions) },
 				projectOverrides.extensions,
-				projectBaseDir,
+				dirname(projectDirs.extensions),
 			);
 
 			// Project skills from .pi/
 			addResources(
 				"skills",
 				collectAutoSkillEntries(projectDirs.skills, "pi"),
-				projectMetadata,
+				{ ...projectMetadata, baseDir: dirname(projectDirs.skills) },
 				projectOverrides.skills,
-				projectBaseDir,
+				dirname(projectDirs.skills),
 			);
 		}
 
@@ -2757,16 +2757,16 @@ export class DefaultPackageManager implements PackageManager {
 			addResources(
 				"prompts",
 				collectAutoPromptEntries(projectDirs.prompts),
-				projectMetadata,
+				{ ...projectMetadata, baseDir: dirname(projectDirs.prompts) },
 				projectOverrides.prompts,
-				projectBaseDir,
+				dirname(projectDirs.prompts),
 			);
 			addResources(
 				"themes",
 				collectAutoThemeEntries(projectDirs.themes),
-				projectMetadata,
+				{ ...projectMetadata, baseDir: dirname(projectDirs.themes) },
 				projectOverrides.themes,
-				projectBaseDir,
+				dirname(projectDirs.themes),
 			);
 		}
 

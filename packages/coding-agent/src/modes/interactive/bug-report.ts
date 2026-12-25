@@ -1,6 +1,7 @@
 import * as path from "node:path";
 import type { Container, EditorComponent, TUI } from "@earendil-works/pi-tui";
 import { getAuthCredential } from "../../cli/auth-command.ts";
+import { APP_DISPLAY_NAME } from "../../config.ts";
 import type { AgentSession } from "../../core/agent-session.ts";
 import {
 	BUG_REPORT_CUSTOM_ENTRY_TYPE,
@@ -13,6 +14,7 @@ import {
 } from "../../core/bug-report.ts";
 import { uploadBugReport } from "../../core/bug-report-upload.ts";
 import { clearCrashLog, readCrashLog } from "../../core/crash-log.ts";
+import { IS_OFFICIAL_PI } from "../../core/distribution.ts";
 import type { KeybindingsManager } from "../../core/keybindings.ts";
 import { getRadiusGatewayUrl, RADIUS_PROVIDER_ID } from "../../core/radius.ts";
 import { serializeSessionBranch } from "../../core/session-export.ts";
@@ -41,8 +43,7 @@ interface BugReportOptions {
 
 type Overlay = Container & { dispose?: () => void };
 
-const DISCLAIMER =
-	"This report goes to the Pi developers (Earendil) and is not shared publicly. It includes your pi version, operating system, the current model and provider configuration (without API keys), loaded extensions, settings, and provider error diagnostics from this session.";
+const DISCLAIMER = `${IS_OFFICIAL_PI ? "This report goes to the Pi developers (Earendil) and is not shared publicly." : "This report is saved as a zip archive in the current directory. Nothing is uploaded."} It includes your ${APP_DISPLAY_NAME} version, operating system, the current model and provider configuration (without API keys), loaded extensions, settings, and provider error diagnostics from this session.`;
 const TRANSCRIPT_NOTE =
 	"The transcript contains your messages, model output, tool calls and their results, including file contents and command output read during this session.";
 
@@ -134,8 +135,8 @@ async function promptForOptions(
 	const delivery = await choose(
 		context,
 		"Bug report",
-		["Upload Report", "Export as Zip", "Cancel"],
-		`Description: ${description || "none"}\nTranscript: ${includeSession ? "included" : "not included"}\nSummary: ${includeSummary ? `written by ${context.session.model?.name ?? "the current model"}` : "none"}\n\nUpload sends the report to ${new URL(getRadiusGatewayUrl()).host}. Export writes a zip archive to the current directory instead.`,
+		IS_OFFICIAL_PI ? ["Upload Report", "Export as Zip", "Cancel"] : ["Export as Zip", "Cancel"],
+		`Description: ${description || "none"}\nTranscript: ${includeSession ? "included" : "not included"}\nSummary: ${includeSummary ? `written by ${context.session.model?.name ?? "the current model"}` : "none"}\n\n${IS_OFFICIAL_PI ? `Upload sends the report to ${new URL(getRadiusGatewayUrl()).host}. Export writes a zip archive to the current directory instead.` : "Export writes a zip archive to the current directory."}`,
 	);
 	if (!delivery || delivery === "Cancel") return undefined;
 	return {

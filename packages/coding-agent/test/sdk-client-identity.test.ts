@@ -8,7 +8,6 @@ import {
 	getAttributionHeaders,
 	type Model,
 	normalizeContext,
-	PI_ATTRIBUTION,
 	type SimpleStreamOptions,
 } from "@earendil-works/pi-ai";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -18,6 +17,8 @@ import { createAgentSession } from "../src/core/sdk.ts";
 import { SessionManager } from "../src/core/session-manager.ts";
 import { SettingsManager } from "../src/core/settings-manager.ts";
 import { createInMemoryModelRegistry, getModelRuntime } from "./model-runtime-test-utils.ts";
+
+const SATURN_ATTRIBUTION = { name: "Saturn", url: "https://github.com/fraa2a/saturn", categories: ["cli-agent"] };
 
 describe("createAgentSession client identity", () => {
 	let tempDir: string;
@@ -127,19 +128,17 @@ describe("createAgentSession client identity", () => {
 		}
 	}
 
-	it("identifies pi with a detailed User-Agent and attribution as a CLI agent", async () => {
+	it("identifies Saturn in the User-Agent and attribution", async () => {
 		const model = createModel("openrouter", "https://openrouter.ai/api/v1");
 		const options = await captureOptions(model);
 
 		expect(options?.identity).toEqual({
-			userAgent: "detailed",
-			version: VERSION,
-			client: "pi-coding-agent",
-			attribution: PI_ATTRIBUTION,
+			userAgent: { custom: expect.stringMatching(/^saturn\//) },
+			attribution: SATURN_ATTRIBUTION,
 		});
 		expect(getAttributionHeaders(model, options?.identity)).toEqual({
-			"HTTP-Referer": "https://pi.dev",
-			"X-OpenRouter-Title": "pi",
+			"HTTP-Referer": "https://github.com/fraa2a/saturn",
+			"X-OpenRouter-Title": "Saturn",
 			"X-OpenRouter-Categories": "cli-agent",
 		});
 	});
@@ -148,19 +147,27 @@ describe("createAgentSession client identity", () => {
 		const nvidiaModel = createModel("nvidia", "https://integrate.api.nvidia.com/v1");
 		const nvidiaOptions = await captureOptions(nvidiaModel);
 		expect(nvidiaOptions?.identity).toEqual({
-			userAgent: "detailed",
-			version: VERSION,
-			client: "pi-coding-agent",
-			attribution: PI_ATTRIBUTION,
+			userAgent: { custom: expect.stringMatching(/^saturn\//) },
+			attribution: SATURN_ATTRIBUTION,
 		});
 		expect(getAttributionHeaders(nvidiaModel, nvidiaOptions?.identity)).toEqual({
-			"X-BILLING-INVOKE-ORIGIN": "Pi",
+			"X-BILLING-INVOKE-ORIGIN": "Saturn",
 		});
 
 		const opencodeModel = createModel("opencode", "https://opencode.ai/zen/v1");
 		const opencodeOptions = await captureOptions(opencodeModel);
 		expect(getAttributionHeaders(opencodeModel, opencodeOptions?.identity)).toEqual({
-			"x-opencode-client": "pi",
+			"x-opencode-client": "Saturn",
+		});
+	});
+
+	it("keeps Pi's User-Agent where an account sign-in is tied to it", async () => {
+		const options = await captureOptions(createModel("xai", "https://api.x.ai/v1"));
+		expect(options?.identity).toEqual({
+			userAgent: "detailed",
+			version: VERSION,
+			client: "pi-coding-agent",
+			attribution: SATURN_ATTRIBUTION,
 		});
 	});
 

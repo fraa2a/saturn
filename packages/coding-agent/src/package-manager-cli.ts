@@ -15,6 +15,7 @@ import { Markdown, type MarkdownTheme } from "@earendil-works/pi-tui";
 import chalk from "chalk";
 import lockfile from "proper-lockfile";
 import { selectConfig } from "./cli/config-selector.ts";
+import { printForkUpdateHelp } from "./cli/fork-update-help.ts";
 import { createProjectTrustContext } from "./cli/project-trust.ts";
 import {
 	APP_NAME,
@@ -32,6 +33,7 @@ import {
 	type SelfUpdatePackageTarget,
 	VERSION,
 } from "./config.ts";
+import { IS_OFFICIAL_PI, SELF_UPDATE_OFF_MESSAGE } from "./core/distribution.ts";
 import type { InlineExtension } from "./core/extensions/types.ts";
 import { ModelRuntime } from "./core/model-runtime.ts";
 import { DefaultPackageManager, isOfflineModeEnabled } from "./core/package-manager.ts";
@@ -387,6 +389,10 @@ Examples:
 			return;
 
 		case "update":
+			if (!IS_OFFICIAL_PI) {
+				printForkUpdateHelp();
+				return;
+			}
 			console.log(`${chalk.bold("Usage:")}
   ${getPackageCommandUsage("update")}
 
@@ -584,7 +590,7 @@ function parsePackageCommand(args: string[]): PackageCommandOptions | undefined 
 			}
 			updateTarget = { type: "extensions", source: extensionFlagSource };
 		} else if (source) {
-			const sourceIsSelf = source === "self" || source === "pi";
+			const sourceIsSelf = source === "self" || source === "pi" || source === APP_NAME;
 			if (sourceIsSelf) {
 				updateTarget = extensionsFlag ? { type: "all" } : { type: "self" };
 			} else {
@@ -1206,6 +1212,13 @@ export async function handlePackageCommand(
 
 			case "update": {
 				const target = options.updateTarget ?? { type: "self" };
+				if (!IS_OFFICIAL_PI && updateTargetIncludesSelf(target)) {
+					console.error(chalk.yellow(SELF_UPDATE_OFF_MESSAGE));
+					if (target.type === "self") {
+						process.exitCode = 1;
+						return true;
+					}
+				}
 				if (options.showExtensionsSkippedNote) {
 					console.log(
 						chalk.dim(`Extensions are skipped. Run ${APP_NAME} update --extensions to update extensions.`),
@@ -1239,7 +1252,7 @@ export async function handlePackageCommand(
 						}
 					}
 				}
-				if (updateTargetIncludesSelf(target)) {
+				if (IS_OFFICIAL_PI && updateTargetIncludesSelf(target)) {
 					const configuredSelfUpdateArgv = getConfiguredSelfUpdateArgv(
 						settingsManager.getGlobalSettings().selfUpdateCommand,
 					);

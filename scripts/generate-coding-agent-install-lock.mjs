@@ -17,6 +17,13 @@ const installPackageName = "@earendil-works/pi-coding-agent-install";
 const allowedInstallScriptPackages = new Map([
 	["protobufjs@7.6.6", "postinstall only warns about protobufjs version scheme mismatches"],
 ]);
+// Saturn always launches the user's installed `claude` via pathToClaudeCodeExecutable, so the
+// SDK's optional per-platform Claude Code binary packages (~360 MiB each) are never needed.
+const omittedOptionalDependencyPrefixes = ["@anthropic-ai/claude-agent-sdk-"];
+
+function isOmittedOptionalDependency(name) {
+	return omittedOptionalDependencyPrefixes.some((prefix) => name.startsWith(prefix));
+}
 
 const args = new Set(process.argv.slice(2));
 const checkOnly = args.has("--check");
@@ -33,9 +40,13 @@ function readJson(path) {
 }
 
 function packageDependencies(entry) {
+	const requiredPeers = Object.fromEntries(
+		Object.entries(entry.peerDependencies ?? {}).filter(([name]) => !entry.peerDependenciesMeta?.[name]?.optional),
+	);
 	return {
 		...(entry.dependencies ?? {}),
 		...(entry.optionalDependencies ?? {}),
+		...requiredPeers,
 	};
 }
 
@@ -85,6 +96,13 @@ function copyLockEntry(entry) {
 	delete copied.devOptional;
 	delete copied.extraneous;
 	delete copied.link;
+	if (copied.optionalDependencies) {
+		const kept = Object.fromEntries(
+			Object.entries(copied.optionalDependencies).filter(([name]) => !isOmittedOptionalDependency(name)),
+		);
+		if (Object.keys(kept).length > 0) copied.optionalDependencies = kept;
+		else delete copied.optionalDependencies;
+	}
 	return sortedPackageEntry(copied);
 }
 
@@ -228,11 +246,11 @@ function addExternalPackage(lockPackages, installLockPackages, addedPaths, queue
 		return;
 	}
 
-	const entry = lockPackages[sourceLockPath];
-	installLockPackages[outputLockPath] = copyLockEntry(entry);
+	const copiedEntry = copyLockEntry(lockPackages[sourceLockPath]);
+	installLockPackages[outputLockPath] = copiedEntry;
 	addedPaths.add(outputLockPath);
 
-	for (const dependencyName of Object.keys(packageDependencies(entry))) {
+	for (const dependencyName of Object.keys(packageDependencies(copiedEntry))) {
 		queue.push({
 			name: dependencyName,
 			sourceFrom: sourceLockPath,

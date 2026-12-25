@@ -7,7 +7,7 @@ set -euo pipefail
 suite="${1:?usage: scripts/test-suite.sh <coding-agent|durable|chord|other>}"
 vitest=(node node_modules/vitest/dist/cli.js --run)
 case "$suite" in
-	coding-agent) exec "${vitest[@]}" --project @earendil-works/pi-coding-agent --project pi-coding-agent-isolated ;;
+	coding-agent) exec "${vitest[@]}" --project @earendil-works/pi-coding-agent --project pi-coding-agent-isolated --project pi-coding-agent-saturn ;;
 	durable) exec "${vitest[@]}" --project @earendil-works/pi-durable --project "durable-*" ;;
 	chord) exec "${vitest[@]}" --project @earendil-works/chord --project chord-isolated ;;
 	other) ;;
@@ -20,7 +20,7 @@ esac
 projects=$("${vitest[@]:0:2}" list --filesOnly --json | node -e '
 	let input = "";
 	process.stdin.on("data", (chunk) => (input += chunk)).on("end", () => {
-		const taken = /^(@earendil-works\/(pi-coding-agent|pi-durable|chord)|pi-coding-agent-isolated|chord-isolated|durable-.*)$/;
+		const taken = /^(@earendil-works\/(pi-coding-agent|pi-durable|chord)|pi-coding-agent-isolated|pi-coding-agent-saturn|chord-isolated|durable-.*)$/;
 		const names = new Set(JSON.parse(input).map((file) => file.projectName));
 		for (const name of names) if (!taken.test(name)) console.log(`--project=${name}`);
 	});

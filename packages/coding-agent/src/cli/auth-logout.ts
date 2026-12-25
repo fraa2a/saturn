@@ -28,7 +28,7 @@ export async function runAuthLogout(args: string[], options: AuthLogoutOptions):
 
 	let stored: readonly CredentialInfo[];
 	try {
-		stored = await modelRuntime.listCredentials({ signal });
+		stored = await modelRuntime.listAllCredentials({ signal });
 	} catch (error: unknown) {
 		terminal.error(`Could not read stored credentials: ${error instanceof Error ? error.message : String(error)}`);
 		return 1;
