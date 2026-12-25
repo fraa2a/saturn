@@ -18,9 +18,15 @@ import { execNpmSync } from "./npm-command.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageDir = join(repoRoot, "packages", "coding-agent");
-// Loaded from node_modules at run time: Claude's SDK may not be redistributed, Photon holds a wasm file, and plugins are
-// loaded through jiti and share its TypeBox.
-const runtimePackages = ["@anthropic-ai/claude-agent-sdk", "@silvia-odwyer/photon-node", "jiti", "typebox"];
+// Loaded from node_modules at run time: Claude's SDK may not be redistributed, Photon and QuickJS (codemode's VM) each
+// hold a wasm file, and plugins are loaded through jiti and share its TypeBox.
+const runtimePackages = [
+	"@anthropic-ai/claude-agent-sdk",
+	"@silvia-odwyer/photon-node",
+	"jiti",
+	"quickjs-wasi",
+	"typebox",
+];
 const [outArgument] = process.argv.slice(2);
 if (!outArgument) throw new Error("Usage: node scripts/pack-saturn.mjs <output directory>");
 if (!existsSync(join(packageDir, "dist", "bundle", "cli.js"))) throw new Error("Build packages/coding-agent first.");
