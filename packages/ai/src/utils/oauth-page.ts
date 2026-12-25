@@ -1,4 +1,5 @@
-const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" aria-hidden="true"><path fill="#F09082" d="M165.29 165.29H517.36V400H400V282.65H165.29Z"/><path fill="#4D9ABF" d="M165.29 282.65H282.65V400H400V517.36H282.65V634.72H165.29Z"/><path fill="#F1BE58" d="M517.36 400H634.72V634.72H517.36Z"/></svg>`;
+/** Saturn as in the startup header, in planet radii of 100: the ring, the planet, then the ring's near half again. */
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-230 -130 460 260" aria-hidden="true"><defs><linearGradient id="planet" x1="0.25" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#E3B872"/><stop offset="0.2" stop-color="#F3D9A4"/><stop offset="0.36" stop-color="#D9A862"/><stop offset="0.52" stop-color="#EBC58A"/><stop offset="0.7" stop-color="#C28F4E"/><stop offset="1" stop-color="#8A5E34"/></linearGradient></defs><g transform="rotate(-14)" fill="none"><g transform="scale(1 0.26)"><circle r="161" stroke="#6394B8" stroke-width="51"/><circle r="209" stroke="#88B2CE" stroke-width="22"/></g><circle r="100" fill="url(#planet)"/><g transform="scale(1 0.26)"><path stroke="#6394B8" stroke-width="51" d="M-161 0A161 161 0 0 0 161 0"/><path stroke="#88B2CE" stroke-width="22" d="M-209 0A209 209 0 0 0 209 0"/></g></g></svg>`;
 
 function escapeHtml(value: string): string {
 	return value
@@ -49,8 +50,8 @@ export const OAUTH_PAGE_STYLE = `
       justify-content: center;
     }
     .logo {
-      width: 72px;
-      height: 72px;
+      width: 142px;
+      height: 80px;
       display: block;
       margin-bottom: 24px;
     }
@@ -86,7 +87,7 @@ export interface OAuthPageOptions {
 	details?: string;
 }
 
-/** Renders the OAuth landing page with Pi's logo and the given texts. */
+/** Renders the OAuth landing page with Saturn's logo and the given texts. */
 export function oauthPageHtml(options: OAuthPageOptions): string {
 	const title = escapeHtml(options.title);
 	const heading = escapeHtml(options.heading);
