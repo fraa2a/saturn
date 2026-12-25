@@ -39,6 +39,7 @@ When the same error comes back 3 times in the work on one prompt, `packages/codi
 
 - **Same error** means the same tool and the same text, numbers and colours aside. An error that changes is progress. Very short failures, such as a search without matches, do not count.
 - **Files stay as they are in your own folders.** The note tells the agent that its changes are still there. Only in the worktree of an AgentMesh worker does Saturn put the files back too, with uncommitted work from before the error. Ignored files are not touched, and nothing is put back when the worker committed in the meantime.
+- **AgentMesh workers have it too**, with the [output filters](compression.md), although AgentMesh starts them without extensions.
 - **Once per prompt.** If the agent gets stuck again, Saturn only warns you.
 - **Nothing is lost:** the session file keeps the attempts, and `/tree` shows them.
 - **Not covered:** turns that Claude Code runs with its own tools.
