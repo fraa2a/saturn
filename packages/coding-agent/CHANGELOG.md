@@ -9,6 +9,7 @@
 ### Added
 
 - Saturn's look: the editor's bottom border is a ring that fills with the share of the context window in use, with a planet at that point, and the working indicator is a moon orbiting the planet
+- A night sky: stars around the planet in the startup header with a shooting star as it opens, a starry horizon above the editor with a comet crossing it while the agent works, and nebula colours in the `saturn-dark` and `saturn-light` themes
 
 ### Changed
 

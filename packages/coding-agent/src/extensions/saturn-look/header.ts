@@ -15,10 +15,17 @@ import {
 	renderPlainLogo,
 	SMALL_LOGO,
 } from "./logo.ts";
+import { cometLine, starLine } from "./sky.ts";
 import { canAnimate, getLogoStyle, hasColors } from "./terminal-support.ts";
 
 const FRAME_MS = 45;
-const FRAMES = 32;
+const FRAMES = 48;
+const TWINKLE_MS = 600;
+/** The stars twinkle for a while and then rest, so an idle session redraws nothing. */
+const TWINKLE_STEPS = 40;
+/** The part of the opening the shooting star flies in. */
+const COMET_FROM = 0.25;
+const COMET_TO = 0.85;
 const MARGIN = 1;
 const GAP = 3;
 
@@ -31,6 +38,8 @@ export class SaturnHeader implements StartupHeader {
 	private expanded: boolean;
 	private frame = canAnimate() ? 0 : FRAMES;
 	private timer: NodeJS.Timeout | undefined;
+	private tick = 0;
+	private disposed = false;
 	private cache: { width: number; lines: string[] } | undefined;
 
 	constructor(options: StartupHeaderOptions) {
@@ -41,8 +50,8 @@ export class SaturnHeader implements StartupHeader {
 
 	render(width: number): readonly string[] {
 		// Each drawn frame asks for the next one, so a header that is no longer shown stops by itself.
-		if (this.frame < FRAMES && !this.timer) {
-			this.timer = setTimeout(() => this.advance(), FRAME_MS);
+		if (!this.disposed && this.tick < TWINKLE_STEPS && canAnimate() && !this.timer) {
+			this.timer = setTimeout(() => this.advance(), this.frame < FRAMES ? FRAME_MS : TWINKLE_MS);
 			this.timer.unref();
 		}
 		if (this.cache?.width !== width) this.cache = { width, lines: this.build(width) };
@@ -63,6 +72,7 @@ export class SaturnHeader implements StartupHeader {
 		clearTimeout(this.timer);
 		this.timer = undefined;
 		this.frame = FRAMES;
+		this.disposed = true;
 	}
 
 	private advance(): void {
@@ -74,16 +84,30 @@ export class SaturnHeader implements StartupHeader {
 			this.dispose();
 			return;
 		}
-		this.frame++;
+		if (this.frame < FRAMES) this.frame++;
+		else this.tick++;
 		this.invalidate();
 		this.tui.requestRender();
 	}
 
 	private build(width: number): string[] {
-		const lines = this.layout(width - MARGIN);
+		const lines = this.sky(this.layout(width - MARGIN), width - MARGIN);
 		if (this.expanded) lines.push("", ...wrapTextWithAnsi(this.keyHelp(), Math.max(1, width - MARGIN)));
 		const fitted = lines.map((line) => truncateToWidth(line && " ".repeat(MARGIN) + line, width, ""));
 		return hasColors() ? fitted : fitted.map(stripVTControlCharacters);
+	}
+
+	/** Sets the layout in the night sky, with a row of it above and below. */
+	private sky(layout: string[], width: number): string[] {
+		if (getLogoStyle() !== "color" || layout.length < 3) return layout;
+		const progress = this.frame / FRAMES;
+		// The stars come out from left to right while the ring opens.
+		const density = Math.min(1, progress * 1.6);
+		const rows = ["", ...layout, ""].map((line, row) => starLine(line, row, width, this.tick, density));
+		if (progress > COMET_FROM && progress < COMET_TO) {
+			rows[0] = cometLine(width, (progress - COMET_FROM) / (COMET_TO - COMET_FROM), 0, this.tick);
+		}
+		return rows;
 	}
 
 	/** The largest layout that fits in `width` columns. */
