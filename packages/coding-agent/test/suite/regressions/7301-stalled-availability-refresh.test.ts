@@ -62,7 +62,8 @@ const providersWithoutKeys = {
 
 async function waitForRecoveryRefresh(stalledList: StalledCredentialList, harness: Harness): Promise<void> {
 	const refresh = harness.session.modelRuntime.refresh({ allowNetwork: false });
-	await vi.waitFor(() => expect(stalledList.getCallCount()).toBe(2));
+	// Each refresh reads the list twice: the credentials in use, and all of them to find the ignored ones.
+	await vi.waitFor(() => expect(stalledList.getCallCount()).toBe(4));
 	await refresh;
 }
 
