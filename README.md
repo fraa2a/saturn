@@ -35,6 +35,7 @@ Run `/login` inside Saturn to connect a provider, then describe a task. If Claud
 - [AgentMesh](docs/saturn/agents.md): start a run and follow its agents from Saturn.
 - [Updating from Pi](docs/saturn/upstream.md): how new versions of Pi are brought in.
 - [Output compression](docs/saturn/compression.md): which command output Saturn shortens, and what it saves.
+- [Learning from sessions](docs/saturn/experience.md): what Saturn learns about a repository, without asking a model.
 - [Pi's documentation](packages/coding-agent/docs/index.md) applies to Saturn too: read `saturn` for `pi`, and `~/.saturn` for `~/.pi`.
 
 ## Permissions

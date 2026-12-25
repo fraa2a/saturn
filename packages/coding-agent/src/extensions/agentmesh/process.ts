@@ -51,9 +51,9 @@ function installExitHook(): void {
 	});
 }
 
-function start(args: string[]): ChildProcess {
+function start(args: string[], cwd?: string): ChildProcess {
 	installExitHook();
-	const child = spawnProcess(COMMAND, args, { stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
+	const child = spawnProcess(COMMAND, args, { cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true });
 	children.add(child);
 	child.once("close", () => children.delete(child));
 	// A closed pipe is the normal end of a stopped child.
@@ -124,10 +124,10 @@ export function summarizeStderr(stderr: string, code: number | null): string {
 	return code === null ? "the command did not finish" : `the command exited with code ${code}`;
 }
 
-/** Runs `agentmesh <args>` to its end: ok when it exits with 0, else the reason in one line. */
-export function runAgentmesh(args: string[]): Promise<CommandResult> {
+/** Runs `agentmesh <args>` to its end, in `cwd` if given: ok when it exits with 0, else the reason in one line. */
+export function runAgentmesh(args: string[], cwd?: string): Promise<CommandResult> {
 	return new Promise((resolve) => {
-		const child = start(args);
+		const child = start(args, cwd);
 		const stderr = collectStderr(child);
 		const timer = setTimeout(() => {
 			killTree(child);
