@@ -15,7 +15,20 @@ describe("reading a command", () => {
 		["cargo test --all", "cargo test", "cargo"],
 		[".venv/Scripts/pytest.exe -q", ".venv/Scripts/pytest.exe", "pytest"],
 	])("%s works", (command, form, tool) => {
-		expect(observe(command, "ok", 0)).toEqual({ kind: "worked", form, tool });
+		expect(observe(command, "ok", 0)).toMatchObject({ kind: "worked", form, tool });
+	});
+
+	// Without its arguments `python -m unittest` finds no tests here and still looks fine.
+	it.each([
+		["python -m unittest checks.prices -v", "python -m unittest checks.prices"],
+		["cd web && npx vitest --run", "cd web && npx vitest --run"],
+		["npm test -- --token abc", undefined],
+		["pytest /home/me/x", undefined],
+		["pytest -k 'a or b'", undefined],
+		["ls -la", undefined],
+	])("%s is remembered whole or not at all", (command, whole) => {
+		const observation = observe(command, "ok", 0);
+		expect(observation?.kind === "worked" ? observation.command : "missing").toBe(whole);
 	});
 
 	// The exit code is another program's, the form is not the whole story, or it means nothing elsewhere.
@@ -61,7 +74,7 @@ describe("facts", () => {
 		expect(formatSection(file)).toBeUndefined();
 		runSession(file, "c", NO_PYTEST, MODULE);
 		expect(formatSection(file)).toBe(
-			"Learned from earlier sessions in this repository:\n- `pytest` fails here (command not found); `python -m pytest` works.\n- Commands that worked: `python -m pytest`.",
+			"Learned from earlier sessions in this repository:\n- `pytest` fails here (command not found); `python -m pytest` works.\n- These commands work here. Run them exactly as written, with every argument: `python -m pytest`.",
 		);
 	});
 

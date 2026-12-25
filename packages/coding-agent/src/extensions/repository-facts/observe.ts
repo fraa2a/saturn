@@ -10,7 +10,8 @@ export interface Invocation {
 }
 
 export type Observation =
-	| (Invocation & { kind: "worked" })
+	/** `command` is the whole command, when it holds nothing private and is worth repeating as it is. */
+	| (Invocation & { kind: "worked"; command?: string })
 	/** The program could not be started this way. Says nothing about what it would have done. */
 	| (Invocation & { kind: "missing"; error: string });
 
@@ -32,14 +33,11 @@ const WITH_SUBCOMMAND = new Set([
 ]);
 const PYTHON = /^(python[\d.]*|py)$/;
 
+const MAX_WORDS = 10;
+
 /** Forms that test, build or check a project: the commands worth knowing from the start. */
 const CHECKS =
 	/^(npm|pnpm|yarn|bun)( run)? [\w:.-]*(test|build|check|lint|types?|typecheck|format|verify)[\w:.-]*$|^(cargo (test|build|check|clippy|fmt)|go (test|build|vet)|(make|just) (test|build|check|lint)|dotnet (test|build)|mvn (test|verify|package)|(\.\/)?gradlew? (test|build|check))$|\b(pytest|unittest|vitest|jest|mocha|playwright|tsc|eslint|biome|ruff|mypy|pyright|tox|nox)$/;
-
-/** Whether the form is a command that tests, builds or checks the project. */
-export function isCheck(form: string): boolean {
-	return CHECKS.test(form.replace(/^cd \S+ && /, ""));
-}
 
 /** What a finished command shows, or undefined when it holds more than one program or proves nothing. */
 export function observe(command: string, output: string, exitCode: number): Observation | undefined {
@@ -65,7 +63,21 @@ export function observe(command: string, output: string, exitCode: number): Obse
 	const error = exitCode !== 0 || isPiped ? findStartError(tool, output) : undefined;
 	if (error) return { kind: "missing", form, tool, error };
 	if (exitCode !== 0 || isPiped) return undefined;
-	return { kind: "worked", form, tool };
+	const check = CHECKS.test(invocation.form) ? formatCheck(pipeline![0]!) : undefined;
+	return { kind: "worked", form, tool, ...(check && { command: folder + check }) };
+}
+
+/**
+ * The command with its arguments: without them it can do something else, such as run no tests and still end well.
+ * Undefined when an argument is not a plain flag, name or path in the project, or could be a secret.
+ */
+function formatCheck(words: string[]): string | undefined {
+	// How much it prints says nothing about what it does.
+	const kept = words.filter((word) => !/^(-v+|-q+|--verbose|--quiet|--silent)$/.test(word));
+	const isPlain = kept.every(
+		(word) => /^(--?)?[\w@.][\w@./:=-]{0,60}$/.test(word) && !/^[a-z]:|\.\.|pass|token|secret|key|auth/i.test(word),
+	);
+	return isPlain && kept.length <= MAX_WORDS ? kept.join(" ") : undefined;
 }
 
 function readInvocation(words: string[]): Invocation | undefined {

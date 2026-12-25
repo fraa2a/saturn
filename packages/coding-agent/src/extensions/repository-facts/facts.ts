@@ -1,6 +1,6 @@
 // Turns what sessions observe into facts: several sessions must confirm one, and two that contradict it drop it.
 
-import { isCheck, type Observation } from "./observe.ts";
+import type { Observation } from "./observe.ts";
 
 /** Sessions that must agree before a fact is used. */
 export const CONFIRMATIONS = 3;
@@ -11,7 +11,7 @@ const MAX_COMMANDS = 5;
 const MAX_CANDIDATES = 40;
 
 export interface Fact {
-	/** `repair`: `broken` cannot be started here and `form` can. `command`: a test, build or check that works. */
+	/** `repair`: `broken` cannot be started here and `form` can. `command`: a whole test, build or check that works. */
 	kind: "repair" | "command";
 	form: string;
 	broken?: string;
@@ -54,11 +54,12 @@ export class SessionFacts {
 			this.missing.set(tool, { form, error: observation.error });
 			if (this.seen.has(key)) return undefined;
 			this.seen.add(key);
-			return (file) => contradict(file, session, (fact) => fact.form === form);
+			return (file) => contradict(file, session, (fact) => fact.form === form || fact.form.startsWith(`${form} `));
 		}
 		const broken = this.missing.get(tool);
 		const repairs = broken && broken.form !== form ? broken : undefined;
-		const seenKey = repairs ? `${key} for ${repairs.form}` : key;
+		const { command } = observation;
+		const seenKey = `${key} for ${repairs?.form} as ${command}`;
 		if (this.seen.has(seenKey)) return undefined;
 		this.seen.add(seenKey);
 		return (file) => {
@@ -70,7 +71,7 @@ export class SessionFacts {
 					session,
 				);
 			}
-			if (isCheck(form)) confirm(file, `command ${form}`, { kind: "command", form }, session);
+			if (command) confirm(file, `command ${command}`, { kind: "command", form: command }, session);
 			return contradict(file, session, (fact) => fact.broken === form);
 		};
 	}
@@ -128,7 +129,9 @@ export function formatSection(file: FactFile): string | undefined {
 		.map((fact) => `- ${describe(fact)}`);
 	const commands = confirmed.filter((fact) => fact.kind === "command").slice(0, MAX_COMMANDS);
 	if (commands.length > 0) {
-		lines.push(`- Commands that worked: ${commands.map((fact) => `\`${fact.form}\``).join(", ")}.`);
+		const list = commands.map((fact) => `\`${fact.form}\``).join(", ");
+		// Models shorten a command they are only told about, and `python -m unittest` alone can run no tests.
+		lines.push(`- These commands work here. Run them exactly as written, with every argument: ${list}.`);
 	}
 	return lines.length > 0 ? ["Learned from earlier sessions in this repository:", ...lines].join("\n") : undefined;
 }
