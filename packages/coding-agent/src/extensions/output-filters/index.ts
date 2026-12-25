@@ -1,16 +1,19 @@
 /** Shortens tool results before the model reads them. When something was left out, a notice names a file with the original. */
 
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import type { TextContent } from "@earendil-works/pi-ai";
 import type {
 	BashToolResultEvent,
 	ExtensionAPI,
 	PowerShellToolResultEvent,
+	ReadToolResultEvent,
 	ToolResultEvent,
 	ToolResultEventResult,
 } from "../../core/extensions/types.ts";
 import { isMcpToolName } from "../../core/mcp-servers.ts";
 import type { BashToolDetails, BashToolInput, BashToolOutput } from "../../core/tools/bash.ts";
+import { resolveReadPath } from "../../core/tools/path-utils.ts";
+import type { ReadToolInput } from "../../core/tools/read.ts";
 import { truncateHead, truncateTail } from "../../core/tools/truncate.ts";
 import { writeOutputFile } from "../../utils/output-files.ts";
 import { CLAUDE_TOOL_RESULT_CHANNEL, type ClaudeToolResult } from "../claude-code/tool-result.ts";
@@ -18,15 +21,22 @@ import type { CodemodeToolDetails } from "../codemode/tool.ts";
 import type { McpToolDetails } from "../mcp/tools.ts";
 import { filterClaudeResult } from "./claude.ts";
 import { filterDocument, filterOutput, filterSearch, withNotices } from "./filter.ts";
+import { isLogFile, shortenLog } from "./log.ts";
+
+/** A larger log is left to searches and ranges. */
+const MAX_LOG_BYTES = 5_000_000;
+/** A smaller saving is not worth a second read for the exact lines. */
+const MIN_LOG_SAVING = 2000;
 
 export default function outputFiltersExtension(pi: ExtensionAPI): void {
-	pi.on("tool_result", async (event): Promise<ToolResultEventResult | undefined> => {
+	pi.on("tool_result", async (event, ctx): Promise<ToolResultEventResult | undefined> => {
 		// A script that called the tool reads the result itself.
 		if (event.parentToolCallId) return undefined;
 		if (event.toolName === "bash" || event.toolName === "powershell") {
 			return filterShellResult(event as BashToolResultEvent | PowerShellToolResultEvent);
 		}
 		if (event.toolName === "grep") return filterGrepResult(event);
+		if (event.toolName === "read") return filterReadLog(event as ReadToolResultEvent, ctx.cwd);
 		return isMcpToolName(event.toolName) || isMcpScript(event) ? filterDocuments(event) : undefined;
 	});
 	pi.events.on(CLAUDE_TOOL_RESULT_CHANNEL, (data) => {
@@ -70,6 +80,40 @@ async function filterShellResult(
 	// Always set: without details the runner keeps the original ones, which may describe a truncation that is gone.
 	const details: BashToolDetails = shown.truncated ? { truncation: shown, fullOutputPath: path } : {};
 	return { content: [{ type: "text", text }], details, structuredContent: event.structuredContent };
+}
+
+/** Shortens a log that was read from its start without a limit. A range is what the model asked for, so it stays. */
+async function filterReadLog(event: ReadToolResultEvent, cwd: string): Promise<ToolResultEventResult | undefined> {
+	const { path, offset, limit } = event.input as ReadToolInput;
+	const [block] = event.content;
+	// Models also send null for an argument they leave out.
+	if (event.isError || (offset ?? 1) > 1 || (limit ?? undefined) !== undefined) return undefined;
+	if (!isLogFile(path) || block?.type !== "text") return undefined;
+	const truncation = event.details?.truncation;
+	const source = truncation?.truncated
+		? await readWholeLog(resolveReadPath(path, cwd), truncation.content)
+		: block.text;
+	const short = source === undefined ? undefined : shortenLog(source);
+	if (!short || block.text.length - short.text.length < MIN_LOG_SAVING || truncateHead(short.text).truncated) {
+		return undefined;
+	}
+	const notice = `[Left out: ${short.leftOut} routine lines, which differ from shown ones only in numbers or ids. Every error and warning is shown. Read with offset and limit to see exact lines.]`;
+	return {
+		content: [{ type: "text", text: `${short.text}\n\n${notice}` }],
+		details: {},
+		structuredContent: event.structuredContent,
+	};
+}
+
+/** The whole file, or undefined when it is too large or not the one the tool read, such as one on another machine. */
+async function readWholeLog(path: string, start: string): Promise<string | undefined> {
+	try {
+		if (start === "" || (await stat(path)).size > MAX_LOG_BYTES) return undefined;
+		const source = await readFile(path, "utf8");
+		return source.startsWith(start) ? source : undefined;
+	} catch {
+		return undefined;
+	}
 }
 
 function filterGrepResult(event: ToolResultEvent): ToolResultEventResult | undefined {

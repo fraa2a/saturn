@@ -76,6 +76,13 @@ Sign-in and provider files are described in `docs/saturn/providers.md`.
 
 Pi's changelogs come with each merge and are not edited. Pi's tests run with Pi's identity, so they should not need changes. If a test fails only in Saturn, look first at `packages/coding-agent/test/saturn/pi-identity.mjs`: it stops with a clear error when `src/config.ts` changes shape.
 
+## Tests on Windows
+
+On Windows 64 tests of `packages/coding-agent` fail, in Pi as in Saturn: on 2026-12-25 the same 64 failed on both, on one PC. They stay as they are, so compare names before and after an update instead of expecting zero.
+
+- **22 create symbolic links**, which Windows allows only with Developer Mode or as administrator.
+- **The others expect Linux or macOS:** `/` in paths, the home folder from `HOME`, files made unreadable with `chmod`, shell scripts standing in for npm or pnpm, and ends by signal. A few also see the user's own `~/.agents`, because the temporary folder is inside the home folder.
+
 ## Workflows
 
 `.github/workflows` comes from Pi. Some workflows publish releases, packages or model catalogs, or close issues and pull requests of new contributors. Disable the ones Saturn does not use in the repository's Actions settings instead of deleting the files, which would conflict at each update.
