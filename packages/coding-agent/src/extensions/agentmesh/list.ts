@@ -116,6 +116,7 @@ export class AgentList {
 	private emptyMessage(snapshot: FeedSnapshot, groups: number, width: number, now: number): string[] | undefined {
 		const theme = this.theme;
 		const say = (text: string) => wrap(text, Math.max(10, width - 4)).map((line) => `  ${line}`);
+		const connecting = ["", ...say(theme.fg("muted", "Connecting to AgentMesh..."))];
 		switch (snapshot.state.kind) {
 			case "missing":
 				return [
@@ -133,7 +134,7 @@ export class AgentList {
 				];
 			case "connecting":
 			case "closed":
-				return groups === 0 ? ["", ...say(theme.fg("muted", "Connecting to AgentMesh..."))] : undefined;
+				return groups === 0 ? connecting : undefined;
 			case "stopped": {
 				if (groups > 0) return undefined;
 				const wait = Math.max(1, Math.ceil((snapshot.state.retryAt - now * 1000) / 1000));
@@ -146,6 +147,8 @@ export class AgentList {
 			}
 			case "live":
 				if (groups > 0) return undefined;
+				// Live starts at the greeting, before the first list.
+				if (snapshot.version === 0) return connecting;
 				return [
 					"",
 					...say(theme.fg("text", "No runs yet.")),

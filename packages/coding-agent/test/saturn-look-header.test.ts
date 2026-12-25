@@ -127,11 +127,11 @@ describe("SaturnHeader", () => {
 		vi.stubEnv("NO_COLOR", "1");
 		const lines = createHeader(createTui().tui).render(120);
 		expect(lines.some((line) => ANSI.test(line))).toBe(false);
-		expect(lines.join("")).toContain("█");
+		expect(lines.join("")).toMatch(/[\u2801-\u28ff]/);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
-	it("leaves only text where half blocks cannot be drawn", () => {
+	it("leaves only text where the logo cannot be drawn", () => {
 		vi.stubEnv("TERM", "dumb");
 		const lines = createHeader(createTui().tui).render(120);
 		expect(lines.join("")).not.toMatch(/[▀▄█]/);

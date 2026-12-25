@@ -1,28 +1,43 @@
 /**
- * Saturn in half blocks: a banded planet inside a tilted ring with a gap between them. The ring passes in front
- * of the planet below its centre and behind it above. At `progress` 0 the ring is nearly edge-on and turned; it
- * swings open and spins until it rests at `progress` 1.
+ * Saturn in braille dots: a stippled planet inside a tilted double ring. The ring passes in front of the planet
+ * below its centre and behind it above, with a gap between them. At `progress` 0 the ring is nearly edge-on and
+ * turned; it swings open and spins until it rests at `progress` 1.
  */
 
-import { backgroundAnsi, type Color, foregroundAnsi, rgbColor, type TerminalColorMode } from "@earendil-works/pi-tui";
+import { foregroundAnsi, type RgbColorValue, rgbColor, type TerminalColorMode } from "@earendil-works/pi-tui";
 
+/** Lengths are in columns. A row is as high as two columns are wide. */
 export interface LogoSize {
 	columns: number;
 	rows: number;
-	/** Planet radius in pixels. A pixel is one column wide and half a row high, which is about square. */
+	/** Planet radius. */
 	planet: number;
+	/** Blank margin around the ring where it meets the planet. */
+	gap: number;
+	/** Radii of the ring parts relative to the planet: inner edge, dark division if any, outer edge. */
+	ring: { inner: number; division?: readonly [number, number]; outer: number };
 }
 
 export interface LogoPalette {
+	/** Whether dots are the bright parts, on a dark terminal, or the dark ones, on a light terminal. */
+	dots: "light" | "ink";
 	/** From shadow to light. */
-	planet: readonly Color[];
-	ring: readonly Color[];
+	planet: readonly RgbColorValue[];
+	ring: readonly RgbColorValue[];
 }
 
-export const LARGE_LOGO: LogoSize = { columns: 32, rows: 7, planet: 7 };
-export const SMALL_LOGO: LogoSize = { columns: 20, rows: 4, planet: 4 };
+export const LARGE_LOGO: LogoSize = {
+	columns: 36,
+	rows: 10,
+	planet: 8.9,
+	gap: 1.1,
+	ring: { inner: 1.42, division: [1.66, 1.86], outer: 2.04 },
+};
+/** Too small for a division that stays visible. */
+export const SMALL_LOGO: LogoSize = { columns: 20, rows: 5, planet: 4.7, gap: 0.8, ring: { inner: 1.5, outer: 2.1 } };
 
 export const DARK_PALETTE: LogoPalette = {
+	dots: "light",
 	planet: [
 		rgbColor(92, 62, 38),
 		rgbColor(138, 94, 52),
@@ -41,6 +56,7 @@ export const DARK_PALETTE: LogoPalette = {
 };
 
 export const LIGHT_PALETTE: LogoPalette = {
+	dots: "ink",
 	planet: [
 		rgbColor(96, 58, 22),
 		rgbColor(132, 84, 34),
@@ -58,24 +74,37 @@ export const LIGHT_PALETTE: LogoPalette = {
 	],
 };
 
-/** Radii of the ring parts relative to the planet: inner edge, the dark division and the outer edge. */
-const RING_INNER = 1.35;
-const DIVISION_INNER = 1.86;
-const DIVISION_OUTER = 1.98;
-const RING_OUTER = 2.2;
 /** Resting pose: rotation of the drawing and the sine of the angle the viewer sees the ring plane at. */
-const REST_ROLL = -0.25;
-const REST_TILT = 0.2;
+const REST_ROLL = -0.31;
+const REST_TILT = 0.29;
 /** Starting pose, before the ring swings open. */
 const START_ROLL = 0.32;
-const START_TILT = 0.14;
+const START_TILT = 0.16;
 /** Turns the ring spins while it opens. */
 const SPIN = 1.25;
 /** Direction of the sunlight in view space (x right, y down, z towards the viewer), normalized. */
-const SUN = normalize(-0.45, -0.4, 0.8);
-/** Samples per pixel in each direction. */
-const SAMPLES = 4;
+const SUN = normalize(-0.55, -0.45, 0.7);
+/** Samples per dot in each direction. */
+const SAMPLES = 3;
+/** Size of a dot's square in columns: a cell holds 2 by 4 dots. */
+const DOT = 0.5;
+/** Bit of each dot in a braille character, by row and column. */
+const DOT_BITS = [
+	[0x01, 0x08],
+	[0x02, 0x10],
+	[0x04, 0x20],
+	[0x40, 0x80],
+] as const;
+/** Ordered dither (Bayer 4x4): the dot at a position is drawn when the density there is above its threshold. */
+const THRESHOLDS = [
+	[0, 8, 2, 10],
+	[12, 4, 14, 6],
+	[3, 11, 1, 9],
+	[15, 7, 13, 5],
+].map((row) => row.map((value) => (value + 0.5) / 16));
 const RESET = "\x1b[0m";
+
+type Vector = readonly [number, number, number];
 
 interface Pose {
 	cosRoll: number;
@@ -86,68 +115,91 @@ interface Pose {
 	/** Turns the ring still has to spin. */
 	spin: number;
 	/** The sun in the rolled frame (u along the ring's long axis, v across it, z towards the viewer). */
-	sun: readonly [number, number, number];
+	sun: Vector;
 }
 
-type Part = "planet" | "ring";
-
 interface Sample {
-	part: Part;
+	part: "planet" | "ring";
 	/** 0 is the darkest shade, 1 the lightest. */
 	light: number;
 }
 
-/** Draws the logo at `progress` (0 is the first frame, 1 the still one). Each line is `size.columns` wide. */
-export function renderLogo(size: LogoSize, palette: LogoPalette, progress: number, mode: TerminalColorMode): string[] {
-	const pose = poseAt(progress);
-	const color = (column: number, line: number): Color | undefined => {
-		const pixel = pixelAt(column, line, size, pose);
-		if (!pixel) return undefined;
-		const shades = palette[pixel.part];
-		return shades[Math.max(0, Math.min(shades.length - 1, Math.floor(pixel.light * shades.length)))];
-	};
-	const lines: string[] = [];
-	for (let row = 0; row < size.rows; row++) {
-		let line = "";
-		for (let column = 0; column < size.columns; column++) {
-			const top = color(column, row * 2);
-			const bottom = color(column, row * 2 + 1);
-			if (top && bottom) line += `${foregroundAnsi(top, mode)}${backgroundAnsi(bottom, mode)}▀${RESET}`;
-			else if (top) line += `${foregroundAnsi(top, mode)}▀${RESET}`;
-			else if (bottom) line += `${foregroundAnsi(bottom, mode)}▄${RESET}`;
-			else line += " ";
-		}
-		lines.push(line);
-	}
-	return lines;
+interface Cell {
+	char: string;
+	/** The dots drawn in it. */
+	samples: Sample[];
 }
 
-/** Draws the still logo in the default text colour. A blank outline sets the planet apart from the ring. */
+/** Draws the logo at `progress` (0 is the first frame, 1 the still one). Each line is `size.columns` wide. */
+export function renderLogo(size: LogoSize, palette: LogoPalette, progress: number, mode: TerminalColorMode): string[] {
+	return drawCells(size, palette.dots, poseAt(progress)).map((row) =>
+		row
+			.map(({ char, samples }) => {
+				if (samples.length === 0) return char;
+				return `${foregroundAnsi(averageColor(samples, palette), mode)}${char}${RESET}`;
+			})
+			.join(""),
+	);
+}
+
+/** Draws the still logo in the default text colour. */
 export function renderPlainLogo(size: LogoSize): string[] {
-	const pose = poseAt(1);
-	const partAt = (column: number, line: number): Part | undefined => pixelAt(column, line, size, pose)?.part;
-	const isLit = (column: number, line: number): boolean => {
-		const part = partAt(column, line);
-		if (part !== "planet") return part === "ring";
-		const neighbours = [
-			partAt(column - 1, line),
-			partAt(column + 1, line),
-			partAt(column, line - 1),
-			partAt(column, line + 1),
-		];
-		return !neighbours.includes("ring");
-	};
-	const lines: string[] = [];
-	for (let row = 0; row < size.rows; row++) {
-		let line = "";
-		for (let column = 0; column < size.columns; column++) {
-			const top = isLit(column, row * 2);
-			const bottom = isLit(column, row * 2 + 1);
-			line += top ? (bottom ? "█" : "▀") : bottom ? "▄" : " ";
-		}
-		lines.push(line);
+	return drawCells(size, "light", poseAt(1)).map((row) => row.map(({ char }) => char).join(""));
+}
+
+function drawCells(size: LogoSize, dots: LogoPalette["dots"], pose: Pose): Cell[][] {
+	return Array.from({ length: size.rows }, (_, row) =>
+		Array.from({ length: size.columns }, (_, column) => {
+			let bits = 0;
+			const samples: Sample[] = [];
+			DOT_BITS.forEach((pair, j) => {
+				pair.forEach((bit, i) => {
+					const x = column + i * DOT - size.columns / 2;
+					const y = 2 * row + j * DOT - size.rows;
+					const sample = averageSample(x, y, size, pose);
+					if (!sample) return;
+					const threshold = THRESHOLDS[j]![(column * 2 + i) % 4]!;
+					if (densityAt(x, y, sample, dots, size, pose) <= threshold) return;
+					bits |= bit;
+					samples.push(sample);
+				});
+			});
+			return { char: bits === 0 ? " " : String.fromCodePoint(0x2800 + bits), samples };
+		}),
+	);
+}
+
+/** How many of the dots around a point are drawn, from 0 to 1. */
+function densityAt(
+	x: number,
+	y: number,
+	sample: Sample,
+	dots: LogoPalette["dots"],
+	size: LogoSize,
+	pose: Pose,
+): number {
+	if (sample.part === "ring") return sample.light < 0.2 ? 0.3 : 1;
+	const light = clamp((sample.light - 0.12) / 0.8);
+	const density = dots === "ink" ? 0.9 - 0.62 * light : 0.08 + 0.8 * light ** 1.5;
+	// A fuller edge at the sides keeps the disc round.
+	const isEdge = !sampleAt(x - 0.3, y + 0.25, size, pose) || !sampleAt(x + 0.8, y + 0.25, size, pose);
+	if (!isEdge) return density;
+	return Math.max(density, dots === "ink" || light > 0.25 ? 0.95 : 0.5);
+}
+
+function averageColor(samples: Sample[], palette: LogoPalette): RgbColorValue {
+	const sum = [0, 0, 0];
+	for (const { part, light } of samples) {
+		const shades = palette[part];
+		// Dots alone look darker than a filled area, so the planet starts at a lighter shade.
+		const level = part === "ring" ? light : light * 0.8 + 0.2;
+		const { r, g, b } = shades[Math.min(shades.length - 1, Math.floor(clamp(level) * shades.length))]!;
+		sum[0]! += r;
+		sum[1]! += g;
+		sum[2]! += b;
 	}
-	return lines;
+	const [r, g, b] = sum.map((value) => Math.round(value / samples.length));
+	return rgbColor(r!, g!, b!);
 }
 
 function poseAt(progress: number): Pose {
@@ -165,14 +217,14 @@ function poseAt(progress: number): Pose {
 	return { cosRoll, sinRoll, tilt, cosTilt, spin: SPIN * (1 - rest), sun: [u, v, z] };
 }
 
-/** The pixel at a grid position, or undefined where the terminal background shows. */
-function pixelAt(column: number, line: number, size: LogoSize, pose: Pose): Sample | undefined {
+/** What the square of one dot shows, or undefined where most of it is background. */
+function averageSample(x: number, y: number, size: LogoSize, pose: Pose): Sample | undefined {
 	const light = { planet: 0, ring: 0 };
 	const count = { planet: 0, ring: 0 };
 	for (let i = 0; i < SAMPLES * SAMPLES; i++) {
-		const x = column + ((i % SAMPLES) + 0.5) / SAMPLES - size.columns / 2;
-		const y = line + (Math.floor(i / SAMPLES) + 0.5) / SAMPLES - size.rows;
-		const sample = sampleAt(x / size.planet, y / size.planet, pose);
+		const dx = (((i % SAMPLES) + 0.5) / SAMPLES) * DOT;
+		const dy = ((Math.floor(i / SAMPLES) + 0.5) / SAMPLES) * DOT;
+		const sample = sampleAt(x + dx, y + dy, size, pose);
 		if (!sample) continue;
 		light[sample.part] += sample.light;
 		count[sample.part]++;
@@ -182,38 +234,89 @@ function pixelAt(column: number, line: number, size: LogoSize, pose: Pose): Samp
 	return { part, light: light[part] / count[part] };
 }
 
-/** What a point shows, in planet radii from the centre of the planet. */
-function sampleAt(x: number, y: number, pose: Pose): Sample | undefined {
-	const u = x * pose.cosRoll + y * pose.sinRoll;
-	const v = y * pose.cosRoll - x * pose.sinRoll;
-	// The ring point behind this screen point; positive `across` is the half nearer the viewer.
-	const across = v / pose.tilt;
-	const radius = Math.hypot(u, across);
-	const onRing = radius >= RING_INNER && radius <= RING_OUTER;
-	const onPlanet = u * u + v * v <= 1;
-	if (onRing && (v > 0 || !onPlanet)) return { part: "ring", light: ringLight(u, across, radius, pose) };
-	if (onPlanet) return { part: "planet", light: planetLight(u, v, pose) };
-	return undefined;
+/** What a point shows, in columns from the centre of the planet. */
+function sampleAt(x: number, y: number, size: LogoSize, pose: Pose): Sample | undefined {
+	const [u, v] = toRolled(x, y, size, pose);
+	const distance = Math.hypot(u, v);
+	// Positive v is the half of the ring nearer the viewer.
+	if (isOnRing(u, v, size, pose) && (v > 0 || distance > 1 + size.gap / size.planet)) {
+		return { part: "ring", light: ringLight(u, v, size, pose) };
+	}
+	if (distance > 1 || isNearFrontRing(x, y, size, pose)) return undefined;
+	return { part: "planet", light: planetLight(u, v, size, pose) };
 }
 
-function ringLight(u: number, across: number, radius: number, pose: Pose): number {
-	if (radius >= DIVISION_INNER && radius <= DIVISION_OUTER) return 0.05;
-	// The inner ring is fainter than the broad middle one.
-	const base = radius < 1.55 ? 0.42 : radius < DIVISION_INNER ? 0.86 : 0.66;
+/** Turns a point into the ring's axes and planet radii. */
+function toRolled(x: number, y: number, size: LogoSize, pose: Pose): [number, number] {
+	return [(x * pose.cosRoll + y * pose.sinRoll) / size.planet, (y * pose.cosRoll - x * pose.sinRoll) / size.planet];
+}
+
+function isOnRing(u: number, v: number, size: LogoSize, pose: Pose): boolean {
+	return isRingRadius(Math.hypot(u, v / pose.tilt), size);
+}
+
+function isRingRadius(radius: number, { ring }: LogoSize): boolean {
+	if (radius < ring.inner || radius > ring.outer) return false;
+	return !ring.division || radius <= ring.division[0] || radius >= ring.division[1];
+}
+
+function isNearFrontRing(x: number, y: number, size: LogoSize, pose: Pose): boolean {
+	const { gap } = size;
+	const around = [
+		[x, y - gap],
+		[x, y + gap],
+		[x - gap, y],
+		[x + gap, y],
+	] as const;
+	return around.some(([nearX, nearY]) => {
+		const [u, v] = toRolled(nearX, nearY, size, pose);
+		return v > 0 && isOnRing(u, v, size, pose);
+	});
+}
+
+function ringLight(u: number, v: number, { ring }: LogoSize, pose: Pose): number {
+	const across = v / pose.tilt;
+	if (isInPlanetShadow([u, v, across * pose.cosTilt], pose.sun)) return 0.12;
+	const position = (Math.hypot(u, across) - ring.inner) / (ring.outer - ring.inner);
+	const base = position < 0.22 ? 0.45 : position < 0.66 ? 0.95 : 0.65;
 	// Clumps along the ring show it turning and fade out as it comes to rest.
 	const angle = Math.atan2(across, u) - pose.spin * 2 * Math.PI;
-	const clumps = 0.25 * (pose.spin / SPIN) * Math.cos(angle * 3);
-	return base + clumps;
+	return Math.max(0.2, base + 0.3 * (pose.spin / SPIN) * Math.cos(angle * 3));
 }
 
-function planetLight(u: number, v: number, pose: Pose): number {
+/** Whether the ray from a point to the sun hits the planet. */
+function isInPlanetShadow(point: Vector, sun: Vector): boolean {
+	const along = dot(point, sun);
+	return along < 0 && along * along > dot(point, point) - 1;
+}
+
+function planetLight(u: number, v: number, size: LogoSize, pose: Pose): number {
 	const z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
-	const [su, sv, sz] = pose.sun;
-	const diffuse = Math.max(0, u * su + v * sv + z * sz);
+	const diffuse = Math.max(0, dot([u, v, z], pose.sun));
 	// Height along the planet's axis, which stands upright on the ring plane.
 	const latitude = -v * pose.cosTilt + z * pose.tilt;
-	const bands = 0.2 * Math.cos(latitude * 7.5) + (Math.abs(latitude) > 0.75 ? -0.06 : 0);
-	return 0.3 + 0.58 * diffuse + bands;
+	const light = 0.16 + 0.78 * diffuse + 0.11 * Math.cos(latitude * 9.5);
+	return isInRingShadow([u, v, z], latitude, size, pose) ? light * 0.55 : light;
+}
+
+/** Whether the ray from a point of the planet, `latitude` above the ring plane, passes through the ring. */
+function isInRingShadow(point: Vector, latitude: number, size: LogoSize, pose: Pose): boolean {
+	const { sun } = pose;
+	const climb = -sun[1] * pose.cosTilt + sun[2] * pose.tilt;
+	const steps = -latitude / climb;
+	if (!(steps > 0)) return false;
+	return isRingRadius(
+		Math.hypot(point[0] + steps * sun[0], point[1] + steps * sun[1], point[2] + steps * sun[2]),
+		size,
+	);
+}
+
+function dot(a: Vector, b: Vector): number {
+	return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function clamp(value: number): number {
+	return Math.max(0, Math.min(1, value));
 }
 
 function normalize(x: number, y: number, z: number): [number, number, number] {
