@@ -163,8 +163,9 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 		return new Text(lines.join("\n"), outputPad, 0);
 	});
 
-	pi.on("before_agent_start", (event) => {
-		if (ledRunRelease !== null && watcher.hasWatchedOpenRun(feed.snapshot())) {
+	pi.on("before_agent_start", (event, ctx) => {
+		// Without a UI Saturn ends with the model's turn, so no notice could wake it: the model has to wait.
+		if (ctx.hasUI && ledRunRelease !== null && watcher.hasWatchedOpenRun(feed.snapshot())) {
 			event.systemPromptOptions.sections.agentmesh = LED_RUN_PROMPT_LINE;
 		}
 	});

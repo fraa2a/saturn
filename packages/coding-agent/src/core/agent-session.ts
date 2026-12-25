@@ -517,6 +517,8 @@ export class AgentSession {
 	private _sessionStartEvent: SessionStartEvent;
 	private _extensionUIContext?: ExtensionUIContext;
 	private _extensionMode: ExtensionMode = "print";
+	/** Messages sent by extensions whose delivery or run has not finished. */
+	private readonly _sentMessages = new Set<Promise<void>>();
 	private _extensionCommandContextActions?: ExtensionCommandContextActions;
 	private _extensionAbortHandler?: () => void;
 	private _extensionShutdownHandler?: ShutdownHandler;
@@ -2730,6 +2732,19 @@ export class AgentSession {
 		await this.waitForIdle();
 	}
 
+	private _trackSentMessage(sent: Promise<void>): void {
+		this._sentMessages.add(sent);
+		void sent.finally(() => this._sentMessages.delete(sent));
+	}
+
+	/**
+	 * Wait for the messages extensions sent, and the runs they started, to finish. Extensions send without waiting, so
+	 * a command returns before its message starts a run.
+	 */
+	async waitForSentMessages(): Promise<void> {
+		while (this._sentMessages.size > 0) await Promise.all(this._sentMessages);
+	}
+
 	async waitForIdle(): Promise<void> {
 		if (this.isIdle) {
 			return;
@@ -3662,22 +3677,24 @@ export class AgentSession {
 		runner.bindCore(
 			{
 				sendMessage: (message, options) => {
-					this.sendCustomMessage(message, options).catch((err) => {
+					const sent = this.sendCustomMessage(message, options).catch((err) => {
 						runner.emitError({
 							extensionPath: "<runtime>",
 							event: "send_message",
 							error: err instanceof Error ? err.message : String(err),
 						});
 					});
+					this._trackSentMessage(sent);
 				},
 				sendUserMessage: (content, options) => {
-					this.sendUserMessage(content, options).catch((err) => {
+					const sent = this.sendUserMessage(content, options).catch((err) => {
 						runner.emitError({
 							extensionPath: "<runtime>",
 							event: "send_user_message",
 							error: err instanceof Error ? err.message : String(err),
 						});
 					});
+					this._trackSentMessage(sent);
 				},
 				appendEntry: (customType, data) => {
 					const entryId = this.sessionManager.appendCustomEntry(customType, data);

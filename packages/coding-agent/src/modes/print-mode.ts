@@ -136,10 +136,12 @@ export async function runPrintMode(runtimeHost: AgentSessionRuntime, options: Pr
 
 		if (initialMessage) {
 			await session.prompt(initialMessage, { images: initialImages });
+			await session.waitForSentMessages();
 		}
 
 		for (const message of messages) {
 			await session.prompt(message);
+			await session.waitForSentMessages();
 		}
 
 		if (mode === "text") {

@@ -340,6 +340,22 @@ describe("AgentSession prompt characterization", () => {
 		expect(harness.getPendingResponseCount()).toBe(1);
 	});
 
+	it("waits for the run a command starts without waiting for it", async () => {
+		const harness = await createHarness({
+			extensionFactories: [
+				(pi) => pi.registerCommand("ask", { handler: async () => pi.sendUserMessage("question") }),
+			],
+		});
+		harnesses.push(harness);
+		harness.setResponses([fauxAssistantMessage("answer")]);
+
+		await harness.session.prompt("/ask");
+		await harness.session.waitForSentMessages();
+
+		expect(harness.session.messages.at(-1)).toMatchObject({ role: "assistant" });
+		expect(harness.getPendingResponseCount()).toBe(0);
+	});
+
 	it("extension sendUserMessage can opt into extension command dispatch", async () => {
 		let extensionApi: ExtensionAPI | undefined;
 		let resolveCommandRun: (args: string) => void = () => {};
