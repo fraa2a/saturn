@@ -1,6 +1,52 @@
 # Output Compression
 
-Saturn does not compress tool output yet. This page holds the measure to beat: ten small tasks without compression. A filter stays only if the same tasks cost less and pass as often.
+Saturn shortens the output of known commands before the model reads it. Turns that run through Claude Code are not covered: Claude Code runs its own tools.
+
+## Command filters
+
+`packages/coding-agent/src/extensions/output-filters` acts on the `bash` and `powershell` tools.
+
+| Removed | From |
+|---|---|
+| Colours, progress bars, equal lines repeated 3 or more times | every program below |
+| Download lines | npm, pnpm, yarn, bun, pip, uv, poetry, bundle, composer, brew, Maven, Gradle |
+| Routine steps, such as `Compiling x v1.0` or `Using x 1.0` | cargo, trunk, pip, bundle, make, Gradle, swift, terraform, tofu, ansible-playbook, pre-commit |
+| Passing tests under 100 ms | vitest, jest, pytest, cargo |
+| The end of lines over 1,000 characters | rg, grep |
+| Colours, progress and repeats only | tsc, vite, eslint, biome, prettier, next, webpack, rollup, turbo, nx |
+
+What never happens:
+
+- **A line that may report a problem is not removed**: errors, warnings, failures, deprecations and the like (`KEEP_LINE` in `rules.ts`).
+- **Diffs, unknown programs and output under 2,000 characters pass unchanged.** So does output of several programs at once, except next to simple ones such as `cd` or `ls`, and output over 1 MB.
+- **Nothing disappears silently.** One line says what was left out and which file holds the original. Colours are the exception: they carry no text.
+- **If a filter fails, the original stays.**
+
+For a package script the program is read from the `> command` line that npm and pnpm print.
+
+The rules come from [RTK](https://github.com/rtk-ai/rtk) (Apache 2.0, see `LICENSE-RTK`). Its line caps, "ok" messages and rules that drop warnings or timings were left out. To turn the filters off, disable `output-filters` under Built-in in `saturn config`.
+
+## Result
+
+The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
+
+| Task | Tool output before | after | Cost before | after | Passed before | after |
+|---|---|---|---|---|---|---|
+| install | 48896 | 339 | 0.215 | 0.015 | 5/5 | 5/5 |
+| tests | 15477 | 4074 | 0.100 | 0.059 | 5/5 | 5/5 |
+| bundle | 34559 | 4513 | 0.244 | 0.057 | 5/5 | 5/5 |
+| types | 12118 | 12106 | 0.116 | 0.088 | 5/5 | 5/5 |
+| diff | 39052 | 38901 | 0.121 | 0.120 | 5/5 | 5/5 |
+| json | 24187 | 24187 | 0.134 | 0.132 | 5/5 | 5/5 |
+| docs | 14788 | 14788 | 0.055 | 0.055 | 5/5 | 5/5 |
+| search | 385 | 385 | 0.019 | 0.020 | 5/5 | 5/5 |
+| feature | 9782 | 10654 | 0.071 | 0.072 | 3/5 | 3/5 |
+| log | 54165 | 25661 | 0.315 | 0.158 | 5/5 | 4/5 |
+
+- **`install` and `tests` are the filters' gain**: 93% and 41% less cost. They make up 17% of the cost of the whole set.
+- **`bundle` is chance in this table.** It was measured again after `ls` was allowed beside a search, and this time the model never ran the search that returns 51 KB. Run by hand, that search goes from 51,322 characters to 1,351.
+- **`log` is chance.** No filter acted there. The failed run stopped at the first timeouts and did not look further back.
+- **`types` lost its colours**, a quarter of the compiler's output, but the model's other commands vary more than that.
 
 ## The tasks
 
@@ -40,10 +86,10 @@ All 50 runs cost $0.069. One round of the ten tasks costs 1.25 to 1.72 cents.
 
 `docs` comes from a second set of 5 runs: in the first the model read Saturn's own settings page instead of the project's file, so the file was renamed.
 
-## What it says
+## What the measure says
 
 - **About half of the input is tool output** (46%, counting 4 characters per token). The rest is the system prompt, the tools and the conversation, which compression does not touch.
-- **`install`, `json` and `diff` barely vary** (at most 2%), so a filter's effect shows at once. The spinner is the clearest gain. The diff is not: our rule is to leave diffs whole.
+- **`install`, `json` and `diff` barely vary** (at most 2%), so a filter's effect shows at once. The spinner is the clearest gain. The diff is not: diffs stay whole.
 - **`log` and `bundle` vary up to nine times**, because the model sometimes reads the whole file and sometimes searches it. Compare them by tool output per command, not by total cost.
 - **One very long line is expensive.** In 3 of 5 `bundle` runs a search matched a line of generated data and returned 51 KB.
 - **`feature` fails 2 times in 5 without compression.** The model ignores the limit when the query is empty.
@@ -52,7 +98,6 @@ All 50 runs cost $0.069. One round of the ten tasks costs 1.25 to 1.72 cents.
 
 - One small model, one system, short tasks. Long sessions send the same output again at every call, so their share may be higher.
 - Cached input depends on the provider's cache at that moment.
-- Turns that run through Claude Code are not measured: Claude Code runs its own tools.
 
 ## Measure again
 

@@ -34,7 +34,7 @@ Run `/login` inside Saturn to connect a provider, then describe a task. If Claud
 - [Providers](docs/saturn/providers.md): what each sign-in allows, and how Claude Code is used.
 - [AgentMesh](docs/saturn/agents.md): start a run and follow its agents from Saturn.
 - [Updating from Pi](docs/saturn/upstream.md): how new versions of Pi are brought in.
-- [Output compression](docs/saturn/compression.md): the measure to beat, and how to repeat it.
+- [Output compression](docs/saturn/compression.md): which command output Saturn shortens, and what it saves.
 - [Pi's documentation](packages/coding-agent/docs/index.md) applies to Saturn too: read `saturn` for `pi`, and `~/.saturn` for `~/.pi`.
 
 ## Permissions
