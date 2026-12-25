@@ -393,7 +393,7 @@
     },
     "enableSkillCommands": {
       "type": "boolean",
-      "description": "Register skills as /skill:name commands.",
+      "description": "Complete skill names after $ in the editor.",
       "default": true
     },
     "terminal": {

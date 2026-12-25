@@ -260,9 +260,7 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 				sentUserMessages.push({ content, options: opts });
 			},
 			getCommands() {
-				return options.hasSkill
-					? [{ name: "skill:agentmesh", description: "Lead runs", source: "skill" as const }]
-					: [];
+				return options.hasSkill ? [{ name: "agentmesh", description: "Lead runs", source: "skill" as const }] : [];
 			},
 		} as unknown as ExtensionAPI;
 
@@ -287,11 +285,11 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 		return { ctx, notifications, customMock };
 	}
 
-	it("hands /agentmesh <request> to /skill:agentmesh, reports missing skill/CLI in one line, and opens panel without args", async () => {
+	it("hands /agentmesh <request> to $agentmesh, reports missing skill/CLI in one line, and opens panel without args", async () => {
 		const fake = installFakeAgentmeshBin(`process.exit(0);`);
 		tempCleanups.push(fake.cleanup);
 
-		// With skill and CLI installed: expands /skill:agentmesh via sendUserMessage.
+		// With skill and CLI installed: expands $agentmesh via sendUserMessage.
 		const h1 = createHarness({ hasSkill: true });
 		const { ctx: ctx1, notifications: n1, customMock: custom1 } = createCommandCtx();
 		expect(h1.commands.has("chat")).toBe(false);
@@ -299,7 +297,7 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 		expect(n1).toHaveLength(0);
 		expect(h1.sentUserMessages).toEqual([
 			{
-				content: "/skill:agentmesh ship the release",
+				content: "$agentmesh ship the release",
 				options: { expandPromptTemplates: true, deliverAs: "followUp" },
 			},
 		]);

@@ -243,11 +243,28 @@ describe("AgentSession prompt characterization", () => {
 			},
 		]);
 
-		await harness.session.prompt("/skill:test explain this");
+		await harness.session.prompt("$test explain this");
 
 		expect(expandedPrompt).toContain('<skill name="test" location="');
 		expect(expandedPrompt).toContain("Use the skill body.");
 		expect(expandedPrompt).toContain("explain this");
+
+		// Invoked once, whatever the run it is in; a name in the middle stays text.
+		for (const [prompt, rest] of [
+			["explain this $test", "explain this"],
+			["$test $test compare $test with $HOME $test", "compare $test with $HOME"],
+		]) {
+			harness.appendResponses([
+				(context) => {
+					const user = context.messages.findLast((message) => message.role === "user");
+					expandedPrompt = user ? getMessageText(user) : "";
+					return fauxAssistantMessage("ok");
+				},
+			]);
+			await harness.session.prompt(prompt);
+			expect(expandedPrompt.split("<skill name=")).toHaveLength(2);
+			expect(expandedPrompt.endsWith(`</skill>\n\n${rest}`)).toBe(true);
+		}
 	});
 
 	it("expands prompt templates before sending the prompt", async () => {

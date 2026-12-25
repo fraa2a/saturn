@@ -121,6 +121,7 @@ function fullText(): string[] {
 		"",
 		...hintLines([
 			["/", "commands"],
+			["$", "skills"],
 			[keyText("app.model.select"), "select a model"],
 			[keyText("app.interrupt"), "interrupt"],
 			[keyText("app.exit"), "exit"],

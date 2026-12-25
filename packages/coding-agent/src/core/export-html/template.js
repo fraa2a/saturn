@@ -403,6 +403,17 @@
         };
       }
 
+      /** The skill blocks a message starts with and the user's own text after them. */
+      function parseSkillBlocks(text) {
+        const blocks = [];
+        let rest = text;
+        for (let block = parseSkillBlock(rest); block; block = parseSkillBlock(rest)) {
+          blocks.push(block);
+          rest = block.userMessage || '';
+        }
+        return { blocks, userMessage: blocks.length > 0 ? rest : undefined };
+      }
+
       function getSearchableText(entry, label) {
         const parts = [];
         if (label) parts.push(label);
@@ -721,11 +732,12 @@
             const msg = entry.message;
             if (msg.role === 'user') {
               const rawContent = extractContent(msg.content);
-              const skillBlock = parseSkillBlock(rawContent);
-              if (skillBlock) {
-                let treeHtml = labelHtml + `<span class="tree-role-skill">skill:</span> ${escapeHtml(skillBlock.name)}`;
-                if (skillBlock.userMessage) {
-                  treeHtml += ` · <span class="tree-role-user">user:</span> ${escapeHtml(truncate(normalize(skillBlock.userMessage)))}`;
+              const { blocks, userMessage } = parseSkillBlocks(rawContent);
+              if (blocks.length > 0) {
+                const names = blocks.map(block => block.name).join(', ');
+                let treeHtml = labelHtml + `<span class="tree-role-skill">skill:</span> ${escapeHtml(names)}`;
+                if (userMessage) {
+                  treeHtml += ` · <span class="tree-role-user">user:</span> ${escapeHtml(truncate(normalize(userMessage)))}`;
                 }
                 return treeHtml;
               }
@@ -1298,20 +1310,22 @@
             const content = msg.content;
             const text = typeof content === 'string' ? content :
               content.filter(c => c.type === 'text').map(c => c.text).join('\n');
-            const skillBlock = parseSkillBlock(text);
+            const { blocks, userMessage } = parseSkillBlocks(text);
 
-            if (skillBlock) {
+            if (blocks.length > 0) {
               // Collect images from content array
               const images = Array.isArray(content) ? content.filter(c => c.type === 'image') : [];
-              const hasUserContent = skillBlock.userMessage || images.length > 0;
+              const hasUserContent = userMessage || images.length > 0;
               let html = `<div class="skill-user-entry" id="${entryDomId}">${copyBtnHtml}${tsHtml}`;
 
-              // Skill invocation (collapsed by default, click to expand)
-              html += `<div class="skill-invocation" onclick="if(window.getSelection().toString())return;this.classList.toggle('expanded')">
-                <div class="skill-invocation-label">[skill] ${escapeHtml(skillBlock.name)}</div>
-                <div class="skill-invocation-collapsed">${escapeHtml(skillBlock.name)} (click to expand)</div>
-                <div class="skill-invocation-content markdown-content">${safeMarkedParse(skillBlock.content)}</div>
-              </div>`;
+              // Skill invocations (collapsed by default, click to expand)
+              for (const skillBlock of blocks) {
+                html += `<div class="skill-invocation" onclick="if(window.getSelection().toString())return;this.classList.toggle('expanded')">
+                  <div class="skill-invocation-label">[skill] ${escapeHtml(skillBlock.name)}</div>
+                  <div class="skill-invocation-collapsed">${escapeHtml(skillBlock.name)} (click to expand)</div>
+                  <div class="skill-invocation-content markdown-content">${safeMarkedParse(skillBlock.content)}</div>
+                </div>`;
+              }
 
               // User message (separate block if present)
               if (hasUserContent) {
@@ -1323,8 +1337,8 @@
                   }
                   html += '</div>';
                 }
-                if (skillBlock.userMessage) {
-                  html += `<div class="markdown-content">${safeMarkedParse(skillBlock.userMessage)}</div>`;
+                if (userMessage) {
+                  html += `<div class="markdown-content">${safeMarkedParse(userMessage)}</div>`;
                 }
                 html += '</div>';
               }

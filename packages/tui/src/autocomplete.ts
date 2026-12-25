@@ -317,14 +317,28 @@ export interface AutocompleteProvider {
 	shouldTriggerFileCompletion?(lines: string[], cursorLine: number, cursorCol: number): boolean;
 }
 
-// Combined provider that handles both slash commands and file paths
+// The `$name` token being typed. The first letter must be lowercase, so shell variables (`$HOME`) and prices (`$5`)
+// open nothing.
+const dollarTokenRegex = /(?:^|\s)(\$(?:[a-z][\w-]*)?)$/;
+
+// Combined provider that handles slash commands, `$` items and file paths
 export class CombinedAutocompleteProvider implements AutocompleteProvider {
+	/** `$` opens its list through the Editor's trigger characters, when there is something to list. */
+	triggerCharacters?: string[];
 	private commands: (SlashCommand | AutocompleteItem)[];
+	private dollarItems: AutocompleteItem[];
 	private basePath: string;
 	private fdPath: string | null;
 
-	constructor(commands: (SlashCommand | AutocompleteItem)[] = [], basePath: string, fdPath: string | null = null) {
+	constructor(
+		commands: (SlashCommand | AutocompleteItem)[] = [],
+		basePath: string,
+		fdPath: string | null = null,
+		dollarItems: AutocompleteItem[] = [],
+	) {
 		this.commands = commands;
+		this.dollarItems = dollarItems;
+		if (dollarItems.length > 0) this.triggerCharacters = ["$"];
 		this.basePath = basePath;
 		this.fdPath = fdPath;
 	}
@@ -353,6 +367,9 @@ export class CombinedAutocompleteProvider implements AutocompleteProvider {
 			};
 		}
 
+		const dollarSuggestions = this.getDollarSuggestions(lines, cursorLine, cursorCol);
+		if (dollarSuggestions) return dollarSuggestions;
+
 		const commandText = textBeforeCursor.trimStart();
 		if (!options.force && commandText.startsWith("/")) {
 			const spaceIndex = commandText.indexOf(" ");
@@ -371,16 +388,7 @@ export class CombinedAutocompleteProvider implements AutocompleteProvider {
 					};
 				});
 
-				const bareNameMatches = fuzzyFilter(commandItems, prefix, (item) =>
-					item.name.startsWith("skill:") ? item.name.slice("skill:".length) : item.name,
-				);
-				const bareNameMatchSet = new Set(bareNameMatches);
-				const fullNameOnlyMatches = fuzzyFilter(
-					commandItems.filter((item) => item.name.startsWith("skill:") && !bareNameMatchSet.has(item)),
-					prefix,
-					(item) => item.name,
-				);
-				const filtered = [...bareNameMatches, ...fullNameOnlyMatches].map((item) => ({
+				const filtered = fuzzyFilter(commandItems, prefix, (item) => item.name).map((item) => ({
 					value: item.name,
 					label: item.label,
 					...(item.description && { description: item.description }),
@@ -430,6 +438,33 @@ export class CombinedAutocompleteProvider implements AutocompleteProvider {
 		};
 	}
 
+	// `$` items open in the run of `$name` words that starts the message, and at its end.
+	private getDollarSuggestions(
+		lines: string[],
+		cursorLine: number,
+		cursorCol: number,
+	): AutocompleteSuggestions | null {
+		const line = lines[cursorLine] || "";
+		const token = dollarTokenRegex.exec(line.slice(0, cursorCol))?.[1];
+		if (!token || this.dollarItems.length === 0) return null;
+
+		const head = [...lines.slice(0, cursorLine), line.slice(0, cursorCol - token.length)].join("\n");
+		const leading = head
+			.split(/\s+/)
+			.every((word) => word === "" || this.dollarItems.some((item) => word === `$${item.value}`));
+		const query = token.slice(1);
+		if (leading) {
+			const items = fuzzyFilter(this.dollarItems, query, (item) => item.value);
+			return items.length > 0 ? { items, prefix: token } : null;
+		}
+
+		const atEnd = [line.slice(cursorCol), ...lines.slice(cursorLine + 1)].every((rest) => rest.trim() === "");
+		if (!atEnd || head.trimStart().startsWith("!")) return null;
+		// Stricter than at the start: a `$word` closing a sentence is more likely to be text.
+		const items = this.dollarItems.filter((item) => item.value.startsWith(query));
+		return items.length > 0 ? { items, prefix: token } : null;
+	}
+
 	applyCompletion(
 		lines: string[],
 		cursorLine: number,
@@ -459,6 +494,16 @@ export class CombinedAutocompleteProvider implements AutocompleteProvider {
 				lines: newLines,
 				cursorLine,
 				cursorCol: beforePrefix.length + item.value.length + 2, // +2 for "/" and space
+			};
+		}
+
+		if (prefix.startsWith("$") && this.dollarItems.includes(item)) {
+			const newLines = [...lines];
+			newLines[cursorLine] = `${beforePrefix}$${item.value} ${adjustedAfterCursor}`;
+			return {
+				lines: newLines,
+				cursorLine,
+				cursorCol: beforePrefix.length + item.value.length + 2, // +2 for "$" and space
 			};
 		}
 

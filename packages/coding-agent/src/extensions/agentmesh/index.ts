@@ -228,12 +228,12 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 				ctx.ui.notify(`AgentMesh is not installed. Install from ${INSTALL_URL}`, "warning");
 				return;
 			}
-			const hasSkill = pi.getCommands().some((cmd) => cmd.source === "skill" && cmd.name === "skill:agentmesh");
+			const hasSkill = pi.getCommands().some((cmd) => cmd.source === "skill" && cmd.name === "agentmesh");
 			if (!hasSkill) {
 				ctx.ui.notify(`The agentmesh skill is not installed. Install it from ${INSTALL_URL}`, "warning");
 				return;
 			}
-			pi.sendUserMessage(`/skill:agentmesh ${request}`, {
+			pi.sendUserMessage(`$agentmesh ${request}`, {
 				expandPromptTemplates: true,
 				deliverAs: "followUp",
 			});

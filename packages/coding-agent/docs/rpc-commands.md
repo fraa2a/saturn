@@ -30,7 +30,7 @@ If the agent is streaming and no `streamingBehavior` is specified, the command r
 
 **Extension commands**: If the message is an extension command (e.g., `/mycommand`), it executes immediately even during streaming. Extension commands manage their own LLM interaction via `pi.sendMessage()`.
 
-**Input expansion**: Skill commands (`/skill:name`) and prompt templates (`/template`) are expanded before sending/queueing.
+**Input expansion**: Skill invocations (`$name`) and prompt templates (`/template`) are expanded before sending/queueing.
 
 Response:
 ```json
@@ -787,7 +787,7 @@ The current session name is available via `get_state` in the `sessionName` field
 
 ### get_commands
 
-Get available commands (extension commands, prompt templates, and skills). Run one through the `prompt` command by prefixing its name with `/`.
+Get available commands (extension commands, prompt templates, and skills). Run one through the `prompt` command by prefixing its name with `/`, or with `$` for a skill.
 
 ```json
 {"type": "get_commands"}
@@ -818,12 +818,12 @@ Response:
 ```
 
 Each command has:
-- `name`: Command name (use `/name`)
+- `name`: Command name (use `/name`, or `$name` for a skill)
 - `description`: Human-readable description (optional for extension commands)
 - `source`: What kind of command:
   - `"extension"`: Registered via `pi.registerCommand()` in an extension
   - `"prompt"`: Loaded from a prompt template `.md` file
-  - `"skill"`: Loaded from a skill directory (name is prefixed with `skill:`)
+  - `"skill"`: Loaded from a skill directory
 - `sourceInfo`: Metadata for the resource that registered the command:
   - `path`: Absolute path to the resource
   - `source`: How Pi discovered it, such as `"local"`, `"auto"`, or `"cli"`

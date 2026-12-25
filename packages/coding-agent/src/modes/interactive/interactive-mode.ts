@@ -657,9 +657,6 @@ export class InteractiveMode {
 		theme,
 	});
 
-	// Skill commands: command name -> skill file path
-	private skillCommands = new Map<string, string>();
-
 	// Agent subscription unsubscribe function
 	private unsubscribe?: () => void;
 	private signalCleanupHandlers: Array<() => void> = [];
@@ -953,30 +950,26 @@ export class InteractiveMode {
 				getArgumentCompletions: cmd.getArgumentCompletions,
 			}));
 
-		// Build skill commands from session.skills (if enabled)
-		this.skillCommands.clear();
-		const skillCommandList: SlashCommand[] = [];
-		if (this.settingsManager.getEnableSkillCommands()) {
-			for (const skill of this.session.resourceLoader.getSkills().skills) {
-				const commandName = `skill:${skill.name}`;
-				this.skillCommands.set(commandName, skill.filePath);
-				skillCommandList.push({
-					name: commandName,
+		// Skills complete after `$`, not in the slash menu
+		const skillItems: AutocompleteItem[] = this.settingsManager.getEnableSkillCommands()
+			? this.session.resourceLoader.getSkills().skills.map((skill) => ({
+					value: skill.name,
+					label: skill.name,
 					description: this.prefixAutocompleteDescription(skill.description, skill.sourceInfo),
-				});
-			}
-		}
+				}))
+			: [];
 
 		return new CombinedAutocompleteProvider(
-			[...slashCommands, ...templateCommands, ...extensionCommands, ...skillCommandList],
+			[...slashCommands, ...templateCommands, ...extensionCommands],
 			this.sessionManager.getCwd(),
 			this.fdPath,
+			skillItems,
 		);
 	}
 
 	private setupAutocompleteProvider(): void {
 		let provider = this.createBaseAutocompleteProvider();
-		const triggerCharacters: string[] = [];
+		const triggerCharacters = [...(provider.triggerCharacters ?? [])];
 		for (const wrapProvider of this.autocompleteProviderWrappers) {
 			provider = wrapProvider(provider);
 			triggerCharacters.push(...(provider.triggerCharacters ?? []));
@@ -4240,8 +4233,10 @@ export class InteractiveMode {
 					if (this.chatContainer.children.length > 0) {
 						this.chatContainer.addChild(new Spacer(1));
 					}
-					const skillBlock = parseSkillBlock(textContent);
-					if (skillBlock) {
+					// One component per skill block the message starts with, then the user's own text.
+					let rest: string | undefined = textContent;
+					let skillBlock = parseSkillBlock(rest);
+					while (skillBlock) {
 						// Render skill block (collapsible)
 						const component = new SkillInvocationMessageComponent(
 							skillBlock,
@@ -4253,22 +4248,13 @@ export class InteractiveMode {
 						);
 						component.setExpanded(this.toolOutputExpanded);
 						this.chatContainer.addChild(component);
-						// Render user message separately if present
-						if (skillBlock.userMessage) {
-							this.chatContainer.addChild(new Spacer(1));
-							const userComponent = new UserMessageComponent(
-								skillBlock.userMessage,
-								this.getMarkdownThemeWithSettings(),
-								this.outputPad,
-								this.getMarkdownTransformers(),
-								options?.messageId,
-								options?.timestamp,
-							);
-							this.chatContainer.addChild(userComponent);
-						}
-					} else {
+						rest = skillBlock.userMessage;
+						skillBlock = rest ? parseSkillBlock(rest) : null;
+						if (rest) this.chatContainer.addChild(new Spacer(1));
+					}
+					if (rest) {
 						const userComponent = new UserMessageComponent(
-							textContent,
+							rest,
 							this.getMarkdownThemeWithSettings(),
 							this.outputPad,
 							this.getMarkdownTransformers(),

@@ -314,7 +314,7 @@ A prompt starts a run. Input handling comes first:
 
 1. Extension commands (`/name`) run their handler. The `input` event does not fire. Typed and RPC prompts always check for commands; `pi.sendUserMessage()` checks only with `expandPromptTemplates: true`.
 2. `input` handlers can intercept, transform, or handle the text.
-3. Skill commands (`/skill:name`) and prompt templates (`/template`) expand.
+3. Skill invocations (`$name`) and prompt templates (`/template`) expand.
 4. `before_agent_start` runs, then the agent loop starts.
 
 The run repeats turns, then checks whether more work starts another low-level agent run:
@@ -1111,12 +1111,12 @@ Returning `undefined` continues to the next handler, then local execution if non
 
 #### input
 
-Fired when user input is received, after extension commands are checked but before skill and template expansion. The event sees the raw input text, so `/skill:foo` and `/template` are not yet expanded.
+Fired when user input is received, after extension commands are checked but before skill and template expansion. The event sees the raw input text, so `$foo` and `/template` are not yet expanded.
 
 **Processing order:**
 1. Extension commands (`/cmd`) checked first - if found, handler runs and input event is skipped. Messages from `pi.sendUserMessage()` are checked only with `expandPromptTemplates: true`.
 2. `input` event fires - can intercept, transform, or handle
-3. If not handled: skill commands (`/skill:name`) expanded to skill content
+3. If not handled: skill invocations (`$name`) expanded to skill content
 4. If not handled: prompt templates (`/template`) expanded to template content
 5. Agent processing begins (`before_agent_start`, etc.)
 
@@ -1142,8 +1142,8 @@ pi.on("input", async (event, ctx) => {
   // Route by source: skip processing for extension-injected messages
   if (event.source === "extension") return { action: "continue" };
 
-  // Intercept skill commands before expansion
-  if (event.text.startsWith("/skill:")) {
+  // Intercept skill invocations before expansion
+  if (event.text.startsWith("$")) {
     // Could transform, block, or let pass through
   }
 
@@ -1788,7 +1788,7 @@ pi.registerCommand("deploy", {
 
 ### pi.getCommands()
 
-Get the slash commands available for invocation via `prompt` in the current session. Includes extension commands, prompt templates, and skill commands.
+Get the slash commands available for invocation via `prompt` in the current session. Includes extension commands, prompt templates, and skills.
 The list matches the RPC `get_commands` ordering: extensions first, then templates, then skills. Skill commands are named `skill:<name>`.
 
 ```typescript

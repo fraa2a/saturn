@@ -10,7 +10,7 @@ describe("export HTML skill block rendering", () => {
 		// The export renderer must detect that wrapper and render only the user-visible prompt,
 		// not the Pi-generated <skill>...</skill> XML tags.
 		expect(templateJs).toMatch(/parseSkillBlock/);
-		expect(templateJs).toMatch(/skillBlock\.userMessage/);
+		expect(templateJs).toMatch(/safeMarkedParse\(userMessage\)/);
 	});
 
 	it("renders skill invocation and user message as separate sibling blocks", () => {

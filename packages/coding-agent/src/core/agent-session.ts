@@ -138,6 +138,7 @@ import {
 	DEFAULT_TOOL_NAMES,
 	type SettingsManager,
 } from "./settings-manager.ts";
+import type { Skill } from "./skills.ts";
 import type { SlashCommandInfo } from "./slash-commands.ts";
 import { BUILTIN_PATH_PREFIX, createSyntheticSourceInfo, isSyntheticPath, type SourceInfo } from "./source-info.ts";
 import {
@@ -2333,11 +2334,10 @@ export class AgentSession {
 		}
 		const { text: currentText, images: currentImages } = processedInput;
 
-		// Expand skill commands (/skill:name args) and prompt templates (/template args)
+		// Expand skill invocations ($name) and prompt templates (/template args)
 		let expandedText = currentText;
 		if (expandPromptTemplates) {
-			expandedText = this._expandSkillCommand(expandedText);
-			expandedText = expandPromptTemplate(expandedText, [...this.promptTemplates]);
+			expandedText = this._expandPrompt(expandedText);
 		}
 
 		return { text: expandedText, images: currentImages };
@@ -2414,34 +2414,53 @@ export class AgentSession {
 	}
 
 	/**
-	 * Expand skill commands (/skill:name args) to their full content.
-	 * Returns the expanded text, or the original text if not a skill command or skill not found.
-	 * Emits errors via extension runner if file read fails.
+	 * Expand skill invocations and a prompt template. A skill is invoked by a `$name` in the run of them that starts
+	 * the text or in the one that ends it: each becomes a block with the skill's full content, before the rest.
+	 * Any other `$` text stays. Emits errors via extension runner if a skill file cannot be read.
 	 */
-	private _expandSkillCommand(text: string): string {
-		if (!text.startsWith("/skill:")) return text;
+	private _expandPrompt(text: string): string {
+		const skills = this.resourceLoader.getSkills().skills;
+		const find = (match: RegExpExecArray | null) => match && skills.find((skill) => skill.name === match[1]);
+		const invoked = new Set<Skill>();
+		let rest = text;
 
-		const spaceIndex = text.indexOf(" ");
-		const skillName = spaceIndex === -1 ? text.slice(7) : text.slice(7, spaceIndex);
-		const args = spaceIndex === -1 ? "" : text.slice(spaceIndex + 1).trim();
-
-		const skill = this.resourceLoader.getSkills().skills.find((s) => s.name === skillName);
-		if (!skill) return text; // Unknown skill, pass through
-
-		try {
-			const content = readFileSync(skill.filePath, "utf-8");
-			const body = stripFrontmatter(content).trim();
-			const skillBlock = `<skill name="${skill.name}" location="${skill.filePath}">\nReferences are relative to ${skill.baseDir}.\n\n${body}\n</skill>`;
-			return args ? `${skillBlock}\n\n${args}` : skillBlock;
-		} catch (err) {
-			// Emit error like extension commands do
-			this._extensionRunner.emitError({
-				extensionPath: skill.filePath,
-				event: "skill_expansion",
-				error: err instanceof Error ? err.message : String(err),
-			});
-			return text; // Return original on error
+		for (;;) {
+			const match = /^\s*\$(\S+)/.exec(rest);
+			const skill = find(match);
+			if (!match || !skill) break;
+			invoked.add(skill);
+			rest = rest.slice(match[0].length);
 		}
+		const trailing: Skill[] = [];
+		for (;;) {
+			const match = /(?:^|\s)\$(\S+)\s*$/.exec(rest);
+			const skill = find(match);
+			if (!match || !skill) break;
+			trailing.unshift(skill);
+			rest = rest.slice(0, match.index);
+		}
+		for (const skill of trailing) invoked.add(skill);
+		if (invoked.size === 0) return expandPromptTemplate(text, [...this.promptTemplates]);
+
+		const blocks: string[] = [];
+		for (const skill of invoked) {
+			try {
+				const body = stripFrontmatter(readFileSync(skill.filePath, "utf-8")).trim();
+				blocks.push(
+					`<skill name="${skill.name}" location="${skill.filePath}">\nReferences are relative to ${skill.baseDir}.\n\n${body}\n</skill>`,
+				);
+			} catch (err) {
+				// Emit error like extension commands do
+				this._extensionRunner.emitError({
+					extensionPath: skill.filePath,
+					event: "skill_expansion",
+					error: err instanceof Error ? err.message : String(err),
+				});
+				return text; // Return original on error
+			}
+		}
+		const args = expandPromptTemplate(rest.trim(), [...this.promptTemplates]);
+		return [...blocks, ...(args ? [args] : [])].join("\n\n");
 	}
 
 	private async _queueUserInput(
@@ -2462,8 +2481,7 @@ export class AgentSession {
 		);
 		if (!processedInput) return "handled";
 
-		let expandedText = this._expandSkillCommand(processedInput.text);
-		expandedText = expandPromptTemplate(expandedText, [...this.promptTemplates]);
+		const expandedText = this._expandPrompt(processedInput.text);
 
 		if (behavior === "steer") {
 			await this._queueSteer(expandedText, processedInput.images);
@@ -3665,7 +3683,7 @@ export class AgentSession {
 			}));
 
 			const skills: SlashCommandInfo[] = this._resourceLoader.getSkills().skills.map((skill) => ({
-				name: `skill:${skill.name}`,
+				name: skill.name,
 				description: skill.description,
 				source: "skill",
 				sourceInfo: skill.sourceInfo,
