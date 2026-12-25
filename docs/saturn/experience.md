@@ -32,3 +32,14 @@ Every loaded tool is described to the model in every request. `packages/coding-a
 - **When:** after 10 prompts over at least 2 sessions without a use, or after 5 sessions of any length. One use starts the count again.
 - **What stays:** Saturn's own tools, tools you name with `--tools` or in the `defaultTools` setting, and everything in a conversation you resume. MCP tools that load on demand, which is the default, cost nothing and are not counted.
 - **`/tools`** brings them back and keeps them from then on: `/tools deploy`, or no name to choose from a list. Saturn says once which tools it left out, and the model knows their names, so it can ask for one.
+
+## Stuck agents
+
+When the same error comes back 3 times in the work on one prompt, `packages/coding-agent/src/extensions/stuck-agent` takes the agent back to before the first of them. The failed attempts leave the conversation, so later requests no longer pay for them, and a note takes their place: the error, what was tried, and where the files stand.
+
+- **Same error** means the same tool and the same text, numbers and colours aside. An error that changes is progress. Very short failures, such as a search without matches, do not count.
+- **Files stay as they are in your own folders.** The note tells the agent that its changes are still there. Only in the worktree of an AgentMesh worker does Saturn put the files back too, with uncommitted work from before the error. Ignored files are not touched, and nothing is put back when the worker committed in the meantime.
+- **Once per prompt.** If the agent gets stuck again, Saturn only warns you.
+- **Nothing is lost:** the session file keeps the attempts, and `/tree` shows them.
+- **Not covered:** turns that Claude Code runs with its own tools.
+- With Git's `core.autocrlf` on, restored files get the line endings Git gives them on checkout.

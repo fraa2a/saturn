@@ -7,6 +7,7 @@ import mcpExtension from "./mcp/index.ts";
 import outputFiltersExtension from "./output-filters/index.ts";
 import repositoryFactsExtension from "./repository-facts/index.ts";
 import saturnLookExtension from "./saturn-look/index.ts";
+import stuckAgentExtension from "./stuck-agent/index.ts";
 import toolSearchExtension from "./tool-search/index.ts";
 import unusedToolsExtension from "./unused-tools/index.ts";
 
@@ -17,6 +18,7 @@ export const builtInExtensions: InlineExtension[] = [
 	{ name: "output-filters", factory: outputFiltersExtension, builtin: true },
 	{ name: "repository-facts", factory: repositoryFactsExtension, builtin: true },
 	{ name: "unused-tools", factory: unusedToolsExtension, builtin: true },
+	{ name: "stuck-agent", factory: stuckAgentExtension, builtin: true },
 	{ name: "llama.cpp", factory: llamaExtension, builtin: true },
 	// Replaceable: an extension that registers `codemode`, `tool_search`, or `/mcp` (such as a third-party
 	// MCP extension) takes over instead of running alongside the built-in one.
