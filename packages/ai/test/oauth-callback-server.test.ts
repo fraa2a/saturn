@@ -73,7 +73,7 @@ describe.sequential("OAuth callback server", () => {
 		expect(success).toMatchObject({ status: 200, contentType: "text/html; charset=utf-8" });
 		expect(success.body).toContain("Authentication successful");
 		expect(success.body).toContain("Signed in to Example.");
-		expect(success.body).toContain('class="p5"');
+		expect(success.body).toContain('class="dark-dots"');
 		await expect(server.wait()).resolves.toBe("completed:the-code");
 	});
 

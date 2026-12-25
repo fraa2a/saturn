@@ -69,7 +69,7 @@ Fetch without tags. Pi's `v*` tags would mix with Saturn's, and pushing one star
 | `packages/coding-agent/src/package-manager-cli.ts` | Pi's, with the `IS_OFFICIAL_PI` checks around the self-update |
 | `packages/coding-agent/src/core/package-manager.ts`, `resource-loader.ts`, `settings-manager.ts`, `skills.ts`, `prompt-templates.ts`, `trust-manager.ts`, `extensions/loader.ts`, `src/extensions/mcp/config.ts` | Pi's, with `projectConfigPath` and `projectSettingsDir` for project paths |
 | `packages/coding-agent/src/cli/args.ts`, `auth-command.ts` | Pi's, with `APP_NAME` in the help |
-| `packages/ai/src/utils/oauth-page.ts` | Pi's, with Saturn's logo and its size |
+| `packages/ai/src/utils/oauth-page.ts` | Pi's, with the logo of `oauth-logo.ts` and its styles |
 | `packages/coding-agent/vitest.config.ts` | Pi's, with the `pi-identity` plugin |
 
 Sign-in and provider files are described in `docs/saturn/providers.md`.
