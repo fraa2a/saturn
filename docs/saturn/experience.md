@@ -24,3 +24,11 @@ The idea of the three parts comes from [TokenEconomizer](https://github.com/micr
 - **Not covered:** commands Claude Code runs with its own tools.
 
 The counts are in `~/.saturn/agent/repositories`. To turn a part off, disable it under Built-in in `saturn config`.
+
+## Unused tools
+
+Every loaded tool is described to the model in every request. `packages/coding-agent/src/extensions/unused-tools` leaves out the tools of plugins and MCP servers that a repository's recent sessions did not use.
+
+- **When:** after 10 prompts over at least 2 sessions without a use, or after 5 sessions of any length. One use starts the count again.
+- **What stays:** Saturn's own tools, tools you name with `--tools` or in the `defaultTools` setting, and everything in a conversation you resume. MCP tools that load on demand, which is the default, cost nothing and are not counted.
+- **`/tools`** brings them back and keeps them from then on: `/tools deploy`, or no name to choose from a list. Saturn says once which tools it left out, and the model knows their names, so it can ask for one.
