@@ -35,6 +35,8 @@ try {
 	}
 	cpSync(join(repoRoot, "README.md"), join(stage, "README.md"));
 	cpSync(join(repoRoot, "LICENSE"), join(stage, "LICENSE"));
+	// The output filters are adapted from RTK, whose license asks to come along.
+	cpSync(join(packageDir, "src/extensions/output-filters/LICENSE-RTK"), join(stage, "LICENSE-RTK"));
 	const { scripts: _scripts, devDependencies: _dev, optionalDependencies: _optional, ...manifest } = source;
 	const packed = {
 		...manifest,
