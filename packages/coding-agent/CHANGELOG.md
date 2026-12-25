@@ -6,6 +6,10 @@
 
 - Skills are invoked with `$name` instead of `/skill:name`, and are no longer in the slash menu: typing `$` at the start or end of a message completes them, and several in a row invoke several skills. RPC `get_commands` and `pi.getCommands()` report a skill's bare `name` (with `source: "skill"`) instead of `skill:name`
 
+### Added
+
+- Saturn's look: the editor's bottom border is a ring that fills with the share of the context window in use, with a planet at that point, and the working indicator is a moon orbiting the planet
+
 ### Changed
 
 - Changed the Radius MCP install description
