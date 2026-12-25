@@ -2,11 +2,11 @@
 
 import { getTerminalColorMode, isAppleTerminalSession } from "@earendil-works/pi-tui";
 
-/** `plain` draws half blocks in the default text colour; `none` leaves only text. */
+/** `plain` draws the logo in the default text colour; `none` leaves only text. */
 export type LogoStyle = "color" | "plain" | "none";
 
-function supportsHalfBlocks(env: NodeJS.ProcessEnv): boolean {
-	// Apple Terminal draws gaps between rows and misaligns half blocks.
+function supportsLogo(env: NodeJS.ProcessEnv): boolean {
+	// Apple Terminal draws gaps between rows, which break the logo apart.
 	if (env.TERM === "dumb" || isAppleTerminalSession()) return false;
 	if (process.platform === "win32") return true;
 	const locale = env.LC_ALL || env.LC_CTYPE || env.LANG;
@@ -19,7 +19,7 @@ export function hasColors(env: NodeJS.ProcessEnv = process.env): boolean {
 }
 
 export function getLogoStyle(env: NodeJS.ProcessEnv = process.env): LogoStyle {
-	if (!supportsHalfBlocks(env)) return "none";
+	if (!supportsLogo(env)) return "none";
 	return hasColors(env) ? "color" : "plain";
 }
 
