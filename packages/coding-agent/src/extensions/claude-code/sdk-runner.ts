@@ -863,7 +863,7 @@ async function runClaudeSdkAttempt(params: {
 					receivedResult = true;
 					closeAllActiveBlocks();
 					if (msg.session_id) observedSessionId = msg.session_id;
-					output.usage = buildPlanUsage(msg.usage ?? lastAssistantUsage, msg.modelUsage);
+					output.usage = buildPlanUsage(msg.usage ?? lastAssistantUsage, lastAssistantUsage, msg.modelUsage);
 					await closeAndWait();
 
 					if (abortedByUser || signal?.aborted) {

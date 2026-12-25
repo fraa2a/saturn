@@ -240,12 +240,19 @@ function safeCount(value: number | null | undefined): number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : 0;
 }
 
-/** Converts Claude Code token usage to Saturn's Usage shape with zero money cost (plan billing). */
-export function buildPlanUsage(usage: RawUsage | undefined, modelUsage?: Record<string, RawModelUsage>): Usage {
-	let input = safeCount(usage?.input_tokens);
-	let output = safeCount(usage?.output_tokens);
-	let cacheRead = safeCount(usage?.cache_read_input_tokens);
-	let cacheWrite = safeCount(usage?.cache_creation_input_tokens);
+/**
+ * Converts Claude Code token usage to Saturn's Usage shape with zero money cost (plan billing). `turn` adds up every model
+ * call of the turn; Saturn reads the size of the context from `totalTokens`, so that comes from the last call alone.
+ */
+export function buildPlanUsage(
+	turn: RawUsage | undefined,
+	lastCall: RawUsage | undefined,
+	modelUsage?: Record<string, RawModelUsage>,
+): Usage {
+	let input = safeCount(turn?.input_tokens);
+	let output = safeCount(turn?.output_tokens);
+	let cacheRead = safeCount(turn?.cache_read_input_tokens);
+	let cacheWrite = safeCount(turn?.cache_creation_input_tokens);
 
 	if (input === 0 && output === 0 && cacheRead === 0 && cacheWrite === 0 && modelUsage) {
 		for (const entry of Object.values(modelUsage)) {
@@ -261,9 +268,18 @@ export function buildPlanUsage(usage: RawUsage | undefined, modelUsage?: Record<
 		output,
 		cacheRead,
 		cacheWrite,
-		totalTokens: input + output + cacheRead + cacheWrite,
+		totalTokens: lastCall ? countTokens(lastCall) : input + output + cacheRead + cacheWrite,
 		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 	};
+}
+
+function countTokens(usage: RawUsage): number {
+	return (
+		safeCount(usage.input_tokens) +
+		safeCount(usage.output_tokens) +
+		safeCount(usage.cache_read_input_tokens) +
+		safeCount(usage.cache_creation_input_tokens)
+	);
 }
 
 function formatResetTime(resetsAtMs: number): string {

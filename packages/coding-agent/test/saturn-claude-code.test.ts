@@ -714,13 +714,18 @@ describe("claude-code formatting, models, and SDK options", () => {
 		expect(describeToolTarget("Read", { file_path: "src/index.ts" })).toBe("src/index.ts");
 		expect(describeToolTarget("Grep", { pattern: "foo", path: "src" })).toBe("foo in src");
 
-		const usage = buildPlanUsage({
-			input_tokens: 100,
-			output_tokens: 50,
-			cache_read_input_tokens: 20,
-			cache_creation_input_tokens: 10,
-		});
-		expect(usage.totalTokens).toBe(180);
+		// The turn made several model calls: its sum is not the size of the context.
+		const lastCall = {
+			input_tokens: 5,
+			output_tokens: 10,
+			cache_read_input_tokens: 60,
+			cache_creation_input_tokens: 5,
+		};
+		const usage = buildPlanUsage(
+			{ input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 120, cache_creation_input_tokens: 10 },
+			lastCall,
+		);
+		expect(usage).toMatchObject({ input: 100, output: 50, cacheRead: 120, cacheWrite: 10, totalTokens: 80 });
 		expect(usage.cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 });
 
 		expect(extractRateLimitResetMs({ status: "rejected", resetsAt: 1700000000 })).toBe(1700000000 * 1000);
