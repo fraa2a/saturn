@@ -116,7 +116,7 @@ The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
 - **All three cost 52% to 58% less.**
 - **The MCP answers became right.** Without the filter the result is cut in the middle and full of escaped quotes. The order in question was still visible, but the model mostly gave it the wrong country. Few runs, made by hand and not in the bench.
 - **`search` does not change**: the model asks only for file names. On two saved searches the grouped form is 13% and 33% shorter.
-- **The other tasks passed 5 of 5 with costs in their usual range**, `log` included. `feature` was not run again.
+- **The other tasks passed 5 of 5 with costs in their usual range**, `log` included. `feature` was run again later: 2 of 8, by the same mistake as before (see below).
 
 ## The tasks
 

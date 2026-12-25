@@ -39,7 +39,7 @@ export function findScriptProgram(output: string): Program | undefined {
 }
 
 /** Splits a command into pipelines of words, or undefined when it holds syntax that is not followed. */
-function splitCommand(command: string): string[][][] | undefined {
+export function splitCommand(command: string): string[][][] | undefined {
 	const pipelines: string[][][] = [[[]]];
 	let word: string | undefined;
 	const words = () => pipelines.at(-1)!.at(-1)!;
@@ -135,7 +135,8 @@ function readScript(args: string[]): Program | undefined {
 	return { name: name === "typescript" ? "tsc" : baseName(name), subcommand };
 }
 
-function baseName(path: string): string {
+/** A program's name without its folder and Windows extension. */
+export function baseName(path: string): string {
 	return path
 		.split(/[\\/]/)
 		.at(-1)!

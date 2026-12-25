@@ -6,11 +6,13 @@ import { Feed } from "./feed.ts";
 import { countWorking } from "./format.ts";
 import { INSTALL_URL } from "./list.ts";
 import { AgentsPanel, panelOverlayOptions } from "./panel.ts";
-import { interruptAgent, isAgentmeshAvailable, sayToAgent, spawnAgentmesh } from "./process.ts";
+import { interruptAgent, isAgentmeshAvailable, runAgentmesh, sayToAgent, spawnAgentmesh } from "./process.ts";
 import { detectAttachedRunId, detectRunCommand, formatQuietStatus } from "./status.ts";
 import { type EndedAgent, formatWakeNotice, LED_RUN_PROMPT_LINE, RunWatcher, WAKE_MESSAGE_TYPE } from "./wake.ts";
 
 const WIDGET_KEY = "agentmesh-agents";
+/** `git commit`, also as `git -C folder commit`. */
+const GIT_COMMIT = /\bgit\b[^;&|\n]*\scommit\b/;
 
 interface WakeNoticeDetails {
 	agents: EndedAgent[];
@@ -193,7 +195,10 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 		if (event.isError) return;
 		if (event.toolName === "bash" || event.toolName === "powershell") {
 			const command = event.input.command;
-			if (typeof command === "string") handleCommand(command, ctx);
+			if (typeof command !== "string") return;
+			handleCommand(command, ctx);
+			// AgentMesh does nothing when the commit is not in the project's main folder or Graphify is missing.
+			if (GIT_COMMIT.test(command)) void runAgentmesh(["brain", "map", "refresh", "--background"], ctx.cwd);
 		}
 	});
 

@@ -597,6 +597,12 @@ function buildSessionOptions(
 	return { options, cliThinkingFromModel, diagnostics };
 }
 
+/**
+ * What an AgentMesh worker keeps although AgentMesh starts it with `--no-extensions`. AgentMesh does not name them:
+ * a Saturn that does not know one would refuse to start.
+ */
+const WORKER_EXTENSIONS = ["builtin:output-filters", "builtin:stuck-agent"];
+
 function resolveCliPaths(cwd: string, paths: string[] | undefined): string[] | undefined {
 	return paths?.map((value) => (isLocalPath(value) ? resolvePath(value, cwd) : value));
 }
@@ -869,7 +875,10 @@ export async function main(cliArgs: string[], options?: MainOptions) {
 			resourceLoaderOptions: {
 				packageCommandOutput,
 				onPackageProgress,
-				additionalExtensionPaths: resolvedExtensionPaths,
+				additionalExtensionPaths:
+					parsed.noExtensions && process.env.AGENTMESH_ROLE === "worker"
+						? [...WORKER_EXTENSIONS, ...(resolvedExtensionPaths ?? [])]
+						: resolvedExtensionPaths,
 				additionalSkillPaths: resolvedSkillPaths,
 				additionalPromptTemplatePaths: resolvedPromptTemplatePaths,
 				additionalThemePaths: resolvedThemePaths,
