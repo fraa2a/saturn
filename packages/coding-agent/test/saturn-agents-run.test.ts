@@ -11,6 +11,7 @@ import type {
 	ExtensionContext,
 	MessageRenderer,
 	RegisteredCommand,
+	ToolDefinition,
 	ToolResultEvent,
 } from "../src/core/extensions/types.ts";
 import { normalizeBuildSystemPromptOptions } from "../src/core/system-prompt.ts";
@@ -240,7 +241,24 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 		const sentMessages: Array<{ message: unknown; options: unknown }> = [];
 		const sentUserMessages: Array<{ content: unknown; options: unknown }> = [];
 
+		const tools = new Map<string, ToolDefinition>();
+		const setModels: unknown[] = [];
+		let activeTools: string[] = [];
+
 		const pi = {
+			registerTool(tool: ToolDefinition) {
+				tools.set(tool.name, tool);
+			},
+			getActiveTools: () => activeTools,
+			setActiveTools(names: string[]) {
+				activeTools = names;
+			},
+			getThinkingLevel: () => "off",
+			setThinkingLevel() {},
+			async setModel(model: unknown) {
+				setModels.push(model);
+				return true;
+			},
 			on(event: string, handler: (...args: unknown[]) => unknown) {
 				const list = handlers.get(event) ?? [];
 				list.push(handler);
@@ -265,7 +283,16 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 		} as unknown as ExtensionAPI;
 
 		agentmeshExtension(pi);
-		return { commands, handlers, renderers, sentMessages, sentUserMessages };
+		return {
+			commands,
+			handlers,
+			renderers,
+			sentMessages,
+			sentUserMessages,
+			tools,
+			setModels,
+			activeTools: () => activeTools,
+		};
 	}
 
 	function createCommandCtx(overrides?: Partial<ExtensionCommandContext>) {
@@ -330,6 +357,60 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 		for (const h of [h1, h2, h3]) {
 			for (const fn of h.handlers.get("session_shutdown") ?? []) fn({}, ctx1);
 		}
+	});
+
+	it("blocks a terminal launch and hands the saved prompt to a clean session on the named model", async () => {
+		const fake = installFakeAgentmeshBin(`process.stdout.write("Run r-1\\n\\nTHE BRIEF\\n");`);
+		tempCleanups.push(fake.cleanup);
+		const current = { provider: "anthropic", id: "claude-sonnet-5-6", name: "Sonnet" };
+		const codex = { provider: "openai-codex", id: "gpt-6-codex", name: "Codex" };
+		const modelRegistry = { getAvailable: () => [current, codex] };
+		const h = createHarness({ hasSkill: true });
+		const { ctx } = createCommandCtx({
+			model: current,
+			modelRegistry,
+		} as unknown as Partial<ExtensionCommandContext>);
+		const emit = (name: string, event: unknown) => h.handlers.get(name)!.map((fn) => fn(event, ctx));
+
+		const [blocked] = emit("tool_call", {
+			toolName: "bash",
+			input: { command: "agentmesh prompt launch p-1 --agent claude" },
+		}).filter(Boolean);
+		expect(blocked).toMatchObject({ block: true });
+		expect(h.activeTools()).toEqual(["agentmesh_handoff"]);
+
+		const tool = h.tools.get("agentmesh_handoff")!;
+		const result = await tool.execute(
+			"tc-1",
+			{ prompt_id: "p-1", model: "codex" },
+			undefined,
+			undefined,
+			ctx as never,
+		);
+		expect(result.terminate).toBe(true);
+		expect(h.sentUserMessages).toHaveLength(0);
+		emit("agent_settled", { aborted: false });
+		const command = "/agentmesh --model openai-codex/gpt-6-codex --built p-1";
+		expect(h.sentUserMessages[0]?.content).toBe(command);
+		const args = command.slice("/agentmesh ".length);
+
+		// The session that built the prompt is replaced, and the command repeats in the new one.
+		const forwarded: string[] = [];
+		const newSession = vi.fn(async (options: { withSession: (next: unknown) => Promise<void> }) => {
+			await options.withSession({ sendUserMessage: async (text: string) => forwarded.push(text) });
+			return { cancelled: false };
+		});
+		const session = (entries: Array<{ type: string }>) =>
+			({ getEntries: () => entries, getSessionFile: () => undefined }) as never;
+		await h.commands
+			.get("agentmesh")!
+			.handler(args, { ...ctx, newSession, sessionManager: session([{ type: "message" }]) } as never);
+		expect(forwarded).toEqual([command]);
+		expect(h.setModels).toHaveLength(0);
+
+		await h.commands.get("agentmesh")!.handler(args, { ...ctx, sessionManager: session([]) } as never);
+		expect(h.setModels).toEqual([codex]);
+		expect(h.sentUserMessages[1]?.content).toBe("$agentmesh --built p-1\n\nRun r-1\n\nTHE BRIEF");
 	});
 
 	it("adds the one-line system prompt note only while a led run is open, wakes once for two ends via fake feed, and renders a notice", async () => {

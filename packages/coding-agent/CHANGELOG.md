@@ -4,6 +4,7 @@
 
 ### Breaking Changes
 
+- `/agentmesh` no longer opens a terminal for the orchestrator: when the prompt is written, Saturn starts a clean session on it, with the same model or the one you name (`/agentmesh --model <model> <request>`, or say it in the request). The earlier session stays in `/resume`
 - Skills are invoked with `$name` instead of `/skill:name`, and are no longer in the slash menu: typing `$` at the start or end of a message completes them, and several in a row invoke several skills. RPC `get_commands` and `pi.getCommands()` report a skill's bare `name` (with `source: "skill"`) instead of `skill:name`
 
 ### Added

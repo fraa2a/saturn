@@ -348,9 +348,14 @@ describe("agentmesh conversation scrolling and failed send preservation", () => 
 	it("keeps the typed text and reports the reason when agent say fails, and clears on success", async () => {
 		const { launch } = createFakeLauncher();
 		const say = vi
-			.fn<(_session: string, _msg: string) => Promise<{ kind: "ok" } | { kind: "failed"; message: string }>>()
+			.fn<
+				(
+					_session: string,
+					_msg: string,
+				) => Promise<{ kind: "ok"; output: string } | { kind: "failed"; message: string }>
+			>()
 			.mockResolvedValueOnce({ kind: "failed", message: "session is locked" })
-			.mockResolvedValueOnce({ kind: "ok" });
+			.mockResolvedValueOnce({ kind: "ok", output: "" });
 
 		const conv = new AgentConversation("s-1", theme, launch, say, () => {});
 		for (const ch of "please check tests") conv.handleTextInput(ch);
@@ -375,7 +380,7 @@ describe("agentmesh conversation scrolling and failed send preservation", () => 
 			"s-1",
 			theme,
 			launch,
-			async () => ({ kind: "ok" }),
+			async () => ({ kind: "ok", output: "" }),
 			() => {},
 		);
 
@@ -423,7 +428,7 @@ describe("agentmesh conversation scrolling and failed send preservation", () => 
 			"s-long",
 			theme,
 			launch,
-			async () => ({ kind: "ok" }),
+			async () => ({ kind: "ok", output: "" }),
 			() => {},
 		);
 
@@ -473,8 +478,8 @@ describe("AgentsPanel rendering and interactions", () => {
 		const { launch, procs } = createFakeLauncher();
 		const feed = new Feed(launch);
 		const release = feed.acquire();
-		const interrupt = vi.fn().mockResolvedValue({ kind: "ok" as const });
-		const say = vi.fn().mockResolvedValue({ kind: "ok" as const });
+		const interrupt = vi.fn().mockResolvedValue({ kind: "ok" as const, output: "" });
+		const say = vi.fn().mockResolvedValue({ kind: "ok" as const, output: "" });
 		const done = vi.fn();
 
 		procs[0]!.emitLine('{"type":"hello","version":1}');
@@ -608,8 +613,8 @@ describe("AgentsPanel rendering and interactions", () => {
 			keybindings: kb,
 			feed,
 			launch,
-			say: async () => ({ kind: "ok" }),
-			interrupt: async () => ({ kind: "ok" }),
+			say: async () => ({ kind: "ok", output: "" }),
+			interrupt: async () => ({ kind: "ok", output: "" }),
 			done: () => {},
 			now: () => 1000,
 		});
