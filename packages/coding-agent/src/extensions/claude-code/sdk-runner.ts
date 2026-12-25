@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import {
 	type CanUseTool,
 	type EffortLevel,
+	type HookCallback,
 	type ModelInfo,
 	type Options,
 	type PermissionResult,
@@ -77,12 +78,16 @@ export interface ClaudeTurnCallbacks {
 	onToolActivity?: (activities: readonly ToolActivity[]) => void;
 	/** Called when Claude Code asks the host to approve a tool call. */
 	onPermissionRequest?: (request: PermissionRequest, signal: AbortSignal) => Promise<PermissionDecision>;
+	/** Called with each successful result of a tool that prints text. Resolves to a replacement, or undefined. */
+	replaceToolResult?: (toolName: string, input: unknown, response: unknown) => Promise<unknown>;
 	/** Called once the turn ends so the extension can record session links and tool summaries. */
 	onTurnComplete?: (message: AssistantMessage, info: CompletedClaudeTurn) => void;
 }
 
 const SETTING_SOURCES: SettingSource[] = ["user", "project", "local"];
 const EFFORT_LEVELS = new Set<EffortLevel>(["low", "medium", "high", "xhigh", "max"]);
+/** Claude Code's tools whose results are text of any length. Files it reads stay exact, for its edits. */
+const TEXT_TOOLS = "Bash|PowerShell|Grep|mcp__.*";
 const PROBE_TIMEOUT_MS = 15_000;
 const INTERRUPT_GRACE_MS = 1_500;
 const STDERR_LIMIT = 8_192;
@@ -367,6 +372,17 @@ export async function runClaudeSdkTurnIntoStream(
 	}
 }
 
+function createToolResultHook(replace: NonNullable<ClaudeTurnCallbacks["replaceToolResult"]>): Options["hooks"] {
+	const hook: HookCallback = async (input) => {
+		if (input.hook_event_name !== "PostToolUse") return {};
+		// A failed replacement keeps the original result.
+		const output = await replace(input.tool_name, input.tool_input, input.tool_response).catch(() => undefined);
+		if (output === undefined) return {};
+		return { hookSpecificOutput: { hookEventName: "PostToolUse", updatedToolOutput: output } };
+	};
+	return { PostToolUse: [{ matcher: TEXT_TOOLS, hooks: [hook] }] };
+}
+
 async function runClaudeSdkAttempt(params: {
 	model: Model<"claude-code">;
 	output: AssistantMessage;
@@ -623,6 +639,7 @@ async function runClaudeSdkAttempt(params: {
 				tools: { type: "preset", preset: "claude_code" },
 				settingSources: [...SETTING_SOURCES],
 				canUseTool,
+				...(callbacks.replaceToolResult ? { hooks: createToolResultHook(callbacks.replaceToolResult) } : {}),
 				...(action.kind === "resume"
 					? {
 							resume: action.claudeSessionId,

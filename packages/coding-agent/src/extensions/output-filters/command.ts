@@ -3,7 +3,7 @@
 /** Programs that print nothing or a few plain lines no rule matches, so they may stand beside another program. */
 const NEUTRAL = new Set(["cd", "pushd", "popd", "export", "unset", "set", "mkdir", "true", "echo", "pwd", "ls", "wc"]);
 /** Programs that pass on part of the lines they read. */
-const PASS_THROUGH = new Set(["head", "tail", "cat", "tee"]);
+const PASS_THROUGH = new Set(["head", "tail", "cat", "tee", "Out-String", "Out-Host"]);
 const LAUNCHERS = new Set(["npx", "bunx", "time", "sudo", "env", "command"]);
 /** `<launcher> <subcommand> <program>` forms. */
 const RUNNERS = /^(pnpm (exec|dlx)|yarn (exec|dlx)|bun x|npm exec|uv run|poetry run|pipenv run|bundle exec)$/;

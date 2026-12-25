@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { createEventBus } from "../src/core/event-bus.ts";
 import type { ExtensionAPI, ToolResultEvent, ToolResultEventResult } from "../src/core/extensions/types.ts";
 import { findProgram, findScriptProgram } from "../src/extensions/output-filters/command.ts";
 import { filterOutput } from "../src/extensions/output-filters/filter.ts";
@@ -43,6 +44,7 @@ describe("filtering", () => {
 			kind: "lines",
 			text: `${problems}\nadded 80 packages in 9s\n`,
 			removed: ["download lines (80)"],
+			showsProblems: true,
 		});
 	});
 
@@ -84,6 +86,7 @@ describe("tool results", () => {
 			on: (_name: string, on: Handler) => {
 				handler = on;
 			},
+			events: createEventBus(),
 		};
 		outputFiltersExtension(pi as unknown as ExtensionAPI);
 		return handler!;
@@ -113,7 +116,7 @@ describe("tool results", () => {
 		const path = /Full output: (.*)\]/.exec(text)?.[1] ?? "";
 		try {
 			expect(text).toBe(
-				`npm error boom\n\n[Left out: download lines (80). Full output: ${path}]\n\nCommand exited with code 1`,
+				`npm error boom\n\n[Left out: download lines (80). Every error and warning is shown. Full output: ${path}]\n\nCommand exited with code 1`,
 			);
 			expect(readFileSync(path, "utf8")).toBe(`${FETCHES}\nnpm error boom`);
 			expect(result?.details).toEqual({});

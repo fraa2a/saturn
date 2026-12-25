@@ -13,9 +13,11 @@ import { isMcpToolName } from "../../core/mcp-servers.ts";
 import type { BashToolDetails, BashToolInput, BashToolOutput } from "../../core/tools/bash.ts";
 import { truncateHead, truncateTail } from "../../core/tools/truncate.ts";
 import { writeOutputFile } from "../../utils/output-files.ts";
+import { CLAUDE_TOOL_RESULT_CHANNEL, type ClaudeToolResult } from "../claude-code/tool-result.ts";
 import type { CodemodeToolDetails } from "../codemode/tool.ts";
 import type { McpToolDetails } from "../mcp/tools.ts";
-import { type FilteredOutput, filterDocument, filterOutput, filterSearch } from "./filter.ts";
+import { filterClaudeResult } from "./claude.ts";
+import { filterDocument, filterOutput, filterSearch, withNotices } from "./filter.ts";
 
 export default function outputFiltersExtension(pi: ExtensionAPI): void {
 	pi.on("tool_result", async (event): Promise<ToolResultEventResult | undefined> => {
@@ -26,6 +28,10 @@ export default function outputFiltersExtension(pi: ExtensionAPI): void {
 		}
 		if (event.toolName === "grep") return filterGrepResult(event);
 		return isMcpToolName(event.toolName) || isMcpScript(event) ? filterDocuments(event) : undefined;
+	});
+	pi.events.on(CLAUDE_TOOL_RESULT_CHANNEL, (data) => {
+		const result = data as ClaudeToolResult;
+		result.replacement = filterClaudeResult(result.toolName, result.input, result.response);
 	});
 }
 
@@ -58,7 +64,8 @@ async function filterShellResult(
 	}
 	let path = event.details?.fullOutputPath;
 	if (removed.length > 0) path ??= await writeOutputFile("saturn-output", ".log", result.output);
-	let text = withNotices({ ...filtered, text: shown.content, removed }, path);
+	const showsProblems = filtered.showsProblems && !shown.truncated;
+	let text = withNotices({ ...filtered, text: shown.content, removed, showsProblems }, path);
 	if (result.exit_code !== 0) text += `\n\nCommand exited with code ${result.exit_code}`;
 	// Always set: without details the runner keeps the original ones, which may describe a truncation that is gone.
 	const details: BashToolDetails = shown.truncated ? { truncation: shown, fullOutputPath: path } : {};
@@ -120,11 +127,4 @@ async function filterDocuments(event: ToolResultEvent): Promise<ToolResultEventR
 		details: { ...details, fullOutputPath: path },
 		structuredContent: event.structuredContent,
 	};
-}
-
-function withNotices(filtered: FilteredOutput, path: string | undefined): string {
-	const note = filtered.note ? `[${filtered.note}]\n\n` : "";
-	const removed =
-		filtered.removed.length > 0 ? `\n\n[Left out: ${filtered.removed.join(", ")}. Full output: ${path}]` : "";
-	return note + filtered.text + removed;
 }

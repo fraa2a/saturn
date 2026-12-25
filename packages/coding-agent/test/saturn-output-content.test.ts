@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import type { JsonObject, JsonValue } from "@earendil-works/pi-ai";
 import { describe, expect, it } from "vitest";
+import { createEventBus } from "../src/core/event-bus.ts";
 import type { ExtensionAPI, ToolResultEvent, ToolResultEventResult } from "../src/core/extensions/types.ts";
+import { filterClaudeResult } from "../src/extensions/output-filters/claude.ts";
 import { filterOutput, filterSearch } from "../src/extensions/output-filters/filter.ts";
 import outputFiltersExtension from "../src/extensions/output-filters/index.ts";
 import { compactJson } from "../src/extensions/output-filters/json.ts";
@@ -205,6 +207,56 @@ read <a href="/guide?a=1&amp;b=2">the guide</a> <a href="#top">up</a>.</p><pre><
 	});
 });
 
+describe("Claude Code results", () => {
+	const json = JSON.stringify(
+		rows(100, (i) => ({ id: i, name: `service-${i}`, state: "running" })),
+		null,
+		2,
+	);
+	const shell = { stdout: json, stderr: "", interrupted: false };
+
+	it("shortens shell output, searches and MCP text and keeps the other fields", async () => {
+		const compact = expect.stringContaining("<table 1>, 100 rows");
+		expect(await filterClaudeResult("Bash", { command: "node list.mjs" }, shell)).toEqual({
+			...shell,
+			stdout: compact,
+		});
+		const image = { type: "image", source: {} };
+		expect(await filterClaudeResult("mcp__ops__list", {}, [{ type: "text", text: json }, image])).toEqual([
+			{ type: "text", text: compact },
+			image,
+		]);
+		const path = "packages/coding-agent/src/modes/interactive/interactive-mode.ts";
+		const content = Array.from({ length: 30 }, (_, i) => `${path}:${i}:match`).join("\n");
+		expect(await filterClaudeResult("Grep", {}, { mode: "content", content, numLines: 30 })).toEqual({
+			mode: "content",
+			content: `${path}\n${content.replaceAll(`${path}:`, "")}`,
+			numLines: 30,
+		});
+	});
+
+	it("shows saved output whole once it is short", async () => {
+		const { path } = await cutResult(json);
+		try {
+			const saved = { ...shell, stdout: json.slice(0, 2000), persistedOutputPath: path, persistedOutputSize: 9 };
+			expect(await filterClaudeResult("Bash", { command: "node list.mjs" }, saved)).toEqual({
+				...shell,
+				stdout: expect.stringContaining("99,service-99,running"),
+			});
+			expect(await filterClaudeResult("Bash", { command: "cat list.json" }, saved)).toBeUndefined();
+		} finally {
+			await rm(path, { force: true });
+		}
+	});
+
+	it("leaves files and unknown shapes alone", async () => {
+		const run = { command: "node list.mjs" };
+		expect(await filterClaudeResult("Bash", run, { output: json })).toBeUndefined();
+		expect(await filterClaudeResult("Read", {}, { content: json })).toBeUndefined();
+		expect(await filterClaudeResult("mcp__ops__list", {}, { content: json })).toBeUndefined();
+	});
+});
+
 describe("tool results", () => {
 	const items = rows(400, (i) => ({ id: i, name: `service-${i}`, region: "eu-south", state: "running" }));
 	const json = JSON.stringify(items, null, 2);
@@ -215,6 +267,12 @@ describe("tool results", () => {
 		const row = `\r100  22926 100  22926   0      0  73726      0`.padEnd(78);
 		const output = `${header}${columns}${row}${json.slice(0, 900)}${row}${row}\r\n${json.slice(900)}`;
 		expect(readCompact(filterOutput("curl https://api.example.com/x", output)!.text)).toEqual(items);
+	});
+
+	it("finds JSON after the lines of another command", () => {
+		const text = filterOutput("ls && node list.mjs", `api.mjs\nlist.mjs\n${json}`)!.text;
+		expect(text.startsWith("api.mjs\nlist.mjs\n<table 1>, 400 rows")).toBe(true);
+		expect(filterOutput("node list.mjs && echo done", `${json}\ndone`)).toBeUndefined();
 	});
 
 	it("leaves JSON files shown for an edit alone", () => {
@@ -230,6 +288,7 @@ describe("tool results", () => {
 			) => {
 				result = handler(event);
 			},
+			events: createEventBus(),
 		};
 		outputFiltersExtension(pi as unknown as ExtensionAPI);
 		return result;

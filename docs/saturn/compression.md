@@ -1,6 +1,6 @@
 # Output Compression
 
-Saturn shortens tool results once, before the model reads them. Turns that run through Claude Code are not covered: Claude Code runs its own tools.
+Saturn shortens tool results once, before the model reads them. This covers every provider, ChatGPT sign-in included, and also Claude Code, which [runs its own tools](#claude-code).
 
 ## Command filters
 
@@ -19,7 +19,7 @@ What never happens:
 
 - **A line that may report a problem is not removed**: errors, warnings, failures, deprecations and the like (`KEEP_LINE` in `rules.ts`).
 - **Diffs and output under 2,000 characters pass unchanged.** Unknown programs pass unchanged too, unless they print JSON. So does output of several programs at once, except next to simple ones such as `cd` or `ls`, and output over 1 MB.
-- **Nothing disappears silently.** One line says what was left out and which file holds the original. Colours are the exception: they carry no text.
+- **Nothing disappears silently.** One line says what was left out, that errors and warnings are all shown, and which file holds the original. Without the middle part Claude Haiku opened the original in 3 of 4 runs to look for more. Colours are the exception: they carry no text.
 - **If a filter fails, the original stays.**
 
 For a package script the program is read from the `> command` line that npm and pnpm print.
@@ -53,6 +53,33 @@ id,name,owner.team
 - **Not covered:** web pages that an MCP server returns through a `codemode` script, which is how Saturn calls MCP tools by default.
 
 The table and heading ideas come from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache 2.0). The code is Saturn's own.
+
+## Claude Code
+
+Claude Code runs its own tools, so Saturn passes their results through its `PostToolUse` hook, which may replace a result before Claude reads it. The filters are the same; permissions, settings and sign-in are not touched.
+
+| Claude Code's tool | What happens |
+|---|---|
+| `Bash`, `PowerShell` | Command and content filters |
+| `Grep` | Results grouped by file |
+| MCP tools | JSON and page filters |
+| `Read` and all others | Nothing. An edit needs the exact text of a file |
+
+- **Output over 30,000 characters:** Claude Code saves it and shows Claude only the first 2,000, so Claude searches the file with more calls. When the filters bring it under 10,000 characters, Claude gets all of it at once.
+- **Failed commands are not covered.** Claude Code has no way to replace the result of a command that ends with an error, such as a test run with failures.
+- **Only turns inside Saturn.** `claude` started on its own is not changed.
+- If one of your own Claude Code hooks also replaces the result, the last one to finish wins.
+
+Measured with Claude Haiku. Means per run, in tokens. Every answer was right.
+
+| Task | Runs | New input before | after | All input, cache included, before | after |
+|---|---|---|---|---|---|
+| json | 2 | 33697 | 25276 | 127361 | 118936 |
+| install | 3 | 24485 | 20898 | 275854 | 114561 |
+
+- **`install` needs one command instead of several**, which is where most of its saving comes from.
+- **About 55,000 tokens of each call are Claude Code's own prompt, tools and the user's settings**, so the share saved is smaller than in Saturn's own turns.
+- **`page` did not change**: Claude saved the page to a file or searched the saved output.
 
 ## Result of the command filters
 

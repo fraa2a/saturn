@@ -23,6 +23,7 @@ import {
 	SESSION_LINK_ENTRY_TYPE,
 	TOOLS_MESSAGE_TYPE,
 } from "./session-link.ts";
+import { CLAUDE_TOOL_RESULT_CHANNEL, type ClaudeToolResult } from "./tool-result.ts";
 
 const TOOLS_WIDGET_KEY = "claude-code-tools";
 const AUTH_CACHE_TTL_MS = 30_000;
@@ -215,6 +216,11 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 			},
 			onToolActivity: updateLiveTools,
 			onPermissionRequest: askPermission,
+			replaceToolResult: async (toolName, input, response) => {
+				const result: ClaudeToolResult = { toolName, input, response };
+				pi.events.emit(CLAUDE_TOOL_RESULT_CHANNEL, result);
+				return result.replacement;
+			},
 			onTurnComplete: (message, info) => {
 				clearLiveWidget();
 				if (!info.isMainSessionTurn) return;

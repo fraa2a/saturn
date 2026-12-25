@@ -34,6 +34,8 @@ export interface FilteredOutput {
 	text: string;
 	/** What was removed, such as "download lines (12)"; empty when nothing the model could miss was. */
 	removed: string[];
+	/** Whether every line that may report a problem is still there. Models otherwise look for them in the original. */
+	showsProblems?: boolean;
 	/** How to read the text, when its form is not the usual one. */
 	note?: string;
 }
@@ -69,17 +71,32 @@ export function filterSearch(output: string): string | undefined {
 	return text !== undefined && isWorthIt(output, text) ? text : undefined;
 }
 
+/** The text with its reading note before it and what was left out after it. */
+export function withNotices(filtered: FilteredOutput, path: string | undefined): string {
+	const note = filtered.note ? `[${filtered.note}]\n\n` : "";
+	if (filtered.removed.length === 0) return note + filtered.text;
+	const problems = filtered.showsProblems ? " Every error and warning is shown." : "";
+	return `${note}${filtered.text}\n\n[Left out: ${filtered.removed.join(", ")}.${problems} Full output: ${path}]`;
+}
+
 function isWorthIt(output: string, text: string): boolean {
 	return output.length - text.length >= MIN_SAVING;
 }
 
 function filterJson(source: string): FilteredOutput | undefined {
-	const json = compactJson(source);
-	if (!json || !isWorthIt(source, json.text)) return undefined;
+	const start = findJsonStart(source);
+	const json = start === undefined ? undefined : compactJson(source.slice(start));
+	if (start === undefined || !json || !isWorthIt(source.slice(start), json.text)) return undefined;
+	const before = source.slice(0, start);
 	const notes: string[] = [];
 	if (json.hasTables) notes.push(TABLES_NOTE);
 	if (json.hasInnerJson) notes.push(INNER_JSON_NOTE);
-	return { kind: "document", text: json.text, removed: [], note: notes.join(" ") };
+	return { kind: "document", text: before + json.text, removed: [], note: notes.join(" ") };
+}
+
+/** Where a line begins an array or object. Other lines come first when a command such as `ls` ran before. */
+function findJsonStart(source: string): number | undefined {
+	return /^[ \t]*[[{]/m.exec(source)?.index;
 }
 
 function filterPage(source: string): FilteredOutput | undefined {
@@ -113,7 +130,8 @@ function filterLines(program: Program, output: string): FilteredOutput | undefin
 	const grouped = isSearch ? groupByFile(kept)?.join("\n") : undefined;
 	const text = grouped !== undefined && grouped.length < lines.length ? grouped : lines;
 	if (!isWorthIt(output, text)) return undefined;
-	return { kind: "lines", text, removed: [...removed].map(([what, amount]) => `${what} (${amount})`) };
+	const counts = [...removed].map(([what, amount]) => `${what} (${amount})`);
+	return { kind: "lines", text, removed: counts, showsProblems: !isSearch };
 }
 
 /** The rules of the command's program and, for a package script, of the program the script runs. */
