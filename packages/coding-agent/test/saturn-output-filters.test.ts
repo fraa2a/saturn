@@ -6,6 +6,7 @@ import type { ExtensionAPI, ToolResultEvent, ToolResultEventResult } from "../sr
 import { findProgram, findScriptProgram } from "../src/extensions/output-filters/command.ts";
 import { filterOutput } from "../src/extensions/output-filters/filter.ts";
 import outputFiltersExtension from "../src/extensions/output-filters/index.ts";
+import { shortenLog } from "../src/extensions/output-filters/log.ts";
 
 const many = (count: number, line: (i: number) => string) =>
 	Array.from({ length: count }, (_, i) => line(i)).join("\n");
@@ -76,6 +77,28 @@ describe("filtering", () => {
 		["a diff", "git diff", many(200, () => "+ same line")],
 		["short output", "npm ci", FETCHES.slice(0, 900)],
 	])("leaves %s unchanged", (_name, command, output) => expect(filterOutput(command, output)).toBeUndefined());
+});
+
+describe("logs", () => {
+	it("counts routine lines and keeps rare, slow and failing ones", () => {
+		const routine = (i: number) => `08:00:${10 + (i % 50)} info GET /orders/${1000 + i} 200 ${10 + (i % 80)}ms`;
+		const special = [
+			"08:01:00 info config reloaded: pool 20 -> 2",
+			"08:01:00 info GET /orders/1234 200 45210ms",
+			"08:01:00 info GET /orders/1234 500 12ms",
+			"08:01:00 warn request waited",
+			"    at Pool.acquire (pool.js:12:3)",
+		];
+		const lines = Array.from({ length: 100 }, (_, i) => routine(i));
+		const trouble = Array.from({ length: 20 }, () => special).flat();
+		expect(shortenLog([...lines, ...special, ...lines].join("\n"))).toEqual({
+			text: [...lines.slice(0, 3), "[lines 4-100: routine]", ...special, "[lines 106-205: routine]"].join("\n"),
+			leftOut: 197,
+		});
+		// However often they come, failures stay.
+		const failures = trouble.filter((line) => /500|warn|at Pool/.test(line));
+		expect(shortenLog(failures.join("\n"))).toBeUndefined();
+	});
 });
 
 describe("tool results", () => {

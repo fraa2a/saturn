@@ -54,6 +54,21 @@ id,name,owner.team
 
 The table and heading ideas come from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache 2.0). The code is Saturn's own.
 
+## Logs
+
+When the model reads a whole `.log` file with the `read` tool, Saturn counts the routine lines in place:
+
+```text
+08:15:10 info  GET /orders/853 200 14ms
+[lines 896-911: routine]
+08:15:11 info  config reloaded: db.pool.max 20 -> 2
+```
+
+- **Routine** is a kind of line that comes 10 times or more and differs only in numbers or ids. The first 3 of each kind stay.
+- **What always stays:** lines that may report a problem, HTTP statuses from 400 up, stack traces, and rare lines. Numbers keep their length, so a request that took 45,210 ms is rare among those of 45 ms.
+- **The whole log is covered.** A read stops at 50 KB; the short form often fits all of it, up to 5 MB of log.
+- **Reads with an offset or limit stay exact**, and so does what `cat` and `tail` print.
+
 ## Claude Code
 
 Claude Code runs its own tools, so Saturn passes their results through its `PostToolUse` hook, which may replace a result before Claude reads it. The filters are the same; permissions, settings and sign-in are not touched.
@@ -117,6 +132,20 @@ The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
 - **The MCP answers became right.** Without the filter the result is cut in the middle and full of escaped quotes. The order in question was still visible, but the model mostly gave it the wrong country. Few runs, made by hand and not in the bench.
 - **`search` does not change**: the model asks only for file names. On two saved searches the grouped form is 13% and 33% shorter.
 - **The other tasks passed 5 of 5 with costs in their usual range**, `log` included. `feature` was run again later: 2 of 8, by the same mistake as before (see below).
+
+## Result of the log filter
+
+The eleven tasks, 8 runs each, both versions at the same time on 2026-12-25. "Before" has the command and content filters only; "after" also has [experience](experience.md) and the log filter.
+
+| | Passed | Tool output | Cost | Cost range |
+|---|---|---|---|---|
+| All tasks, before | 83/88 | 13633 | 0.074 | 0.009 to 0.454 |
+| All tasks, after | 82/88 | 11948 | 0.064 | 0.018 to 0.149 |
+| `log`, before | 6/8 | 31049 | 0.189 | 0.079 to 0.454 |
+| `log`, after | 7/8 | 10535 | 0.077 | 0.049 to 0.113 |
+
+- **The gain is the log filter's.** Without `log`, both versions cost 0.063 per run.
+- **`feature` passed 6 of 8 before and 3 of 8 after.** Nothing in between touches that task, and it has ranged from 1 of 4 to 3 of 5 in every version.
 
 ## The tasks
 

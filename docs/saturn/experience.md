@@ -61,7 +61,7 @@ The first three sessions cost the same as before: there is nothing to know yet.
 
 **A stuck agent.** A local stand-in for the model repeats one failing command three times, then does five more steps. After the third failure the conversation sent to the model is 83% shorter in total (16,083 characters instead of 95,769), and in a worker's worktree the files are back. With a real model the saving depends on how long the failures are.
 
-**Single sessions do not get cheaper.** The [tasks for output compression](compression.md#the-tasks), 4 runs each, passed 41 of 44 before and after. Cost per run was 0.071 before and 0.088 after. The difference comes from `log`, where the model sometimes prints the whole file: over 12 more runs that task ranged from 0.06 to 0.45 in both versions. Every run there is a repository's first session.
+**First sessions gain nothing from experience.** Every run of the [tasks for output compression](compression.md#the-tasks) is a repository's first session. They became 13% cheaper through the [log filter](compression.md#result-of-the-log-filter), not through what is described here.
 
 An earlier version remembered commands without their arguments. Sessions became cheaper and wrong: 2 right answers of 9. That is why whole commands are kept, and why the prompt asks to run them as written.
 
