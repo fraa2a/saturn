@@ -11,12 +11,12 @@ describe("compareProviders", () => {
 			{ id: "google", name: "Google" },
 		];
 
-		expect(PREFERRED_PROVIDER_IDS).toEqual(["radius", "openrouter"]);
+		expect(PREFERRED_PROVIDER_IDS).toEqual(["openrouter"]);
 		expect(providers.sort(compareProviders).map((provider) => provider.id)).toEqual([
-			"radius",
 			"openrouter",
 			"anthropic",
 			"google",
+			"radius",
 			"zai",
 		]);
 	});
@@ -24,7 +24,7 @@ describe("compareProviders", () => {
 
 describe("isPreferredProvider", () => {
 	it("recognizes only the preferred partners", () => {
-		expect(isPreferredProvider("radius")).toBe(true);
+		expect(isPreferredProvider("radius")).toBe(false);
 		expect(isPreferredProvider("openrouter")).toBe(true);
 		expect(isPreferredProvider("anthropic")).toBe(false);
 	});

@@ -1,7 +1,7 @@
 // Display order for provider lists, independent of provider factories and model catalogs.
 
 /** Ids of the preferred partner providers, most preferred first. */
-export const PREFERRED_PROVIDER_IDS: readonly string[] = ["radius", "openrouter"];
+export const PREFERRED_PROVIDER_IDS: readonly string[] = ["openrouter"];
 
 /** Whether the provider is a preferred partner. */
 export function isPreferredProvider(providerId: string): boolean {

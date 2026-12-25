@@ -5,6 +5,7 @@
 ### Changed
 
 - Changed the Radius MCP install description
+- Radius is listed like any other provider: `/login` no longer offers "Sign in with Radius" in its first menu, and the provider list sorts it by name without the partner star, animation or introduction text
 
 ### Fixed
 
