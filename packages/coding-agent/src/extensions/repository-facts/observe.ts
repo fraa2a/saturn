@@ -34,7 +34,7 @@ const PYTHON = /^(python[\d.]*|py)$/;
 
 /** Forms that test, build or check a project: the commands worth knowing from the start. */
 const CHECKS =
-	/^(npm|pnpm|yarn|bun)( run)? [\w:.-]*(test|build|check|lint|types?|typecheck|format|verify)[\w:.-]*$|^(cargo (test|build|check|clippy|fmt)|go (test|build|vet)|(make|just) (test|build|check|lint)|dotnet (test|build)|mvn (test|verify|package)|(\.\/)?gradlew? (test|build|check))$|\b(pytest|vitest|jest|mocha|playwright|tsc|eslint|biome|ruff|mypy|pyright|tox|nox)$/;
+	/^(npm|pnpm|yarn|bun)( run)? [\w:.-]*(test|build|check|lint|types?|typecheck|format|verify)[\w:.-]*$|^(cargo (test|build|check|clippy|fmt)|go (test|build|vet)|(make|just) (test|build|check|lint)|dotnet (test|build)|mvn (test|verify|package)|(\.\/)?gradlew? (test|build|check))$|\b(pytest|unittest|vitest|jest|mocha|playwright|tsc|eslint|biome|ruff|mypy|pyright|tox|nox)$/;
 
 /** Whether the form is a command that tests, builds or checks the project. */
 export function isCheck(form: string): boolean {
