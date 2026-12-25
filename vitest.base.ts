@@ -52,9 +52,11 @@ export const workspaceSourcePaths = {
  * touched). They run isolated in a project of their own and the rest share workers; a file moves by itself.
  */
 export function isolatedTestFiles(root: string, include: readonly string[]): string[] {
-	return globSync([...include], { cwd: root, exclude: (file) => file.includes("node_modules") }).filter((file) =>
-		/\bvi\.(?:mock|doMock)\(|^\/\/ vitest: isolated\b/m.test(readFileSync(`${root}/${file}`, "utf8")),
-	);
+	return globSync([...include], { cwd: root, exclude: (file) => file.includes("node_modules") })
+		.map((file) => file.replaceAll("\\", "/")) // Vitest matches these as patterns, where a backslash escapes.
+		.filter((file) =>
+			/\bvi\.(?:mock|doMock)\(|^\/\/ vitest: isolated\b/m.test(readFileSync(`${root}/${file}`, "utf8")),
+		);
 }
 
 /** The setup file that resets the process between test files sharing a worker (`vitest.shared-setup.ts`). */

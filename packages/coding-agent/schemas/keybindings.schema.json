@@ -366,6 +366,10 @@
     "app.tree.filter.cycleBackward": {
       "$ref": "#/$defs/KeybindingValue",
       "description": "Tree filter: cycle backward"
+    },
+    "app.agents.interrupt": {
+      "$ref": "#/$defs/KeybindingValue",
+      "description": "Agents panel: interrupt the selected agent"
     }
   },
   "additionalProperties": {
