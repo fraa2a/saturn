@@ -39,7 +39,11 @@ describe("filtering", () => {
 	it("drops downloads and keeps failed ones, warnings and the summary", () => {
 		const problems = "npm http fetch GET 404 https://registry.example/x 9ms\nnpm warn deprecated a@1.0.0: use b";
 		const result = filterOutput("npm ci", `${FETCHES}\n${problems}\nadded 80 packages in 9s\n`);
-		expect(result).toEqual({ text: `${problems}\nadded 80 packages in 9s\n`, removed: ["download lines (80)"] });
+		expect(result).toEqual({
+			kind: "lines",
+			text: `${problems}\nadded 80 packages in 9s\n`,
+			removed: ["download lines (80)"],
+		});
 	});
 
 	it("keeps the last state of a progress bar and any state with a problem", () => {

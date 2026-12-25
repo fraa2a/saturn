@@ -1,4 +1,4 @@
-// Measures what Saturn spends on ten small tasks, to compare runs with and without output compression.
+// Measures what Saturn spends on eleven small tasks, to compare runs with and without output compression.
 // Usage: node scripts/compression-bench.mjs --out <folder> [--model openai/gpt-6-luna] [--thinking low] [--repeat 3]
 //        [--tasks tests,diff] [--jobs 3] [--cli <path to cli.js>]
 // Uses the sign-ins of the installed Saturn and spends real quota. Writes `runs.jsonl` and each run's events to --out.

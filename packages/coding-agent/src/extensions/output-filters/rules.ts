@@ -16,8 +16,8 @@ export interface ProgramRule {
 	programs: readonly string[];
 	subcommands?: RegExp;
 	lines: readonly LineRule[];
-	/** Shortens longer lines to this many characters. */
-	maxLineLength?: number;
+	/** Whether the output is `path:line:text` rows, which are cut when long and grouped by file. */
+	isSearch?: boolean;
 }
 
 const download = (pattern: RegExp): LineRule => ({ what: "download lines", pattern });
@@ -91,7 +91,7 @@ export const PROGRAM_RULES: readonly ProgramRule[] = [
 	{ programs: ["pre-commit"], lines: [step(/^\[INFO\] (Installing environment|Once installed|This may take)/)] },
 	// Only colours, progress and repeated lines.
 	{ programs: ["tsc", "vite", "eslint", "biome", "prettier", "next", "webpack", "rollup", "turbo", "nx"], lines: [] },
-	{ programs: ["rg", "grep"], lines: [], maxLineLength: 1000 },
+	{ programs: ["rg", "grep"], lines: [], isSearch: true },
 ];
 
 /** A line that may say something went wrong is never removed, whatever the rules say. */

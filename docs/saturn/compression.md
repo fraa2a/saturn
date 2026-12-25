@@ -1,6 +1,6 @@
 # Output Compression
 
-Saturn shortens the output of known commands before the model reads it. Turns that run through Claude Code are not covered: Claude Code runs its own tools.
+Saturn shortens tool results once, before the model reads them. Turns that run through Claude Code are not covered: Claude Code runs its own tools.
 
 ## Command filters
 
@@ -18,15 +18,43 @@ Saturn shortens the output of known commands before the model reads it. Turns th
 What never happens:
 
 - **A line that may report a problem is not removed**: errors, warnings, failures, deprecations and the like (`KEEP_LINE` in `rules.ts`).
-- **Diffs, unknown programs and output under 2,000 characters pass unchanged.** So does output of several programs at once, except next to simple ones such as `cd` or `ls`, and output over 1 MB.
+- **Diffs and output under 2,000 characters pass unchanged.** Unknown programs pass unchanged too, unless they print JSON. So does output of several programs at once, except next to simple ones such as `cd` or `ls`, and output over 1 MB.
 - **Nothing disappears silently.** One line says what was left out and which file holds the original. Colours are the exception: they carry no text.
 - **If a filter fails, the original stays.**
 
 For a package script the program is read from the `> command` line that npm and pnpm print.
 
-The rules come from [RTK](https://github.com/rtk-ai/rtk) (Apache 2.0, see `LICENSE-RTK`). Its line caps, "ok" messages and rules that drop warnings or timings were left out. To turn the filters off, disable `output-filters` under Built-in in `saturn config`.
+The rules come from [RTK](https://github.com/rtk-ai/rtk) (Apache 2.0, see `LICENSE-RTK`). Its line caps, "ok" messages and rules that drop warnings or timings were left out. To turn off all the filters on this page, disable `output-filters` under Built-in in `saturn config`.
 
-## Result
+## Content filters
+
+They look at what a result holds instead of the program that printed it. Results that a script reads itself are never touched.
+
+| Content | From | Becomes |
+|---|---|---|
+| JSON, or one object per line | any command, MCP tools, `codemode` scripts that call them | JSON without indentation, with arrays of 5 or more objects as tables |
+| Search results | `rg`, `grep`, `git grep`, the `grep` tool | each file's path once, then its lines, like `rg --heading` |
+| Web pages | `curl`, `wget`, PowerShell's web commands, MCP tools | the text a reader sees: headings, lists, tables, code and links |
+
+```text
+{"total":2,"servers":<table 1>}
+
+<table 1>, 2 rows
+id,name,owner.team
+1,web,core
+2,api,
+```
+
+- **JSON and searches lose no data.** JSON that parsing would change, such as repeated keys or very long numbers, passes unchanged. The tests turn 300 generated documents into tables and back.
+- **Pages do lose their markup**, so a line names the file with the original. Pages from `localhost`, `*.local` and `*.test` pass unchanged: there the markup is usually the point. So do pages with little text, which scripts fill in.
+- **JSON files shown with `cat` and the like pass unchanged**, because an edit needs their exact text.
+- **Tables stop at 16 columns.** Wider ones, common in GitHub's API, only lose their indentation: a model easily misses the right column.
+- **A long MCP result is read again in full.** Saturn cuts such results in the middle; the compact form often fits whole.
+- **Not covered:** web pages that an MCP server returns through a `codemode` script, which is how Saturn calls MCP tools by default.
+
+The table and heading ideas come from [Headroom](https://github.com/headroomlabs-ai/headroom) (Apache 2.0). The code is Saturn's own.
+
+## Result of the command filters
 
 The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
 
@@ -48,6 +76,21 @@ The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
 - **`log` is chance.** No filter acted there. The failed run stopped at the first timeouts and did not look further back.
 - **`types` lost its colours**, a quarter of the compiler's output, but the model's other commands vary more than that.
 
+## Result of the content filters
+
+5 runs each with `gpt-6-luna`, 3 or 4 for MCP. "Before" is Saturn with the command filters; for the page it is 1.11.0 without filters.
+
+| Task | Tool output before | after | Cost before | after | Passed before | after |
+|---|---|---|---|---|---|---|
+| json | 24187 | 8186 | 0.132 | 0.056 | 5/5 | 5/5 |
+| page | 50906 | 24509 | 0.174 | 0.084 | 5/5 | 5/5 |
+| MCP, 300 orders | 40596 | 10244 | 0.169 | 0.071 | 1/4 | 3/3 |
+
+- **All three cost 52% to 58% less.**
+- **The MCP answers became right.** Without the filter the result is cut in the middle and full of escaped quotes. The order in question was still visible, but the model mostly gave it the wrong country. Few runs, made by hand and not in the bench.
+- **`search` does not change**: the model asks only for file names. On two saved searches the grouped form is 13% and 33% shorter.
+- **The other tasks passed 5 of 5 with costs in their usual range**, `log` included. `feature` was not run again.
+
 ## The tasks
 
 `scripts/compression-tasks.mjs` writes each project and checks the result itself, by running the code or by looking for the facts in the answer.
@@ -64,6 +107,7 @@ The same ten tasks, 5 runs each, before and after. Cost in US cents per run.
 | `log` | 1,400 lines with one cause | synthetic |
 | `feature` | reading and changing a source file | Pi's TUI at a fixed commit |
 | `docs` | a 15 KB manual | Pi's settings page |
+| `page` | a 55 KB web page, needs the network | Node.js 22.0.0 documentation |
 
 ## Without compression
 
@@ -81,6 +125,8 @@ Measured on 2026-12-25 on Windows with Saturn 1.11.0, `gpt-6-luna`, low thinking
 | log | 5/5 | 4 | 27737 | 28990 | 172 | 54165 | 0.315 | 0.060 to 0.516 | 8 |
 | feature | 3/5 | 5 | 4297 | 8802 | 378 | 9782 | 0.071 | 0.059 to 0.083 | 14 |
 | docs | 5/5 | 2 | 4934 | 1215 | 84 | 14788 | 0.055 | 0.054 to 0.056 | 4 |
+
+`page` was added later and is not in this table.
 
 All 50 runs cost $0.069. One round of the ten tasks costs 1.25 to 1.72 cents.
 

@@ -285,4 +285,12 @@ export function ${name}Total(orders: Order[]): number {
 			write(dir, { "manual.md": git(REPO, "show", `${SOURCES}:packages/coding-agent/docs/settings.md`) }),
 		check: (_dir, answer) => says(answer, /quietStartup/, /compaction\.enabled|compaction/, /false/, /true/),
 	},
+	{
+		id: "page",
+		// Needs the network. The page belongs to a release, so it stays the same.
+		prompt:
+			"Run `curl -s https://nodejs.org/docs/v22.0.0/api/path.html`. What changed in `path.format()` in v19.0.0, and in which version was `path.toNamespacedPath()` added?",
+		setup: (dir) => write(dir, { "README.md": "# Notes\n" }),
+		check: (_dir, answer) => says(answer, /dot/, /ext/, /9\.0\.0/),
+	},
 ];
