@@ -1,4 +1,4 @@
-// Runs `agentmesh` commands: long ones that print JSON lines, short ones that print nothing. Children end with Saturn.
+// Runs `agentmesh` commands: long ones that print JSON lines, short ones whose output is read whole. Children end with Saturn.
 
 import { type ChildProcess, spawnSync } from "node:child_process";
 import { join } from "node:path";
@@ -21,7 +21,7 @@ export interface LaunchedProcess {
 /** Starts `agentmesh <args>` and reports its stdout line by line. */
 export type Launch = (args: string[], handlers: ProcessHandlers) => LaunchedProcess;
 
-export type CommandResult = { kind: "ok" } | { kind: "failed"; message: string };
+export type CommandResult = { kind: "ok"; output: string } | { kind: "failed"; message: string };
 
 const COMMAND = "agentmesh";
 const STOP_GRACE_MS = 1000;
@@ -134,7 +134,11 @@ export function runAgentmesh(args: string[], cwd?: string): Promise<CommandResul
 			resolve({ kind: "failed", message: "AgentMesh did not answer in time" });
 		}, COMMAND_TIMEOUT_MS);
 		timer.unref();
-		child.stdout?.resume();
+		const decoder = new StringDecoder("utf8");
+		let output = "";
+		child.stdout?.on("data", (chunk: Buffer) => {
+			output += decoder.write(chunk);
+		});
 		child.stdin?.end();
 		let settled = false;
 		const settle = (result: CommandResult) => {
@@ -148,7 +152,7 @@ export function runAgentmesh(args: string[], cwd?: string): Promise<CommandResul
 			settle({ kind: "failed", message });
 		});
 		child.once("close", (code) => {
-			if (code === 0) settle({ kind: "ok" });
+			if (code === 0) settle({ kind: "ok", output: output + decoder.end() });
 			else settle({ kind: "failed", message: summarizeStderr(stderr(), code) });
 		});
 	});

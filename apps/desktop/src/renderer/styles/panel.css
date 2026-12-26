@@ -1,0 +1,263 @@
+.panel {
+	grid-area: panel;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: var(--panel-width);
+	min-width: 0;
+	overflow: hidden;
+	border-top: 1px solid var(--line);
+	border-left: 1px solid var(--line);
+	background: var(--stage);
+}
+
+.resize-handle {
+	position: absolute;
+	inset: 0 auto 0 0;
+	z-index: 2;
+	width: 6px;
+	cursor: col-resize;
+
+	&:hover,
+	&:active {
+		background: var(--line-strong);
+	}
+}
+
+.panel-scroll {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+}
+
+.panel-empty {
+	margin: auto;
+	max-width: 300px;
+	padding: 24px;
+	color: var(--text-dim);
+	text-align: center;
+	text-wrap: balance;
+}
+
+/* Steps */
+
+.step {
+	padding: 10px 14px 14px 18px;
+	border-bottom: 1px solid var(--line);
+
+	> header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		min-height: 28px;
+		color: var(--text-soft);
+	}
+
+	&[data-current="true"] > header {
+		color: var(--text);
+	}
+
+	.markdown {
+		color: var(--text-soft);
+		font-size: 13.5px;
+	}
+}
+
+.output {
+	max-height: 460px;
+	margin: 6px 0 0;
+	padding: 11px 13px;
+	overflow: auto;
+	border-radius: 9px;
+	background: var(--raised);
+	color: var(--text-soft);
+	font: 12.5px / 1.6 var(--mono);
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	user-select: text;
+
+	&.input {
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+
+	&[data-failed="true"] {
+		color: var(--red);
+	}
+}
+
+.step-image {
+	max-width: 100%;
+	margin-top: 8px;
+	border-radius: 9px;
+}
+
+.step .diff {
+	margin-top: 6px;
+	border-radius: 9px;
+	max-height: 520px;
+	background: var(--raised);
+}
+
+/* Changes */
+
+.changes {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.changes-head,
+.file-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex: none;
+	min-height: 42px;
+	padding-inline: 18px 10px;
+
+	> span:first-child {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+}
+
+.file-head {
+	border-block: 1px solid var(--line);
+	color: var(--text-soft);
+	font: 12.5px var(--mono);
+}
+
+.change-count {
+	display: inline-flex;
+	gap: 7px;
+	font: 12px var(--mono);
+
+	ins {
+		color: var(--green);
+		text-decoration: none;
+	}
+
+	del {
+		color: var(--red);
+		text-decoration: none;
+	}
+}
+
+.file-list {
+	flex: none;
+	max-height: 34%;
+	padding: 0 8px 8px;
+	overflow-y: auto;
+
+	button {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		width: 100%;
+		height: 28px;
+		padding-inline: 10px;
+		border-radius: 7px;
+		color: var(--text-soft);
+		font-size: 13px;
+
+		&:hover {
+			background: var(--raised);
+		}
+
+		&[aria-selected="true"] {
+			background: var(--hover);
+			color: var(--text);
+		}
+	}
+}
+
+.file-status {
+	width: 12px;
+	color: var(--ice);
+	font: 600 11.5px var(--mono);
+
+	&[data-status="added"],
+	&[data-status="untracked"] {
+		color: var(--green);
+	}
+
+	&[data-status="deleted"] {
+		color: var(--red);
+	}
+}
+
+/* Cut at the start: the end of a path says which file it is. */
+.file-path {
+	flex: 1;
+	overflow: hidden;
+	direction: rtl;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.diff {
+	overflow: auto;
+	font: 12.5px / 1.6 var(--mono);
+
+	table {
+		min-width: 100%;
+		border-collapse: collapse;
+	}
+
+	td {
+		padding: 0 10px 0 0;
+		white-space: pre;
+		tab-size: 3;
+		user-select: text;
+
+		&:not(:last-child) {
+			width: 1%;
+			padding-inline: 10px 4px;
+			color: #6e6e6e;
+			text-align: end;
+			user-select: none;
+		}
+
+		&:last-child::before {
+			content: " " / "";
+			display: inline-block;
+			width: 2ch;
+			color: var(--text-dim);
+			text-align: center;
+		}
+	}
+
+	[data-kind="context"] {
+		color: var(--text-soft);
+	}
+
+	[data-kind="added"] {
+		background: color-mix(in srgb, var(--green) 13%, transparent);
+
+		td:last-child::before {
+			content: "+" / "added";
+			color: var(--green);
+		}
+	}
+
+	[data-kind="removed"] {
+		background: color-mix(in srgb, var(--red) 13%, transparent);
+
+		td:last-child::before {
+			content: "-" / "removed";
+			color: var(--red);
+		}
+	}
+
+	[data-kind="hunk"] td {
+		height: 30px;
+		border-block: 1px solid var(--line);
+		color: var(--text-dim);
+	}
+}

@@ -1,12 +1,20 @@
 # Saturn
 
-Saturn is a coding agent for the terminal, built on [Pi](https://github.com/earendil-works/pi) by Earendil. It has its own command, home folder and look, and runs Pi's extensions, skills, prompt templates, themes and packages without changes.
+Saturn is a coding agent for the terminal, with an app for Windows, built on [Pi](https://github.com/earendil-works/pi) by Earendil. It has its own command, home folder and look, and runs Pi's extensions, skills, prompt templates, themes and packages without changes.
 
 Saturn is an independent fork. It is not made or supported by Earendil: do not report Saturn's problems to Pi's developers.
 
 ## Start
 
-With Node.js 22.19 or newer:
+On Windows, in PowerShell:
+
+```powershell
+irm https://github.com/fraa2a/saturn/releases/latest/download/install.ps1 | iex
+```
+
+This installs the app and the `saturn` command together, for your user only and without needing Node.js. Run the same command again to update. Windows lists them as one app, Saturn: uninstalling it removes both and keeps `~/.saturn`, with your conversations and sign-ins.
+
+For the command alone, on any system with Node.js 22.19 or newer:
 
 ```bash
 npm install -g --cpu=none https://github.com/fraa2a/saturn/releases/latest/download/saturn-agent.tgz

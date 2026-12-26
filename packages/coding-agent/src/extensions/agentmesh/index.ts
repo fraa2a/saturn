@@ -4,6 +4,7 @@ import { type Component, Text, type TUI } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, ExtensionCommandContext, ExtensionContext } from "../../core/extensions/types.ts";
 import { Feed } from "./feed.ts";
 import { countWorking } from "./format.ts";
+import { registerHandoff } from "./handoff.ts";
 import { INSTALL_URL } from "./list.ts";
 import { AgentsPanel, panelOverlayOptions } from "./panel.ts";
 import { interruptAgent, isAgentmeshAvailable, runAgentmesh, sayToAgent, spawnAgentmesh } from "./process.ts";
@@ -19,6 +20,7 @@ interface WakeNoticeDetails {
 }
 
 export default function agentmeshExtension(pi: ExtensionAPI): void {
+	const handoff = registerHandoff(pi);
 	// Constructing Feed starts no process; `agentmesh feed` only spawns when acquired.
 	const feed = new Feed(spawnAgentmesh);
 
@@ -215,10 +217,24 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 	});
 
 	pi.registerCommand("agentmesh", {
-		description: "Lead an AgentMesh run or open the agents panel",
+		description: "Lead an AgentMesh run (--model <model> picks the orchestrator) or open the agents panel",
 		handler: async (args: string, ctx: ExtensionCommandContext) => {
 			activeCtx = ctx;
-			const request = args.trim();
+			// Leading flags only: `--model` picks the orchestrator, `--built` starts it on a saved prompt.
+			let request = args.trim();
+			let model: string | undefined;
+			let built: string | undefined;
+			for (;;) {
+				const flag = /^--(model|built)\s+(\S+)\s*/.exec(request);
+				if (!flag) break;
+				if (flag[1] === "model") model = flag[2];
+				else built = flag[2];
+				request = request.slice(flag[0].length);
+			}
+			if (built) {
+				await handoff.start(built, model, ctx);
+				return;
+			}
 			if (!request) {
 				await openPanel(ctx, true, "agentmesh");
 				return;
@@ -233,6 +249,7 @@ export default function agentmeshExtension(pi: ExtensionAPI): void {
 				ctx.ui.notify(`The agentmesh skill is not installed. Install it from ${INSTALL_URL}`, "warning");
 				return;
 			}
+			handoff.nameModel(model);
 			pi.sendUserMessage(`$agentmesh ${request}`, {
 				expandPromptTemplates: true,
 				deliverAs: "followUp",
