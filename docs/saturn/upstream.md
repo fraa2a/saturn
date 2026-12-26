@@ -2,43 +2,39 @@
 
 Saturn follows [earendil-works/pi](https://github.com/earendil-works/pi). Update often and in small steps: one release of Pi at a time.
 
-## Once per clone
-
-```bash
-git remote add upstream https://github.com/earendil-works/pi.git
-git remote set-url --push upstream no-push
-```
-
-Fetch without tags. Pi's `v*` tags would mix with Saturn's, and pushing one starts the release workflows.
+Saturn's repository is not a fork on GitHub, so nothing arrives on its own. A weekly workflow (`saturn-pi-update.yml`) opens an issue when Pi has a release that Saturn does not hold yet.
 
 ## Each update
 
-1. Start from an updated `main` with no local changes, and fetch the release:
+1. Start from a checkout without local changes:
 
    ```bash
-   git switch main
-   git pull --ff-only
-   git fetch --no-tags upstream refs/tags/v1.12.0:refs/upstream/v1.12.0
-   git switch -c chore/pi-1.12.0
+   node scripts/sync-pi.mjs          # Pi's newest release
+   node scripts/sync-pi.mjs 1.13.0   # or a given one
    ```
+
+   The script makes the branch `chore/pi-<version>` from `origin/main` and merges the release without committing. It keeps Saturn's `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and issue forms, takes Pi's lockfiles, moves the desktop app to the new version of Pi's packages, and lists the conflicts left. It fetches without tags: Pi's `v*` tags would mix with Saturn's.
 
 2. Read what changed since the last update, above all in the files listed below:
 
    ```bash
-   git log --oneline main..refs/upstream/v1.12.0 -- packages/coding-agent
+   git log --oneline HEAD..MERGE_HEAD -- packages/coding-agent
    ```
 
-3. Merge. Do not rebase or squash: Git needs the merge commit to know which commits Saturn already has, or the next update conflicts on all of them again. This also holds for the pull request, which must be merged with a merge commit.
+3. Resolve the conflicts (next section), then let npm add Saturn's own packages to Pi's lockfile, and commit the merge:
 
    ```bash
-   git merge refs/upstream/v1.12.0
+   npm install --package-lock-only --ignore-scripts
+   node scripts/generate-coding-agent-install-lock.mjs
+   PI_ALLOW_LOCKFILE_CHANGE=1 git commit
    ```
 
-4. Resolve conflicts (next section), then install and check:
+   Do not rebase or squash: Git needs the merge commit to know which commits Saturn already has, or the next update conflicts on all of them again. This also holds for the pull request, which must be merged with a merge commit.
+
+4. Install and check:
 
    ```bash
    npm ci --ignore-scripts
-   node scripts/generate-coding-agent-install-lock.mjs
    npm run check:all
    npm run build
    ./test.sh
@@ -61,10 +57,10 @@ Fetch without tags. Pi's `v*` tags would mix with Saturn's, and pushing one star
 
 | File | What to keep |
 |---|---|
-| `README.md` | Saturn's |
+| `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE` | Saturn's (the script does it) |
 | `LICENSE` | Pi's notice, always |
 | `packages/coding-agent/package.json` | Pi's version and dependencies, with Saturn's `piConfig`, `bin` and `test` |
-| `package-lock.json`, `packages/coding-agent/install-lock/` | Pi's, then set the `bin` name to `saturn` and regenerate the install lock |
+| `package-lock.json`, `packages/coding-agent/install-lock/` | Pi's (the script does it), completed by npm and the generator in step 3 |
 | `packages/coding-agent/src/modes/interactive/interactive-mode.ts` | Pi's, with `APP_DISPLAY_NAME` in texts and the `IS_OFFICIAL_PI` checks |
 | `packages/coding-agent/src/package-manager-cli.ts` | Pi's, with the `IS_OFFICIAL_PI` checks around the self-update |
 | `packages/coding-agent/src/core/package-manager.ts`, `resource-loader.ts`, `settings-manager.ts`, `skills.ts`, `prompt-templates.ts`, `trust-manager.ts`, `extensions/loader.ts`, `src/extensions/mcp/config.ts` | Pi's, with `projectConfigPath` and `projectSettingsDir` for project paths |
@@ -85,4 +81,12 @@ On Windows 64 tests of `packages/coding-agent` fail, in Pi as in Saturn: on 2026
 
 ## Workflows
 
-`.github/workflows` comes from Pi. Some workflows publish releases, packages or model catalogs, or close issues and pull requests of new contributors. Disable the ones Saturn does not use in the repository's Actions settings instead of deleting the files, which would conflict at each update.
+`.github/workflows` holds Pi's workflows and Saturn's, whose names start with `saturn-`. Some of Pi's publish releases, packages or model catalogs, or close issues and pull requests of new contributors. They are all disabled in the repository's settings instead of deleted, because deleting them would conflict at each update.
+
+A workflow that an update adds is active once it is on `main`. The script lists it, and this disables it:
+
+```bash
+gh workflow disable <file> -R fraa2a/saturn
+```
+
+Add it to `exclude-paths` in `.github/dependabot.yml` too.
