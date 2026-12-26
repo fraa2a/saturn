@@ -17,11 +17,11 @@
 		"test": "node --test \"test/*.test.ts\""
 	},
 	"dependencies": {
-		"@earendil-works/pi-coding-agent": "1.11.0"
+		"@earendil-works/pi-coding-agent": "1.12.0"
 	},
 	"devDependencies": {
-		"@earendil-works/pi-agent-core": "1.11.0",
-		"@earendil-works/pi-ai": "1.11.0",
+		"@earendil-works/pi-agent-core": "1.12.0",
+		"@earendil-works/pi-ai": "1.12.0",
 		"@fontsource-variable/jetbrains-mono": "5.2.8",
 		"@fontsource-variable/onest": "5.2.8",
 		"@tauri-apps/api": "2.13.0",

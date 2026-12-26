@@ -4,6 +4,8 @@ What changes in Saturn. Versions follow [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+Built on Pi 1.12.0.
+
 ### Added
 
 - Saturn has its own version number, apart from Pi's. The header and the app's settings show both.

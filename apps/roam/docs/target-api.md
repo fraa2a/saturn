@@ -362,7 +362,7 @@ names; facets register with `defineFacet`, the things layer's helpers (`thingSer
 - **Only through `plugin()`.** `/v1` exports no raw definer: not `defineThing`, `defineWorkspace`, `defineInterface`,
   `local`, `remote`, `defineRegistry`, `defineTable`, `defineDocument`, `defineJob`, `defineMessages`, `defineColumns`,
   `hostKind`, `defineMark`, `defineSelection`, `defineEntry`, nor `/v1/web` `defineComponent`. The base keeps them for
-  its own names, which start with `pi.`; its host kinds `server` and `session` keep the names Chord's app kit gives
+  its own names, which start with `pi.`; its host kinds `server` and `session` keep the names Chord's app kit gave
   host kinds (no `pi.`). The things layer's `defineThing` and `defineInterface` (in the base, `src/things`) take Chord's
   `remote` from `plugin()`; no entry point exports `remote` or its types.
 - **A short name** is kebab case starting with a letter, as every part of a plugin name: `[a-z][a-z0-9]*(-[a-z0-9]+)*`,
@@ -1162,7 +1162,7 @@ thingServer(host, McpServerKind, {
   and runs an attempt only while `runBlock(judged, captured)` admits what the attempt captured; a change ends a denied
   attempt. A registration change is judged at once, by the kinds the World installed.
 - **What follows a judgement.** A thing judged again is re-answered by key where it is available, and what its answer
-  gave elsewhere follows: its Share lists, the open previews (a session's agents' machines, a party's inherited role) and the move preview, an owner's Selections (a blocked thing is
+  gave elsewhere follows: its Share lists, the open previews (a session's agents' machines, a party's inherited role) and the move preview, the Selections (a blocked thing is
   in none). A make refusal changing asks only each workspace's own offer and the role places asking for that kind.
 - **The snapshot.** `policySnapshot(self)` (a factory's) is the installed policy, read synchronously anywhere, a
   transaction's check included; `policyNow(handle)` refuses `unavailable` while the things store isn't open. A
@@ -5500,7 +5500,7 @@ code asks only the few questions it has (a caller's things of a kind or interfac
 | the nearest of a kind at or above, the one here | `ThingsList`'s last row not hidden (below) | `useThings(workspace, { kind })`'s last row not hidden (below) | the held list, nearest last |
 | one thing's reference | `self.get(Kind.contract, { workspace, thing })` (a workspace: `self.get(Workspace, { workspace })`) | `useThing(Kind, workspace, thing, read)` (a `Hold`, section 5), `useWorkspace(workspace, read)` (the same) | `HeldThing.ref`; a tool: `getThing(Kind, thing, ctx)`, with a tick `getThingWith(Kind, thing, tick, ctx)` (section 6) |
 | what a workspace offers to make | `Workspace.makes` | `useWorkspace(workspace, ["makes"])`'s `held.data.makes` | `here.makes` (the session's), a make tool through `makeAsAgents` (section 6) |
-| rows across a subtree as a registered Selection (a sidebar's sessions, its pins, every session for a backup) | `SelectionList { screen, selection, workspace }` held as the server (every row, no marks) | `useSelection(Selection, { workspace, screen? })` (sessions: section 20) | |
+| rows across a subtree as a registered Selection (every document in a project, a sidebar's sessions, its pins, every session for a backup) | `SelectionList { screen, selection, workspace }` held as the server (every row, no marks) | `useSelection(Selection, { workspace, screen? })` (sessions: section 20) | |
 
 The pickers' and the owners' list hooks (`usePicker`, `useAgentsPicker`, `useAllPeople`, `useAllGroups`,
 `useAllInviteLinks`, `useInviteLinks`, `useInviteLink`, `usePersonRoles`, `usePrivatePreview`) are `/v1/web/kit`'s: Share and This Pi, the things plugin's, draw them. The
@@ -5846,7 +5846,8 @@ const marks = useHeld(MyMarks, {}, []); // ready: marks.held.plain.set({ workspa
 ```
 
 - **`touchedAt` and `attention` are generic:** every thing and workspace row has them. `touchedAt` is when it was last
-  active (milliseconds; a session's last turn), `attention` what it asks of its viewers: `"none"`, `"working"`,
+  active, as its kind's plugin says (milliseconds; a session's last turn), and its making until it says so: of the
+  built-in kinds only sessions do, so an edit moves no document up a list by `touchedAt`; `attention` what it asks of its viewers: `"none"`, `"working"`,
   `"needs-you"` or `"failed"`. Anyone who sees the row sees them. A workspace's own facts, with its summary, are also
   its `Workspace.activity` for a present holder (section 8), apart from its `info`.
 - **A summary is the kind's own:** a small typed value per row (a session's last answer, its title), declared with the
@@ -5887,10 +5888,10 @@ const marks = useHeld(MyMarks, {}, []); // ready: marks.held.plain.set({ workspa
 
 ### Selections
 
-A screen that lists rows across a subtree (the coding rail's sessions, a sidebar's pins, an owner's Everything) asks
-the things layer's World for a Selection: which rows (kinds as tokens, the kinds implementing an interface, or all),
-where (`depth`: right in the workspace, anywhere below but inside sessions, everything), which of them (`where`: the
-rows' facts, their summaries' declared fields, the viewer's marks, time windows), in which order (`sort`, then
+A screen that lists rows across a subtree (the coding rail's sessions, a sidebar's pins, every document in a project)
+asks the things layer's World for a Selection: which rows (kinds as tokens, the kinds implementing an interface, or
+all), where (`depth`: right in the workspace, anywhere below but inside sessions, everything), which of them (`where`:
+the rows' facts, their summaries' declared fields, the viewer's marks, time windows), in which order (`sort`, then
 `group`). A plugin registers each Selection it shows by name on the server, and a page or server code names it: no
 caller sends a spec.
 
@@ -5927,14 +5928,41 @@ const list = await ctx.get(SelectionList,
 - **Who holds one:** a person present in `workspace`; or the server, for any workspace id (one of no workspace is an
   empty view), which sees every row (lines and things) and has no marks (a `marked` or `unread` condition and a mark
   sort read every mark at its fallback). A Selection of a name no plugin registers is denied (`selectionUnknown`), for
-  the server too until a plugin registers it; one whose kinds may select thing kinds is denied for anyone but an owner
-  or the server (`selectionOwners`: anyone else's things are a workspace's lists).
+  the server too until a plugin registers it. A session's agents hold none: their things come through their tools
+  (section 6).
+- **Which rows a viewer gets,** whatever kinds it selects, by the rules every other list and an opened object use: a
+  workspace they have a role at (section 11), and a thing their role on it, where it lives, gives a tick of its kind for
+  people: their role at its place, a row on the thing itself first (None included), Admin from above, their groups' and
+  plugin roles. So a draft whose lowest tick is Editor's is in no Viewer's list, and a kind whose ticks are agents' alone
+  in no person's. A thing device policy blocks is in none. Each thing is one row, at the workspace it lives in: hiding
+  it further down takes it out of nothing.
+- **A thing shared alone:** a person with a role on one thing in a place they aren't present in has its row in a
+  Selection that covers the place, as `ThingPlace` answers for it and its page opens. Of the places they aren't present
+  in, the row tells what opening it takes and no more: `parent`, the id of the place it lives in, which its link names
+  too, never its name (Mario, 2026-12-25). Ordered or grouped by place, it stands at the nearest place above it they
+  are present in. A workspace in a place they aren't present in is the same. What each read tells such a person of
+  those places:
+
+  | Read | The thing | Its place | The places above that |
+  | --- | --- | --- | --- |
+  | `Locate` (its page's crumbs) | yes | id and name | ids and names |
+  | `Workspace`, `TargetNames` (a place on the way to it: inert) | no | id and name | ids and names |
+  | `ThingPlace` (its link) | yes | id | nothing |
+  | `ThingsList` of its place or one above | no | nothing | nothing |
+  | a Selection of workspaces | no | nothing | nothing |
+  | a Selection of things | yes | id | nothing |
+
+- **What gives or takes a row reaches every open list it concerns in its own commit** (a kind's or a policy's change as
+  it is installed, no commit of the store): a role or an elevation given,
+  changed or taken, at a place, above it or on the thing, theirs or a group's; a membership, a group's removal, the owner
+  flag; Private on or off at the place or above; a thing or a place made, moved, archived, restored or removed; a kind
+  installed, removed or loaded again with other rungs; a policy change.
 - **A time window ages out:** a row passes `touchedWithin(ms, field)` while its field is after `now - ms`, so "the last
   7 days" moves with time: the World takes a row out when its field ages past the window (an ordinary row removal its
   windows are told), checking its whole `where` again then (a row another condition of an `or` keeps stays). Time only
   turns a window false, so only a row a view holds through one is checked again: one timer queue per World (a heap of
   the rows due, one timer for the earliest), entries only for views with a window. Nothing about time is stored: a
-  view built after a restart measures from its own now. The list's params never move with time: screens with equal
+  view built after a restart measures from its own now, and a held one takes a row out as its timer runs. The list's params never move with time: screens with equal
   params share the World's view of that key. There is no list of kept ids: a screen that also shows rows it has open
   (a session's tab) merges them with the Selection's rows itself.
 - **A row** (`SelectionRow`) is `{ row, kind, name, parent, touchedAt, attention, summary, marks, g, m1, n1, s1, m2, n2,
@@ -5946,16 +5974,27 @@ const list = await ctx.get(SelectionList,
   restored exactly after a restart: `g` the group, each fact, summary or mark key three fields (`m` true when missing,
   so a missing one sorts last both ways; `n` a number's value, negated when descending; `s` a text summary field's value
   folded as names are), `t` the text key. A place (`group: "where"`, a sort by where) is named by the folded names of
-  the workspaces the viewer is present in and by the id of one above them they aren't: no hidden name leaves the server.
+  the workspaces on its path the viewer is present in, and nothing of one they aren't, neither name nor id: what is
+  there stands in the nearest above it they are present in. One right below a hidden place has its own id after its
+  name, which keeps two of one name apart. A name that folds to nothing (an accent alone) is left out of the key.
 - **A registration changed** (the plugin reloaded with another spec, or uninstalled) builds that name's views again
   with the new spec, their screens told their rows whole; one whose name is unregistered holds nothing (reported).
 - **A move reaches the views near it:** the views scoped at
-  or below the moved workspace are built again; one scoped at a workspace on its old or new path takes the child of its
-  scope on that path (a `here` view) or the moved subtree's rows (a deep view, built again when it orders by place);
-  every other view is untouched. Place keys are read anew at and below it and for its two parents.
+  or below the moved workspace are built again; a `here` view at its old or new parent takes its row, a deep view scoped
+  on its old or new path the moved subtree's rows (built again when it orders by place); every other view is untouched
+  (a children list further up follows its viewer's paths to presence, section 8). Place keys are read anew at and below it and for its two parents.
 - **A mark or a fact reaches only the views that can hold its row:** routed by where the row sits (a workspace's
   parent and the workspaces above it, each thing's place and those above), to the views of the mark's person that
-  select its kind.
+  select its kind. A role row reaches the views of those it names (a person, a group's members): at a place, the rows at
+  and below it, evaluated again; on a thing, its one row (in no owner's: their Admin passes it).
+- **What a view of things costs its viewer:** a row what a session's costs, the viewer's role at its place (memoized for
+  places holding others), and one index read of the thing's own role rows; an owner's reads none. A role changed at a
+  place evaluates what is under it in each view of those it names, of things as of sessions; one at the Selection's own
+  workspace or above builds the view again. Ordered by place, a view also goes over its rows once when what it holds in
+  a place was named by it and may no longer be, or not before: their role there or Private changed, or the place went (an
+  archived session holding a thing, in a view of things; an empty one, or a view of sessions, looks up one row).
+  `docs/performance.md`, "People's Selections", has what each costs. Places nested in each other, changed or restored by
+  one commit, count once.
 
 Pickers use actor projections, not raw rows:
 - **Model picker:** the model lists are split per model provider, and the worker gets one model's full definition only
@@ -7154,8 +7193,8 @@ type ArrivedCall = { name: string; session: SessionId; args: JsonObject; details
   opened; a press on the line opens it at the step in front, at its end from the newest step or the summary, and the
   line keeps its pressed look while its own area's view shows its run (`SessionSide.area`: two areas showing different
   runs each press only their own line). Until the person opens or closes a step, the step pressed is open, else the
-  newest call of a run going on that has not ended (it closes as it ends and the next one opens), as p2's activity
-  panel. On a phone (below 48rem of the viewport) a press opens the view in a sheet over the transcript instead of a
+  newest call of a run going on that has not ended (it closes as it ends and the next one opens).
+  On a phone (below 48rem of the viewport) a press opens the view in a sheet over the transcript instead of a
   tab (`SheetFrame`'s full-screen drawer, dragged down or Back to close; one per transcript, outside its rows), also
   where the session shows without an area; on a wide page without an area (a session's own view) the line only turns.
 - **Results** (Max's Transcript spec, "Result"): a call whose card's `hasResult` says `after` shows its `result` after
@@ -7676,7 +7715,7 @@ its own registries. Its parts from several plugins come in Chord's plugin order 
     "rail-sections", { version: 1 });                    // CodingRailRows, CodingRailActions alike
   ```
 
-  Coding contributes Search (2) to the header, Pinned (10) and Places (50) to the body and
+  Coding contributes Search (2) to the header, Pinned (10), Places (50) and Archive (90) to the body and
   the look of session rows. Header components draw Elanor buttons with a leading icon and a label. Search opens Cmd+K.
   The header stays mounted while the menu is open.
   Session rows have no lead because the plugin supplies a `mark`. It shows the status mark or nothing while idle.
@@ -7753,20 +7792,20 @@ its own registries. Its parts from several plugins come in Chord's plugin order 
   their count (counting things, not groups), its rows nested below it, each with the place it comes from at its end
   where that isn't Pi (most come from Global: the fold says they are inherited), grouped the same inside it; the
   disabled ones behind another for a Hide holder, "Disabled" with their count, by name, ungrouped; a fixed one's menu
-  starting with "Fixed: it comes with this place"; after the root's places, before its things, the root's Archive, a
-  fold line like a group of things' (its icon, "Archive", a caret) opening in place every archived place and session
-  below the root that a restore brings back (`useArchived(root)`, section 14), the newest archived first, a page at a
-  time with More: each its name and, where it isn't right below the root, its place ("Deploy fix · in p3", the place's
-  own hold, one per distinct place among the loaded rows), drawn as a live row (its kind's icon, a session's none, its
-  name, how long ago it was archived where a session's last activity shows), with a menu for a Move holder at that
-  place: Restore and Delete (its one question, `ConfirmSheet`), on ⋯ or a right click on a desktop, on ⋯ as the row's
-  sheet on a phone; on a desktop the line's own Delete too, beside ⋯ in the time's place while the line is hovered or
-  holds the focus. An inert level is text, expanded by itself. Every row opens something: its link is its target by id
-  from the app drawing the rail (`useLinks().href`, an arrival address the page resolves by the target's `Locate` and
-  replaces with its full path: one step), a thing let in its view in the app, a thing only managed its Settings face in
-  the app (`~settings`). A row's link dragged carries the row's mention (`RailModel.mentionOf`: a place's workspace, a
-  session's session, a mentionable kind's thing; section 18, "Mentions on a drag"), so dropped on a conversation's view
-  it goes in as a chip.
+  starting with "Fixed: it comes with this place". **Archive** is a section of its own below the tree
+  (order 90), a fold line like a group of things' (its icon, "Archive", a caret) opening in place every
+  archived place and session below the root that a restore brings back (`useArchived(root)`, section 14), the newest
+  archived first, a page at a time with More: each its name and, where it isn't right below the root, its place
+  ("Deploy fix · in p3", the place's own hold, one per distinct place among the loaded rows), drawn as a live row (its
+  kind's icon, a session's none, its name, how long ago it was archived where a session's last activity shows), with a
+  menu for a Move holder at that place: Restore and Delete (its one question, `ConfirmSheet`), on ⋯ or a right click
+  on a desktop, on ⋯ as the row's sheet on a phone; on a desktop the line's own Delete too, beside ⋯ in the time's
+  place while the line is hovered or holds the focus. An inert level is text, expanded by itself. Every row opens
+  something: its link is its target by id from the app drawing the rail (`useLinks().href`, an arrival address the
+  page resolves by the target's `Locate` and replaces with its full path: one step), a thing let in its view in the
+  app, a thing only managed its Settings face in the app (`~settings`). A row's link dragged carries the row's mention
+  (`RailModel.mentionOf`: a place's workspace, a session's session, a mentionable kind's thing; section 18, "Mentions
+  on a drag"), so dropped on a conversation's view it goes in as a chip.
 
   On a desktop, a right click or ⋯ opens a row's menu. On a focused row, Shift+F10 or the ContextMenu key opens
   ⋯'s menu anchored at the row. Escape returns focus to the row's link. The row listens for the coding plugin's
@@ -7796,8 +7835,8 @@ its own registries. Its parts from several plugins come in Chord's plugin order 
   Archive is last, next to Delete…, as in every other
   harness's menu (Pine, bb, DeepSeek, T3 Code): it takes the row out of the list at once with no undo (it comes back
   only by Restore in the root's Archive), so it never sits where a slip on an everyday item lands. Each by the roles rules (the row's own Rename and Share, the
-  parent's Move, the level's Hide), read when the menu opens; the root offers only New and Settings; an inert
-  row nothing.
+  parent's Move, the level's Hide), read when the menu opens; of the base items the root offers only New and Settings; an
+  inert row has no menu item, a plugin's neither.
 
   When the main area shows a session or a thing in it, Archive or Delete… on that session first opens its parent
   place, which shows the start composer there (Mario, 2026-12-18: opening the next session loaded a session nobody
@@ -7824,7 +7863,8 @@ its own registries. Its parts from several plugins come in Chord's plugin order 
   Rows are 32 px high on a desktop and 40 px on a phone. At the default text size, the phone drawer's
   footer buttons measure 32 × 32 CSS px with 8 px between them.
   There are no gaps between rows in the same group. The gap between the last
-  row of Pinned and the tree is 12 px, as is the gap between Archive and Global. The Pinned and Global labels use
+  row of Pinned and the tree is 12 px, as is the gap between the root's last row and Global; sections stand 8 px
+  apart. The Pinned and Global labels use
   Elanor's type, a row's text colour (secondary), height and padding. Each row is one grid at every depth: its lead
   (the model's `RowLook.lead`: its icon; a place's fold, its icon at rest and a chevron, › folded, ⌄ open, turning as
   Elanor's disclosure does, while hovered or focused, and always on a device without hover; a session none, its
@@ -9120,10 +9160,11 @@ flies into the slot and Session defaults takes the model new
 sessions start with. While the Pi is new it offers the owner a restore from a backup (the backup plugin's
 `RestoreBackup` with its `entry`, drawn only then). Anyone else, and the owner once a provider reaches a new session,
 gets the returning Home, the first run's page in its returning mode (nothing they share moves between them): "Welcome,
-<name>" in the hero's room, the two app tiles, and the same act holding Models (the providers with Disconnect, Session
+<name>" in the hero's room, the app tiles, and the same act holding Models (the providers with Disconnect, Session
 defaults, Sign in, the Radius plugin's rows). Its look is component tokens other plugins draw (`/v1/web/home`), and
-other plugins add to it through `HomeParts` (`homePart(self, part)`: the tile beside Coding, `tile`, its title, pixel
-icon and address told to Home, asking for a model provider as Coding does), so Home names none of them: the onboarding
+other plugins add to it through `HomeParts` (`homePart(self, part)`: a tile after Coding, `tile`, its title, pixel
+icon and address told to Home, lit from the start, needing no model provider; every `tile` part gets one, in plugin
+order), so Home names none of them: the onboarding
 plugin adds Show me around there. Before all of this, a new Pi's first start opens
 with the Pi Roam intro (`intro.tsx`):
 when home opens for Pi's owner present in Pi while that same list is complete and lists no provider (the first run will
@@ -10760,18 +10801,19 @@ checked):
   with the reason; a `radius` pin is refused as "not supported yet"; `port`, `host` and the Pi's own plugins keys
   (`on`, `off`, `updateChecks`) are refused there with a hint. The other files' device policy never stops a start: a
   bad one is held and reported.
-- **The port**, the first that applies: `--port` (this start only), `pi.json`'s `port`, the port the Pi picked at an
-  earlier start (`<data>/port.json`), else 8799 for the default Pi and a free one for others, then kept there.
-- **The listen address**, `--host` (this start only), else `pi.json`'s `host`, else `127.0.0.1`: `127.0.0.1` or
-  `0.0.0.0` (every IPv4 interface, loopback included, so the owner link and the relays' loopback requests still reach
-  it), nothing between. Chord's admission is the same on either: a connection on another address is admitted only for
-  an allowed host name (`Http`'s `hosts`: Public address's, a start's `--public-host`), its origin https (whether TLS
-  was used is the proxy's), never as local. `--public-host <name>` admits one host name for the server's life, made
-  as a browser sends it in `Host` by the public address's rule (`hostNameOf`, `/v1`: `Pi.Example.com:08443` is
+- **The port**, the first that applies: `--port` (this start and its restarts), `pi.json`'s `port`, the port the Pi
+  picked at an earlier start (`<data>/port.json`), else 8799 for the default Pi and a free one for others, then kept
+  there.
+- **The listen address**, `--host` (this start and its restarts), else `pi.json`'s `host`, else `127.0.0.1`: `127.0.0.1`
+  or `0.0.0.0` (every IPv4 interface, loopback included, so the owner link and the relays' loopback requests still reach
+  it), nothing between. Chord's admission is the same on either: a connection on another address is admitted only for an
+  allowed host name (`Http`'s `hosts`: Public address's, a start's `--public-host`), its origin https (whether TLS was
+  used is the proxy's), never as local. `--public-host <name>` admits one host name for the server's life, made as a
+  browser sends it in `Host` by the public address's rule (`hostNameOf`, `/v1`: `Pi.Example.com:08443` is
   `pi.example.com:8443`, `münchen.example` its punycode; loopback in any spelling and `0.0.0.0` refused on that form),
   its supervisor's restarts included (the base's `pi.start-hosts` facet), no public address: the start prints the owner
-  link at `https://<name>` too (one token, either origin). The running server's status says both (`host`,
-  `publicHosts`; `pi-roam status`), and a start asking a running server for others is refused with how to restart.
+  link at `https://<name>` too (one token, either origin). The running server's status says both (`host`, `publicHosts`;
+  `pi-roam status`), and a start asking a running server for others is refused with how to restart.
 - **The start result:** a refused start says why: `pi-roam start` and `pi-roam server` print each problem's file, place
   and reason (`StartFailure`, `base.md` "The start result"), also after the supervisor gave up (`start.json` in the
   state folder, which the Mac app reads), and `pi-roam status` repeats it; a long start prints its steps.

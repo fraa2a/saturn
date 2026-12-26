@@ -1,6 +1,12 @@
 # Changelog
 
-## [Unreleased]
+## [1.12.0] - 2026-12-25
+
+### Breaking Changes
+
+- `@earendil-works/chord/workers/child` is now `@earendil-works/chord/workers`: `processLock`, `processLockState`, the crossing of errors and reload reports, and the comparison of what a worker runs. Import them from there.
+- `flushDir` is in `@earendil-works/chord/files` (it was in `@earendil-works/chord/app/files`).
+- The build memo (`BuildMemo`, `@earendil-works/chord/surfaces`) keeps base bundles only: `workerBase` is gone with the workers component.
 
 ### Added
 
@@ -11,7 +17,13 @@
 
 ### Fixed
 
+- Discovery no longer refuses a plugin whose `node_modules` holds another root's plugins (an app's built-ins installed in a plugin author's folder, as a plugin's own tests run them) as overlapping it: nothing in `node_modules` is part of the plugin around it.
 - A plugin no longer shows as changed (`dirty`) with no file edited: a facet whose build copied a file from a folder watched only since another facet that copied from it runs (an installed root's contract, both facets' first sets made in one apply, or a page asked for as a worker starts) is built again at once instead of counting as differing until the next apply.
+
+### Removed
+
+- The app kit: `@earendil-works/chord/app` (`startServer`, `startWorker`, sign-ins, the owner link, device pairing, invites, users, ephemeral login, export and import per address) and `@earendil-works/chord/app/files` (`Files`, `FilesFolder`, `filesFacet`, `copyFiles`, `privateDirectory`, `privateStore`). An app wires Chord's components itself; `test/examples/56-web/start.ts` shows one.
+- The workers component: `createWorkers`, `workerMain` and their types. An app runs its worker processes itself, over `host.route` and `createPluginRuntime`.
 
 ## [1.11.0] - 2026-12-21
 
