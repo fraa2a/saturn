@@ -75,11 +75,58 @@ jobs:
       - name: Test
         run: scripts/test-suite.sh "${{ matrix.suite }}"
 
+  desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: Install dependencies
+        working-directory: .
+        run: npm ci --ignore-scripts
+
+      - name: Build Saturn
+        working-directory: .
+        run: npm run build
+
+      - name: Types
+        run: npx --no-install tsc --noEmit
+
+      - name: Test
+        run: npm test
+
+      # The shell holds the built page, so this comes before Rust.
+      - name: Build the page and the engine
+        run: npm run build
+
+      - name: Rust format
+        working-directory: apps/desktop/src-tauri
+        run: cargo fmt --check
+
+      - name: Rust lints
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --locked -- -D warnings
+
   # The one check the rules of `main` ask for, so that a job can be added without changing them.
   required:
     name: Required checks
     if: always()
-    needs: [check, test]
+    needs: [check, test, desktop]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
