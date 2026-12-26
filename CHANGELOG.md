@@ -4,6 +4,8 @@ What changes in Saturn. Versions follow [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-26
+
 Built on Pi 1.12.0.
 
 ### Added
@@ -72,7 +74,8 @@ First installable version of Saturn, built on Pi 1.11.0.
 - Claude's models in the normal model list, answered by your own installed and signed in Claude Code.
 - `/agents` and `/agentmesh`, to start and follow AgentMesh runs.
 
-[Unreleased]: https://github.com/fraa2a/saturn/compare/saturn-v1.11.0-6...main
+[Unreleased]: https://github.com/fraa2a/saturn/compare/saturn-v1.12.0...main
+[1.12.0]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.12.0
 [1.11.0-6]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.11.0-6
 [1.11.0-5]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.11.0-5
 [1.11.0-4]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.11.0-4
