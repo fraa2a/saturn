@@ -61,6 +61,7 @@ import {
 	APP_DISPLAY_NAME,
 	APP_NAME,
 	APP_TITLE,
+	APP_VERSION,
 	detectInstallChange,
 	getAgentDir,
 	getAuthPath,
@@ -2452,7 +2453,7 @@ export class InteractiveMode {
 		this.installChangeWarningShown = true;
 		const cause =
 			change.kind === "updated"
-				? `${APP_DISPLAY_NAME} was updated to ${change.version} while this session was running (${VERSION})`
+				? `${APP_DISPLAY_NAME} was updated to ${change.version} while this session was running (${APP_VERSION})`
 				: `The ${APP_DISPLAY_NAME} installation this session runs from was removed or replaced`;
 		const resumeCommand = formatResumeCommand(this.sessionManager);
 		const restart = resumeCommand

@@ -9,7 +9,7 @@ import { build as buildPage } from "vite";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const agent = resolve(root, "../../packages/coding-agent/dist/bundle");
-const { version } = JSON.parse(readFileSync(resolve(agent, "../../package.json"), "utf8"));
+const { version } = JSON.parse(readFileSync(resolve(agent, "../../package.json"), "utf8")).piConfig;
 
 export async function buildEngine({ packaged = false } = {}) {
 	if (!existsSync(resolve(agent, "rpc-entry.js")))

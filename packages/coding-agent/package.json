@@ -5,7 +5,8 @@
 	"type": "module",
 	"piConfig": {
 		"name": "saturn",
-		"configDir": ".saturn"
+		"configDir": ".saturn",
+		"version": "1.12.0"
 	},
 	"bin": {
 		"saturn": "dist/bundle/cli.js"

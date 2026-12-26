@@ -2,7 +2,7 @@
 
 import { stripVTControlCharacters } from "node:util";
 import { type TUI, truncateToWidth, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
-import { VERSION } from "../../config.ts";
+import { APP_VERSION, VERSION } from "../../config.ts";
 import { keyText } from "../../modes/interactive/components/keybinding-hints.ts";
 import type { StartupHeader, StartupHeaderOptions } from "../../modes/interactive/startup-header.ts";
 import { theme } from "../../modes/interactive/theme/theme.ts";
@@ -141,7 +141,7 @@ export class SaturnHeader implements StartupHeader {
 
 function fullText(): string[] {
 	return [
-		title(),
+		title() + theme.fg("dim", ` on Pi ${VERSION}`),
 		"",
 		...hintLines([
 			["/", "commands"],
@@ -166,7 +166,7 @@ function compactText(): string[] {
 }
 
 function title(): string {
-	return `${theme.bold(theme.fg("accent", "Saturn"))} ${theme.fg("dim", `v${VERSION}`)}`;
+	return `${theme.bold(theme.fg("accent", "Saturn"))} ${theme.fg("dim", `v${APP_VERSION}`)}`;
 }
 
 function hintLines(hints: Hint[]): string[] {
