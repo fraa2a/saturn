@@ -28,7 +28,20 @@ Then, in this folder:
   change in `src/engine` needs a restart.
 - `npm run check` formats, lints and checks the types. `npm test` runs the tests.
 - `npm run logo` draws the logo and the icons again from the shape of the terminal's Saturn (Python).
-- `npm run package` makes the installer in `src-tauri/target/release/bundle/nsis`.
+- `npm run package` makes the installer and puts the files of a release in `dist/release`. Close the app before it: an
+  open `saturn-desktop.exe` stops the build.
 
-The installer holds a copy of Node and of Saturn with its dependencies. One of them, Claude's Agent SDK, may not be
-redistributed: build the installer for yourself, and settle that before publishing it.
+## The installer
+
+`scripts/install.ps1` is the command that people paste in a terminal: it downloads the installer and runs it silently.
+The installer works for one user, without administrator rights, and holds the app, a copy of Node and Saturn with its
+dependencies. What it does besides Tauri's own steps is in `src-tauri/windows`:
+
+- `bin` is the `saturn` command, which goes first on the user's PATH.
+- Claude's Agent SDK may not be redistributed, so it is downloaded from npm while installing and checked against the
+  hash in npm's lockfile. Without a connection Saturn installs all the same, and Claude's models do not answer until the
+  installer runs again.
+- An update removes the old engine folder first. Uninstalling takes away the app, the command and the SDK. The user's
+  `.saturn` folder is never touched.
+
+A release needs `Saturn-setup.exe` and `install.ps1` from `dist/release` as its assets, beside `saturn-agent.tgz`.

@@ -1,3 +1,9 @@
 {
-	"bundle": { "resources": { "engine/": "engine/" } }
+	"bundle": {
+		"resources": {
+			"engine/": "engine/",
+			"windows/bin/": "engine/bin/",
+			"windows/setup.ps1": "engine/setup.ps1"
+		}
+	}
 }

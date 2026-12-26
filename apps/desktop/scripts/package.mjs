@@ -1,7 +1,8 @@
 // Builds the Windows installer: the shell with Node, the engine and Saturn itself beside it.
 // Usage: npm run package   (after `npm run build` at the repository root)
+// dist/release then holds what a release on GitHub needs: the installer and install.ps1, which downloads it.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -33,6 +34,8 @@ try {
 		cwd: packed,
 		stdio: "inherit",
 	});
+	// It may not be redistributed: the installer downloads it (src-tauri/windows/setup.ps1).
+	rmSync(join(engine, "saturn/node_modules/@anthropic-ai/claude-agent-sdk"), { recursive: true });
 } finally {
 	rmSync(packed, { recursive: true, force: true });
 }
@@ -41,3 +44,10 @@ execFileSync(process.execPath, [tauri, "build", "--config", "src-tauri/tauri.pac
 	cwd: root,
 	stdio: "inherit",
 });
+
+const installers = join(root, "src-tauri/target/release/bundle/nsis");
+const release = join(root, "dist/release");
+const { version } = JSON.parse(readFileSync(join(repository, "packages/coding-agent/package.json"), "utf8"));
+mkdirSync(release);
+copyFileSync(join(installers, `Saturn_${version}_x64-setup.exe`), join(release, "Saturn-setup.exe"));
+copyFileSync(join(root, "scripts/install.ps1"), join(release, "install.ps1"));
