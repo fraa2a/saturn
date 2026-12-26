@@ -197,6 +197,11 @@ read <a href="/guide?a=1&amp;b=2">the guide</a> <a href="#top">up</a>.</p><pre><
 		expect(isPage("The <html> tag")).toBe(false);
 	});
 
+	it("reads many comments at once", () => {
+		expect(isPage(`${"<!-- a -->\n".repeat(1000)}<html>`)).toBe(true);
+		expect(isPage(`<!--${"--><!--".repeat(1000)}`)).toBe(false);
+	});
+
 	it("shortens downloads and not the user's own pages", () => {
 		const long = PAGE.replace("p{color:red}", "p{color:red}".repeat(200));
 		expect(filterOutput("curl -s https://example.com/docs", long)?.removed).toEqual([
