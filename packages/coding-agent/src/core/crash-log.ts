@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { getAgentDir, VERSION } from "../config.ts";
+import { APP_VERSION, getAgentDir } from "../config.ts";
 import type { Extension } from "./extensions/types.ts";
 import { isSyntheticPath } from "./source-info.ts";
 
@@ -130,7 +130,7 @@ export function recordCrash(
 		const { error } = crash;
 		const record: CrashRecord = {
 			timestamp: new Date().toISOString(),
-			version: VERSION,
+			version: APP_VERSION,
 			kind: crash.kind,
 			message: error instanceof Error ? error.message || error.name : String(error),
 			stack: error instanceof Error && error.stack ? error.stack : null,

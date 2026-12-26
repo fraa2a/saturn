@@ -73,13 +73,13 @@ At the first interactive start, when `~/.pi/agent` exists and Saturn has not bee
 
 Still used from Pi's side: the model catalogs and the `/share` viewer on pi.dev (change the viewer with `PI_SHARE_VIEWER_URL`), and the Radius sign-in. `PI_OFFLINE`, `PI_PACKAGE_DIR` and the other `PI_*` variables keep their names.
 
-`saturn --version` prints the version of Pi that Saturn is based on.
+`saturn --version` prints Saturn's own version. Plugins still read Pi's from `VERSION`, and the startup header shows both. See [versions and releases](releasing.md).
 
 ## In the code
 
 | File in `packages/coding-agent` | Role |
 |---|---|
-| `package.json` (`piConfig`, `bin`) | Name, folder and command |
+| `package.json` (`piConfig`, `bin`) | Name, folder, version and command |
 | `src/core/distribution.ts` | What is off in a fork |
 | `src/core/pi-env.ts` | Pi's variables |
 | `src/core/project-config.ts` | `.saturn` and `.pi` project folders |

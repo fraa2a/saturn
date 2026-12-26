@@ -2,7 +2,7 @@ import * as os from "node:os";
 import type { AgentMessage, StreamFn, ThinkingLevel } from "@earendil-works/pi-agent-core";
 import { contentText, normalizeContext, type RetryPolicy, uuidv7 } from "@earendil-works/pi-ai";
 import type { Api, Model, Provider, SimpleStreamOptions } from "@earendil-works/pi-ai/compat";
-import { VERSION } from "../config.ts";
+import { APP_VERSION, VERSION } from "../config.ts";
 import { getPiUserAgent } from "../utils/pi-user-agent.ts";
 import { writeZipArchive } from "../utils/zip.ts";
 import { completeSummarization, estimateTokens, getSummarizationFailure } from "./compaction/compaction.ts";
@@ -66,7 +66,7 @@ function redactSettings(settings: Settings): Settings {
 function collectEnvironment() {
 	const env = (name: string): string | null => process.env[name] || null;
 	return {
-		version: VERSION,
+		version: APP_VERSION,
 		userAgent: getPiUserAgent(VERSION),
 		runtime: process.versions.bun ? `bun/${process.versions.bun}` : `node/${process.version}`,
 		platform: process.platform,

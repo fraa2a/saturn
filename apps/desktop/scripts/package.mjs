@@ -40,14 +40,12 @@ try {
 	rmSync(packed, { recursive: true, force: true });
 }
 
-execFileSync(process.execPath, [tauri, "build", "--config", "src-tauri/tauri.package.json"], {
-	cwd: root,
-	stdio: "inherit",
-});
+const { version } = JSON.parse(readFileSync(join(repository, "packages/coding-agent/package.json"), "utf8")).piConfig;
+const config = ["--config", "src-tauri/tauri.package.json", "--config", JSON.stringify({ version })];
+execFileSync(process.execPath, [tauri, "build", ...config], { cwd: root, stdio: "inherit" });
 
 const installers = join(root, "src-tauri/target/release/bundle/nsis");
 const release = join(root, "dist/release");
-const { version } = JSON.parse(readFileSync(join(repository, "packages/coding-agent/package.json"), "utf8"));
 mkdirSync(release);
 copyFileSync(join(installers, `Saturn_${version}_x64-setup.exe`), join(release, "Saturn-setup.exe"));
 copyFileSync(join(root, "scripts/install.ps1"), join(release, "install.ps1"));

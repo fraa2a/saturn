@@ -47,6 +47,8 @@ try {
 	const packed = {
 		...manifest,
 		name: "saturn-agent",
+		version: source.piConfig.version,
+		piConfig: { ...source.piConfig, piVersion: source.version },
 		description: "Saturn, a coding agent for the terminal built on Pi",
 		homepage: "https://github.com/fraa2a/saturn",
 		repository: { type: "git", url: "git+https://github.com/fraa2a/saturn.git" },
