@@ -9,7 +9,6 @@ updates:
       interval: weekly
     exclude-paths:
       - "packages/**"
-      - "apps/p2/**"
       - "apps/roam/**"
     ignore:
       # Packages of this repository, and the tools in the root package.json.
@@ -82,7 +81,6 @@ updates:
       - ".github/workflows/issue-triage-labels.yml"
       - ".github/workflows/nix.yml"
       - ".github/workflows/npm-audit.yml"
-      - ".github/workflows/p2-mac-nightly.yml"
       - ".github/workflows/pi-roam-mac-release.yml"
       - ".github/workflows/pi-roam-release.yml"
       - ".github/workflows/pi-roam-tests.yml"

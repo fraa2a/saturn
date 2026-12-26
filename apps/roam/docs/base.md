@@ -21,6 +21,7 @@ after 1, 2, 4, 8 and 16 s, then it gives up), the
 | `src/` | What |
 | --- | --- |
 | `start-check.ts` | whether a restart would start: a checkout's lockfile installed, the built files its bases load not older than their sources, its server's and workers' entries loading (`ServerRuntime.startCheck`) |
+| `hand-over.ts` | a restart's helper: the process that stops the old server and starts the new one, started by the supervisor (below, "`pi-roam restart`") |
 | `bin.ts`, `supervisor.ts` | the command (`start`, `server`, `status`, `stop`, `restart`, `apply`, `list`, `paths`, `config`, `login`, `logout`, `restore`) |
 | `login-command.ts`, `terminal-menu.ts`, `terminal-qr.ts` | `pi-roam login` and `logout` over the plugins' commands; a choice by arrow keys and a QR code on a terminal |
 | `stall-watch.ts` | `pi-roam server`'s watch on its own event loop: a check 5 s late or more is logged |
@@ -96,8 +97,9 @@ The route to workers (`admitRoute`) lets the server in, never a worker, and a pe
   hidden too).
 - **`server.sock` is taken first:** it is the lock (a second server on the directory fails) and the channel, one JSON
   request and answer. `{ kind: "status" }` answers `ServerStatus` (pid, workers' pids, port, the address it listens on
-  `host`, the start's host names `publicHosts`, version, `startedAt`); a running server of an earlier build answers
-  without the fields added since (`applying`, `failedStarts`, `failing`, `host`, `publicHosts`), and every reader
+  `host`, the start's host names `publicHosts`, version, `build` (which build of an install; `null` in a checkout),
+  `startedAt`); a running server of an earlier build answers without the fields added since (`applying`, `build`,
+  `failedStarts`, `failing`, `host`, `publicHosts`), and every reader
   (`askServer`) takes it as running, waiting on no apply, with no failed start and nothing failing, on `127.0.0.1` with
   no host name of its start's.
   `{ kind: "command", name, args? }` runs that entry of `ServerCommands`, `args` the command line's (JSON, which the
@@ -138,7 +140,25 @@ The route to workers (`admitRoute`) lets the server in, never a worker, and a pe
   naming the real path. No Pis' data folder is no Pi; one `pi-roam` cannot read fails the command (exit 1), as text and
   as JSON: an empty list would say every Pi is gone.
 - **`pi-roam stop`** asks `stop`; past `--wait` (10 s, `STOP_MS` in `src/bin.ts`) it kills the server, supervisor and
-  workers still running.
+  workers still running. It asks the supervisor, which ends its server by `SIGTERM`; on Windows, where every signal ends
+  a process at once, it asks a running server itself, whose clean exit ends the supervisor too.
+- **`pi-roam restart`** puts this command's build in place of whatever build runs: the one way a Pi moves to a new
+  version, for the installers, the Mac app and a person alike. It checks first ("Apply and restart"), then hands the
+  stop and the start to a **helper**, a detached process of this build (`src/hand-over.ts`), waits for it and prints
+  what a start prints. Why a helper: an agent told to update Pi runs `pi-roam restart` in its own shell, the stop ends
+  that session's worker, and with it everything it started, the restart too: the Pi stopped and stayed down. The
+  supervisor starts the helper (`{ kind: "hand-over", helper }`: its command, the caller's environment and folder), so
+  nothing the caller runs in ends it. A supervisor of an earlier build answers `invalid`: the command starts the helper
+  itself. That is enough on macOS and Linux; on Windows such a helper stays in the job object of an agent's command and
+  ends with it, so the first restart onto a build with the hand-over has to come from the person's own terminal. The
+  helper prints to the server's log. A restart replaces one server, the one that ran as it was asked (`holdersOf`: its
+  supervisor's and its own pid; nobody who says who runs the Pi, no restart): helpers of one Pi take turns (a process
+  lock), and one whose target is gone does nothing. So of two restarts at once the second's command takes the first's
+  server, or fails if that is another build's or listens elsewhere than it asked, and a Pi stopped meanwhile stays
+  stopped. `--replacing <pid>` names the server, for a caller that looked at it first (the Mac app). With no listen flag
+  the new server listens as the old one was told to (`--port`, `--host`, `--public-host`, from the supervisor's
+  `command`; an earlier build's doesn't say); with one given, only as the flags say. The page's Restart and the agents'
+  tool run the same build again: they load what changed in a checkout, never another install's build.
 - **`pi-roam plugin new <folder> --name <name> --description <text> [--title <text>] [--release <release>]`** makes a plugin
   repository (`src/plugin-kit/`): the folder as typed checked, the target checked against every Pi's plugin roots, then,
   by the server's status, the running Pi's control plugin asked (`plugin-new`: `ServerRuntime.newPlugin`, then the
@@ -231,7 +251,7 @@ contribute(host, controlPlugin.id("stop"), (self) => {
   runs on what the old worker's close or crash left). A second lost link within a minute of that recovery
   (`RECOVERY_MS`, measured on the monotonic clock: on a stalled server a timer runs late) fails the session, "lost its
   link (closed by the server) again within 60 s of the last", which recovers after the backoff above, so a worker that loses every link does not restart in a tight
-  loop (Chord's workers follow the same rule). A reload the loss interrupts is listed `failed` with that reason: the
+  loop. A reload the loss interrupts is listed `failed` with that reason: the
   next worker runs the new code, but the apply did not reach this one. A link lost before `ready` is a failed start; a
   non-zero exit after the worker's own close is a crash. A server's close stops every worker, starting or running: it
   ends the route's context, each start's, before it closes the workers' links, so that close is a stop (a clean exit,
@@ -744,11 +764,11 @@ Under `apps/roam/`:
 - Windows, in progress: every command says so first (`WINDOWS_IN_PROGRESS` in `src/bin.ts`), and each refusal of what
   Windows does not have yet carries the same words, "Pi Roam on Windows is in progress (ERNDL-1059)", so a search finds
   them all: the ssh plugin's SSH hosts (`runtime.ts`: a Unix socket broker, master connections). The secrets plugin's
-  built-in key vault works there, its key unencrypted and protected only by the profile's access list
-  (`file-vault.ts`, `WINDOWS_KEY_FILES`), which the same first words say; a key wrapped by the system (DPAPI) or an
-  access list Pi Roam sets and checks is later work. The processes remain: a stop that has to kill
-  ends each process at once (any signal is `TerminateProcess`; a negative pid ends its leader alone), the supervisor's
-  stop of its server is no clean close, and detached workers outlive a crashed server until their link drops:
+  built-in key vault works there, its key unencrypted and protected only by the profile's access list (`file-vault.ts`,
+  `WINDOWS_KEY_FILES`), which the same first words say; a key wrapped by the system (DPAPI) or an access list Pi Roam
+  sets and checks is later work. The processes remain: a stop that has to kill ends each process at once (any signal is
+  `TerminateProcess`; a negative pid ends its leader alone), so does a stop of a server that only starts (its
+  supervisor's; a running one closes itself), and detached workers outlive a crashed server until their link drops:
   [ERNDL-1059 Platform hardening of the command channel: Windows named pipes, the takeover
   guard](https://linear.app/earendil/issue/ERNDL-1059).
 
