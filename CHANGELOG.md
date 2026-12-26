@@ -10,6 +10,10 @@ Built on Pi 1.12.0.
 
 - Saturn has its own version number, apart from Pi's. The header and the app's settings show both.
 
+### Security
+
+- A web page made of many HTML comments could freeze Saturn when the model read it.
+
 ## [1.11.0-6] - 2026-12-26
 
 Built on Pi 1.11.0.

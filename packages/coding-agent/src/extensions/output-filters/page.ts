@@ -40,7 +40,8 @@ const ENTITIES: Record<string, string> = {
 };
 
 export function isPage(source: string): boolean {
-	return /^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<(!doctype html|html)[\s>]/i.test(source);
+	// A comment ends at its first `-->`: with a second way to read it, a page made of comments would take forever.
+	return /^\s*(<\?xml[^>]*>\s*)?(<!--(?:(?!-->)[\s\S])*-->\s*)*<(!doctype html|html)[\s>]/i.test(source);
 }
 
 /** The readable text of an HTML page, or undefined when it holds too little of it. */
