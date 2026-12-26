@@ -1,0 +1,41 @@
+{
+	"name": "@fraa2a/saturn-desktop",
+	"productName": "Saturn",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Saturn as a desktop app",
+	"author": "fraa2a",
+	"license": "MIT",
+	"type": "module",
+	"scripts": {
+		"dev": "tauri dev",
+		"dev:page": "node scripts/dev.mjs",
+		"build": "node scripts/build.mjs",
+		"package": "node scripts/package.mjs",
+		"logo": "python scripts/logo.py && node scripts/icon.mjs",
+		"check": "biome check --write . && tsc --noEmit",
+		"test": "node --test \"test/*.test.ts\""
+	},
+	"dependencies": {
+		"@earendil-works/pi-coding-agent": "1.11.0"
+	},
+	"devDependencies": {
+		"@earendil-works/pi-agent-core": "1.11.0",
+		"@earendil-works/pi-ai": "1.11.0",
+		"@fontsource-variable/jetbrains-mono": "5.2.8",
+		"@fontsource-variable/onest": "5.2.8",
+		"@tauri-apps/api": "2.13.0",
+		"@tauri-apps/cli": "2.13.1",
+		"@types/react": "19.2.14",
+		"@types/react-dom": "19.2.3",
+		"@vitejs/plugin-react": "6.4.0",
+		"esbuild": "0.28.2",
+		"lucide-react": "1.96.0",
+		"react": "19.3.0",
+		"react-dom": "19.3.0",
+		"react-markdown": "10.1.0",
+		"remark-gfm": "4.0.1",
+		"shiki": "4.4.3",
+		"vite": "8.4.6"
+	}
+}

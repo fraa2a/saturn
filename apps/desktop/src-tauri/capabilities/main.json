@@ -1,0 +1,19 @@
+{
+	"identifier": "main",
+	"description": "Requests to the shell, dropped files and the window's own buttons",
+	"windows": ["main"],
+	"permissions": [
+		"allow-connect",
+		"allow-request",
+		"core:event:allow-listen",
+		"core:event:allow-unlisten",
+		"core:window:allow-close",
+		"core:window:allow-minimize",
+		"core:window:allow-toggle-maximize",
+		"core:window:allow-internal-toggle-maximize",
+		"core:window:allow-is-maximized",
+		"core:window:allow-is-fullscreen",
+		"core:window:allow-set-fullscreen",
+		"core:window:allow-start-dragging"
+	]
+}
