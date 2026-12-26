@@ -1,0 +1,99 @@
+# Version updates cover what Saturn adds: the desktop app and the actions of its workflows. Pi pins and tests its own
+# dependencies, and they arrive with each update of Pi. Here they only get security updates: neither `exclude-paths`
+# nor `ignore` with `update-types` limits those.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    exclude-paths:
+      - "packages/**"
+      - "apps/p2/**"
+      - "apps/roam/**"
+    ignore:
+      # Packages of this repository, and the tools in the root package.json.
+      - dependency-name: "@earendil-works/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "@biomejs/*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "esbuild"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "pnpm"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "typescript"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+      - dependency-name: "yaml"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+    groups:
+      npm:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: cargo
+    directory: /apps/desktop/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      cargo:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Pi's workflows are disabled here.
+    exclude-paths:
+      - ".github/workflows/approve-contributor.yml"
+      - ".github/workflows/build-binaries.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/env-daemons.yml"
+      - ".github/workflows/env.yml"
+      - ".github/workflows/issue-analysis.yml"
+      - ".github/workflows/issue-gate.yml"
+      - ".github/workflows/issue-triage-labels.yml"
+      - ".github/workflows/nix.yml"
+      - ".github/workflows/npm-audit.yml"
+      - ".github/workflows/p2-mac-nightly.yml"
+      - ".github/workflows/pi-roam-mac-release.yml"
+      - ".github/workflows/pi-roam-release.yml"
+      - ".github/workflows/pi-roam-tests.yml"
+      - ".github/workflows/pi-roam-windows-release.yml"
+      - ".github/workflows/pr-gate.yml"
+      - ".github/workflows/preview-packages.yml"
+      - ".github/workflows/publish-model-catalog.yml"
+      - ".github/workflows/remove-labels-on-close.yml"
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: build
+      include: scope
