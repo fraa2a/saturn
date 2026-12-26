@@ -13,7 +13,7 @@ Saturn's repository is not a fork on GitHub, so nothing arrives on its own. A we
    node scripts/sync-pi.mjs 1.13.0   # or a given one
    ```
 
-   The script makes the branch `chore/pi-<version>` from `origin/main` and merges the release without committing. It keeps Saturn's `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and issue forms, takes Pi's `package-lock.json`, and lists the conflicts left. It fetches without tags: Pi's `v*` tags would mix with Saturn's.
+   The script makes the branch `chore/pi-<version>` from `origin/main` and merges the release without committing. It keeps Saturn's `README.md`, `CONTRIBUTING.md`, `SECURITY.md` and issue forms, takes Pi's lockfiles, moves the desktop app to the new version of Pi's packages, and lists the conflicts left. It fetches without tags: Pi's `v*` tags would mix with Saturn's.
 
 2. Read what changed since the last update, above all in the files listed below:
 
@@ -25,6 +25,7 @@ Saturn's repository is not a fork on GitHub, so nothing arrives on its own. A we
 
    ```bash
    npm install --package-lock-only --ignore-scripts
+   node scripts/generate-coding-agent-install-lock.mjs
    PI_ALLOW_LOCKFILE_CHANGE=1 git commit
    ```
 
@@ -34,7 +35,6 @@ Saturn's repository is not a fork on GitHub, so nothing arrives on its own. A we
 
    ```bash
    npm ci --ignore-scripts
-   node scripts/generate-coding-agent-install-lock.mjs
    npm run check:all
    npm run build
    ./test.sh
@@ -60,7 +60,7 @@ Saturn's repository is not a fork on GitHub, so nothing arrives on its own. A we
 | `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE` | Saturn's (the script does it) |
 | `LICENSE` | Pi's notice, always |
 | `packages/coding-agent/package.json` | Pi's version and dependencies, with Saturn's `piConfig`, `bin` and `test` |
-| `package-lock.json`, `packages/coding-agent/install-lock/` | Pi's, then set the `bin` name to `saturn` and regenerate the install lock |
+| `package-lock.json`, `packages/coding-agent/install-lock/` | Pi's (the script does it), completed by npm and the generator in step 3 |
 | `packages/coding-agent/src/modes/interactive/interactive-mode.ts` | Pi's, with `APP_DISPLAY_NAME` in texts and the `IS_OFFICIAL_PI` checks |
 | `packages/coding-agent/src/package-manager-cli.ts` | Pi's, with the `IS_OFFICIAL_PI` checks around the self-update |
 | `packages/coding-agent/src/core/package-manager.ts`, `resource-loader.ts`, `settings-manager.ts`, `skills.ts`, `prompt-templates.ts`, `trust-manager.ts`, `extensions/loader.ts`, `src/extensions/mcp/config.ts` | Pi's, with `projectConfigPath` and `projectSettingsDir` for project paths |
