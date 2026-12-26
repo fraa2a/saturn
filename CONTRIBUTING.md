@@ -26,6 +26,8 @@ node packages/coding-agent/dist/bundle/cli.js
 
 `Saturn CI` runs on every pull request and on `main`: formatting, types, the build and the tests. The rules of `main` ask for one check, `Required checks`, which passes when all the others did.
 
+`CodeQL` looks for security problems in the code that Saturn distributes. What it finds is in the repository's Security tab.
+
 The other files in `.github/workflows` are Pi's. They are disabled, not deleted, because deleting them would conflict at each update.
 
 ## Dependencies
