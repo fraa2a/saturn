@@ -1,0 +1,34 @@
+# Opens an issue when Pi has a release that Saturn does not hold yet. The update itself is made by hand
+# (docs/saturn/upstream.md): it nearly always has conflicts to decide.
+name: Pi update
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare with the newest release of Pi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(jq -r .version packages/coding-agent/package.json)
+          latest=$(gh api repos/earendil-works/pi/releases/latest --jq '.tag_name | ltrimstr("v")')
+          echo "Saturn is built on Pi $current, the newest is $latest."
+          [ "$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -1)" = "$current" ] && exit 0
+          title="Update to Pi $latest"
+          known=$(gh issue list --state all --limit 200 --json title --jq '.[].title')
+          grep -qxF "$title" <<<"$known" && exit 0
+          gh issue create --title "$title" --body "Saturn is built on Pi $current. Start with \`node scripts/sync-pi.mjs $latest\` and follow docs/saturn/upstream.md.
+
+          What is new: https://github.com/earendil-works/pi/releases/tag/v$latest"
