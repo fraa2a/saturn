@@ -44,4 +44,5 @@ dependencies. What it does besides Tauri's own steps is in `src-tauri/windows`:
 - An update removes the old engine folder first. Uninstalling takes away the app, the command and the SDK. The user's
   `.saturn` folder is never touched.
 
-A release needs `Saturn-setup.exe` and `install.ps1` from `dist/release` as its assets, beside `saturn-agent.tgz`.
+GitHub builds and publishes these files for each release: see `docs/saturn/releasing.md`. The version is Saturn's, `piConfig.version` in
+`packages/coding-agent/package.json`.

@@ -2,20 +2,9 @@
 
 ## [Unreleased]
 
-### Breaking Changes
-
-- `/agentmesh` no longer opens a terminal for the orchestrator: when the prompt is written, Saturn starts a clean session on it, with the same model or the one you name (`/agentmesh --model <model> <request>`, or say it in the request). The earlier session stays in `/resume`
-- Skills are invoked with `$name` instead of `/skill:name`, and are no longer in the slash menu: typing `$` at the start or end of a message completes them, and several in a row invoke several skills. RPC `get_commands` and `pi.getCommands()` report a skill's bare `name` (with `source: "skill"`) instead of `skill:name`
-
-### Added
-
-- Saturn's look: the editor's bottom border is a ring that fills with the share of the context window in use, with a planet at that point, and the working indicator is a moon orbiting the planet
-- A night sky: stars around the planet in the startup header with a shooting star as it opens, a starry horizon above the editor with a comet crossing it while the agent works, and nebula colours in the `saturn-dark` and `saturn-light` themes
-
 ### Changed
 
 - Changed the Radius MCP install description
-- Radius is listed like any other provider: `/login` no longer offers "Sign in with Radius" in its first menu, and the provider list sorts it by name without the partner star, animation or introduction text
 
 ### Fixed
 

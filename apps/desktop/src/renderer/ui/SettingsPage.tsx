@@ -38,7 +38,7 @@ export function SettingsPage() {
 						<div>
 							<h3>Saturn {info?.version}</h3>
 							<p>
-								Agent {info?.agentVersion}. Conversations, accounts and settings are shared with the terminal.
+								Built on Pi {info?.agentVersion}. Conversations, accounts and settings are shared with the terminal.
 							</p>
 						</div>
 						{info && (

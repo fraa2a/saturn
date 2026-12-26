@@ -1,7 +1,6 @@
 {
 	"$schema": "https://schema.tauri.app/config/2",
 	"productName": "Saturn",
-	"version": "../../../packages/coding-agent/package.json",
 	"identifier": "dev.fraa2a.saturn",
 	"build": {
 		"beforeDevCommand": "npm run dev:page",

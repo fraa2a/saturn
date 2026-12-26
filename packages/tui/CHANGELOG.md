@@ -2,14 +2,6 @@
 
 ## [Unreleased]
 
-### Added
-
-- `CombinedAutocompleteProvider` takes a list of items completed by `$name` at the start or end of a message
-
-### Removed
-
-- `CombinedAutocompleteProvider` no longer matches `skill:` command names by their bare name
-
 ## [1.11.0] - 2026-12-21
 
 ### Breaking Changes

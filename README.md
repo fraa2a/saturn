@@ -2,7 +2,7 @@
 
 Saturn is a coding agent for the terminal, with an app for Windows, built on [Pi](https://github.com/earendil-works/pi) by Earendil. It has its own command, home folder and look, and runs Pi's extensions, skills, prompt templates, themes and packages without changes.
 
-Saturn is an independent fork. It is not made or supported by Earendil: do not report Saturn's problems to Pi's developers.
+Saturn is an independent project. It is not made or supported by Earendil: do not report Saturn's problems to Pi's developers.
 
 ## Start
 
@@ -41,6 +41,7 @@ Run `/login` inside Saturn to connect a provider, then describe a task. If Claud
 - [Compatibility with Pi](docs/saturn/compatibility.md): what plugins find, and what Saturn does differently.
 - [Providers](docs/saturn/providers.md): what each sign-in allows, and how Claude Code is used.
 - [AgentMesh](docs/saturn/agents.md): start a run and follow its agents from Saturn.
+- [Versions and releases](docs/saturn/releasing.md): Saturn's own numbers, its [changelog](CHANGELOG.md) and how a release is made.
 - [Updating from Pi](docs/saturn/upstream.md): how new versions of Pi are brought in.
 - [Output compression](docs/saturn/compression.md): which command output Saturn shortens, and what it saves.
 - [Learning from sessions](docs/saturn/experience.md): what Saturn learns about a repository, without asking a model.
@@ -53,7 +54,7 @@ Like Pi, Saturn has no permission system: it runs with the rights of the user wh
 
 ## Development
 
-[AGENTS.md](AGENTS.md) has the rules and commands. The npm packages keep their `@earendil-works/pi-*` names, because Pi's plugins import them.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains branches, pull requests and checks, [AGENTS.md](AGENTS.md) the rules and commands for the code. The npm packages keep their `@earendil-works/pi-*` names, because Pi's plugins import them.
 
 ## Credits and license
 

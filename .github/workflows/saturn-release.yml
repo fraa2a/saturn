@@ -1,0 +1,54 @@
+# Publishes a release of Saturn when its tag is pushed (docs/saturn/releasing.md).
+name: Saturn release
+
+on:
+  push:
+    tags: ['saturn-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      # First, so that a wrong tag stops before the long build.
+      - name: Read the notes of this version
+        run: |
+          version=$(jq -r .piConfig.version packages/coding-agent/package.json)
+          test "$GITHUB_REF_NAME" = "saturn-v$version" || { echo "The tag is $GITHUB_REF_NAME, the version is $version."; exit 1; }
+          awk -v start="## [$version]" 'index($0, start) == 1 { on = 1; next } on && /^(## |\[[^]]+\]: )/ { exit } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $version."; exit 1; }
+          cat .github/release-notes.md >> notes.md
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Pack the command
+        run: |
+          npm exec -c "node scripts/pack-saturn.mjs release"
+          mv release/saturn-agent-*.tgz release/saturn-agent.tgz
+
+      - name: Build the installer
+        run: npm run package --workspace apps/desktop
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Saturn ${GITHUB_REF_NAME#saturn-v}" --notes-file notes.md \
+            release/saturn-agent.tgz apps/desktop/dist/release/Saturn-setup.exe apps/desktop/dist/release/install.ps1

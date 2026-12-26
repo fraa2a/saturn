@@ -569,9 +569,8 @@ export function detectInstallChange(packageJsonPath = startupPackageJsonPath): I
 	} catch (error) {
 		return (error as NodeJS.ErrnoException).code === "ENOENT" ? { kind: "removed" } : undefined;
 	}
-	return installed.version && installed.version !== VERSION
-		? { kind: "updated", version: installed.version }
-		: undefined;
+	const version = installed.piConfig?.version || installed.version;
+	return version && version !== APP_VERSION ? { kind: "updated", version } : undefined;
 }
 
 // =============================================================================
@@ -584,6 +583,10 @@ interface PackageJson {
 	piConfig?: {
 		name?: string;
 		configDir?: string;
+		/** Saturn's own version, in the repository, where `version` is Pi's. */
+		version?: string;
+		/** Pi's version, in the packed `saturn-agent`, where `version` is Saturn's. */
+		piVersion?: string;
 	};
 }
 
@@ -606,7 +609,10 @@ export const APP_NAME: string = piConfigName || "pi";
 export const APP_DISPLAY_NAME: string = piConfigName ? APP_NAME[0].toUpperCase() + APP_NAME.slice(1) : "pi";
 export const APP_TITLE: string = piConfigName ? APP_DISPLAY_NAME : "π";
 export const CONFIG_DIR_NAME: string = pkg.piConfig?.configDir || ".pi";
-export const VERSION: string = pkg.version || "0.0.0";
+/** Pi's version: what plugins, providers and Pi's changelog compare with. */
+export const VERSION: string = pkg.piConfig?.piVersion || pkg.version || "0.0.0";
+/** The version of the app itself: Saturn's, or Pi's when it is Pi. */
+export const APP_VERSION: string = pkg.piConfig?.version || pkg.version || "0.0.0";
 
 // e.g., PI_CODING_AGENT_DIR or TAU_CODING_AGENT_DIR
 export const ENV_AGENT_DIR = `${APP_NAME.toUpperCase()}_CODING_AGENT_DIR`;
