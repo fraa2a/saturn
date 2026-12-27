@@ -8,7 +8,7 @@ import type { Push, RequestName, Requests } from "../../shared/api.ts";
 export const appWindow = getCurrentWindow();
 
 /** Requests about agents go one after the other: sent together they could overtake each other. */
-const IN_ORDER = new Set<RequestName>(["startAgent", "sendToAgent", "stopAgent"]);
+const IN_ORDER = new Set<RequestName>(["startAgent", "sendToAgent", "stopAgent", "watchMeshAgent", "leaveMeshAgent"]);
 let lastInOrder: Promise<unknown> = Promise.resolve();
 
 export function request<N extends RequestName>(

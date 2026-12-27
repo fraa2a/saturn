@@ -1,12 +1,19 @@
 // Links Saturn session branches to Claude Code sessions and decides whether to resume or start fresh with context.
 
 import { randomUUID } from "node:crypto";
-import { contentText, type ImageContent, type Message, type TranscriptContext } from "@earendil-works/pi-ai";
+import {
+	contentText,
+	type ImageContent,
+	type Message,
+	type TextContent,
+	type TranscriptContext,
+} from "@earendil-works/pi-ai";
 import { serializeConversation } from "../../core/compaction/utils.ts";
 import type { CustomEntry, SessionEntry } from "../../core/session-manager.ts";
 
 export const SESSION_LINK_ENTRY_TYPE = "claude-code-session";
-export const TOOLS_MESSAGE_TYPE = "claude-code-tools";
+/** The message that starts a Saturn turn for one that Claude Code began by itself. */
+export const WAKE_MESSAGE_TYPE = "claude-code-wake";
 
 export interface ClaudeCodeSessionLink {
 	claudeSessionId: string;
@@ -15,28 +22,26 @@ export interface ClaudeCodeSessionLink {
 	saturnSessionId: string;
 	cwd: string;
 	assistantEntryId?: string;
-	toolsEntryId?: string;
 	status: "completed" | "aborted" | "error";
 	modelId: string;
 }
 
-export type ClaudeSessionAction =
-	| {
-			kind: "resume";
-			claudeSessionId: string;
-			resumeSessionAt?: string;
-			userText: string;
-			images: ImageContent[];
-			/** Built in case `resume` fails because the Claude session no longer exists on disk. */
-			fallbackPromptText: string;
-	  }
-	| {
-			kind: "new";
-			claudeSessionId: string;
-			promptText: string;
-			images: ImageContent[];
-			hasPriorContext: boolean;
-	  };
+export interface ClaudePrompt {
+	text: string;
+	images: ImageContent[];
+}
+
+export type ClaudeSessionAction = ClaudePrompt &
+	(
+		| {
+				kind: "resume";
+				claudeSessionId: string;
+				resumeSessionAt?: string;
+				/** Sent to a fresh session when Claude Code no longer has this one. */
+				fallbackText: string;
+		  }
+		| { kind: "new"; claudeSessionId: string }
+	);
 
 function readLinkData(entry: SessionEntry): ClaudeCodeSessionLink | undefined {
 	if (entry.type !== "custom" || entry.customType !== SESSION_LINK_ENTRY_TYPE) return undefined;
@@ -58,7 +63,6 @@ function readLinkData(entry: SessionEntry): ClaudeCodeSessionLink | undefined {
 		saturnSessionId: record.saturnSessionId,
 		cwd: record.cwd,
 		...(typeof record.assistantEntryId === "string" ? { assistantEntryId: record.assistantEntryId } : {}),
-		...(typeof record.toolsEntryId === "string" ? { toolsEntryId: record.toolsEntryId } : {}),
 		status: record.status,
 		modelId: record.modelId,
 	};
@@ -165,15 +169,14 @@ function findResumableLink(params: {
 	}
 
 	// Verify nothing on the current branch after the linked assistant turn altered the history
-	// (no compaction, branch summary, context edit, other model response, or extra custom message).
+	// (no compaction, branch summary, context edit or other model response).
 	const assistantIndex = branch.findIndex((entry) => entry.id === latestLink.assistantEntryId);
 	if (assistantIndex < 0) return undefined;
 
-	let userMessageCount = 0;
+	let hasPrompt = false;
 	for (let i = assistantIndex + 1; i < branch.length; i++) {
 		const entry = branch[i]!;
 		if (entry.id === latestLinkEntry.id) continue;
-		if (latestLink.toolsEntryId && entry.id === latestLink.toolsEntryId) continue;
 
 		switch (entry.type) {
 			case "model_change":
@@ -184,11 +187,11 @@ function findResumableLink(params: {
 			case "custom":
 				continue;
 			case "custom_message":
-				if (entry.customType === TOOLS_MESSAGE_TYPE && userMessageCount === 0) continue;
-				return undefined;
+				hasPrompt = true;
+				continue;
 			case "message":
 				if (entry.message.role === "user") {
-					userMessageCount++;
+					hasPrompt = true;
 					continue;
 				}
 				return undefined;
@@ -199,7 +202,7 @@ function findResumableLink(params: {
 		}
 	}
 
-	if (userMessageCount === 0) return undefined;
+	if (!hasPrompt) return undefined;
 
 	return { link: latestLink, linkEntryId: latestLinkEntry.id };
 }
@@ -245,44 +248,52 @@ export function resolveClaudeSessionAction(params: {
 	const fallbackPromptText = formatHandoffPrompt(priorMessages, currentText);
 
 	if (resumable) {
-		const userText = extractTrailingPromptFromBranch(params.branch, resumable.link.assistantEntryId!, currentText);
+		const assistantIndex = params.branch.findIndex((entry) => entry.id === resumable.link.assistantEntryId);
 		return {
 			kind: "resume",
 			claudeSessionId: resumable.link.claudeSessionId,
 			...(resumable.link.assistantMessageUuid ? { resumeSessionAt: resumable.link.assistantMessageUuid } : {}),
-			userText,
-			images: currentImages,
-			fallbackPromptText,
+			...readPrompt(params.branch.slice(assistantIndex + 1)),
+			fallbackText: fallbackPromptText,
 		};
 	}
 
 	return {
 		kind: "new",
 		claudeSessionId: (params.newSessionId ?? randomUUID)(),
-		promptText: fallbackPromptText,
+		text: fallbackPromptText,
 		images: currentImages,
-		hasPriorContext: priorMessages.length > 0,
 	};
 }
 
-/**
- * Reads the new user prompt text directly from the branch entries after `assistantEntryId`, so a trailing
- * `claude-code-tools` custom message (which `convertToLlm` converts into a user role message) is never sent back to
- * the resumed Claude Code session.
- */
-function extractTrailingPromptFromBranch(
-	branch: readonly SessionEntry[],
-	assistantEntryId: string,
-	fallback: string,
-): string {
-	const assistantIndex = branch.findIndex((entry) => entry.id === assistantEntryId);
-	if (assistantIndex < 0) return fallback;
-	const parts: string[] = [];
-	for (let i = assistantIndex + 1; i < branch.length; i++) {
-		const entry = branch[i]!;
-		if (entry.type !== "message" || entry.message.role !== "user") continue;
-		const text = contentText(entry.message.content, "");
-		if (text) parts.push(text);
+/** What the user and extensions wrote on `branch` since Claude's last step, for a turn that is still open. */
+export function readNewPrompt(branch: readonly SessionEntry[]): ClaudePrompt | undefined {
+	const lastStep = branch.findLastIndex(
+		(entry) =>
+			entry.type === "message" && (entry.message.role === "assistant" || entry.message.role === "toolResult"),
+	);
+	const written = branch
+		.slice(lastStep + 1)
+		.filter((entry) => entry.type !== "custom_message" || entry.customType !== WAKE_MESSAGE_TYPE);
+	const prompt = readPrompt(written);
+	return prompt.text || prompt.images.length > 0 ? prompt : undefined;
+}
+
+function readPrompt(entries: readonly SessionEntry[]): ClaudePrompt {
+	const texts: string[] = [];
+	const images: ImageContent[] = [];
+	for (const entry of entries) {
+		const content = readWritten(entry);
+		if (content === undefined) continue;
+		const text = contentText(content, "");
+		if (text) texts.push(text);
+		if (typeof content !== "string") images.push(...content.filter((part) => part.type === "image"));
 	}
-	return parts.length > 0 ? parts.join("\n\n") : fallback;
+	return { text: texts.join("\n\n"), images };
+}
+
+/** The content of what the user or an extension wrote. */
+function readWritten(entry: SessionEntry): string | (TextContent | ImageContent)[] | undefined {
+	if (entry.type === "custom_message") return entry.content;
+	return entry.type === "message" && entry.message.role === "user" ? entry.message.content : undefined;
 }

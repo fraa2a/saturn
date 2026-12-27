@@ -3,8 +3,10 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import type { ModelInfo, Options, Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import {
 	type AssistantMessage,
+	contentText,
 	createAssistantMessageEventStream,
 	normalizeContext,
 	type Provider,
@@ -16,7 +18,7 @@ import { checkProviderAuth, createAuthCheckModelRuntime } from "../src/cli/auth-
 import { listModels } from "../src/cli/list-models.ts";
 import { createAgentSessionFromServices, createAgentSessionServices } from "../src/core/agent-session-services.ts";
 import { AuthStorage } from "../src/core/auth-storage.ts";
-import type { ExtensionUIContext } from "../src/core/extensions/types.ts";
+import type { AgentActivity, ExtensionUIContext } from "../src/core/extensions/types.ts";
 import { ModelRuntime } from "../src/core/model-runtime.ts";
 import { SessionManager } from "../src/core/session-manager.ts";
 import { SettingsManager } from "../src/core/settings-manager.ts";
@@ -37,11 +39,11 @@ import {
 	createClaudeCodeProviderHandle,
 	DEFAULT_CLAUDE_CODE_MODELS,
 } from "../src/extensions/claude-code/provider.ts";
-import { probeClaudeSdk, runClaudeSdkTurnIntoStream } from "../src/extensions/claude-code/sdk-runner.ts";
+import { probeClaudeSdk, runClaudeStep } from "../src/extensions/claude-code/sdk-runner.ts";
 import {
 	type ClaudeCodeSessionLink,
 	SESSION_LINK_ENTRY_TYPE,
-	TOOLS_MESSAGE_TYPE,
+	WAKE_MESSAGE_TYPE,
 } from "../src/extensions/claude-code/session-link.ts";
 import { builtInExtensions } from "../src/extensions/index.ts";
 import { runPrintMode } from "../src/modes/print-mode.ts";
@@ -141,6 +143,7 @@ const assistantUuid = scenario.assistantUuid || "00000000-0000-4000-8000-0000000
 const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 let handledUser = false;
 let pendingControlResolve = null;
+let pendingUserResolve = null;
 let stallTimer = null;
 
 rl.on("close", () => {
@@ -233,9 +236,30 @@ rl.on("line", async (line) => {
     return;
   }
 
+  if (parsed.type === "user" && pendingUserResolve) {
+    pendingUserResolve();
+    pendingUserResolve = null;
+    return;
+  }
+
   if (parsed.type !== "user" || handledUser) return;
   handledUser = true;
   const mode = scenario.mode || "normal";
+
+  // Writes the messages of the scenario in order, stopping where they wait for Saturn's next line.
+  if (mode === "script") {
+    logInvocation();
+    for (const item of scenario.script) {
+      if (item === "wait for user") await new Promise((resolve) => { pendingUserResolve = resolve; });
+      else if (typeof item === "number") await new Promise((resolve) => setTimeout(resolve, item));
+      else writeJson({ session_id: sessionId, uuid: "00000000-0000-4000-8000-0000000000bb", parent_tool_use_id: null, ...item });
+      if (item.type === "control_request") {
+        const answer = await new Promise((resolve) => { pendingControlResolve = resolve; });
+        appendFileSync(logPath + ".answers", JSON.stringify(answer.response.response) + "\\n");
+      }
+    }
+    return;
+  }
 
   if (mode === "crash") {
     logInvocation();
@@ -496,7 +520,7 @@ rl.on("line", async (line) => {
         role: "user",
         content: [
           { type: "tool_result", tool_use_id: "t1", is_error: false },
-          { type: "tool_result", tool_use_id: "t2", is_error: true },
+          { type: "tool_result", tool_use_id: "t2", is_error: true, content: "1 test failed" },
         ],
       },
     });
@@ -616,10 +640,10 @@ rl.on("line", async (line) => {
 function createStubUI(overrides: Partial<ExtensionUIContext> = {}): {
 	ui: ExtensionUIContext;
 	notifications: Array<{ message: string; type?: string }>;
-	widgets: Array<{ key: string; content: unknown }>;
+	agentLists: Array<{ source: string; agents: readonly AgentActivity[] }>;
 } {
 	const notifications: Array<{ message: string; type?: string }> = [];
-	const widgets: Array<{ key: string; content: unknown }> = [];
+	const agentLists: Array<{ source: string; agents: readonly AgentActivity[] }> = [];
 	const ui: ExtensionUIContext = {
 		select: async (_title, options) => options[0],
 		confirm: async () => true,
@@ -633,8 +657,9 @@ function createStubUI(overrides: Partial<ExtensionUIContext> = {}): {
 		setWorkingVisible: () => {},
 		setWorkingIndicator: () => {},
 		setHiddenThinkingLabel: () => {},
-		setWidget: (key, content) => {
-			widgets.push({ key, content });
+		setWidget: () => {},
+		setAgents: (source, agents) => {
+			agentLists.push({ source, agents });
 		},
 		setFooter: () => {},
 		setHeader: () => {},
@@ -657,7 +682,7 @@ function createStubUI(overrides: Partial<ExtensionUIContext> = {}): {
 		setToolsExpanded: () => {},
 		...overrides,
 	};
-	return { ui, notifications, widgets };
+	return { ui, notifications, agentLists };
 }
 
 async function createClaudeSession(options: {
@@ -700,6 +725,27 @@ async function createClaudeSession(options: {
 	return { session: created.session, services, sessionManager };
 }
 
+/** One line for a message: who wrote it, its tool calls and its text. */
+function describeMessage(message: AgentMessage): string {
+	switch (message.role) {
+		case "assistant": {
+			const parts = message.content.map((block) => {
+				if (block.type === "text") return block.text;
+				return block.type === "toolCall" ? `${block.name}(${describeToolTarget(block.name, block.arguments)})` : "";
+			});
+			return `assistant: ${parts.join(" ")}`;
+		}
+		case "toolResult":
+			return `${message.toolName} ${message.isError ? "failed" : "ok"}: ${contentText(message.content, "")}`;
+		case "custom":
+			return `${message.customType}: ${contentText(message.content, "")}`;
+		case "user":
+			return `user: ${contentText(message.content, "")}`;
+		default:
+			return message.role;
+	}
+}
+
 afterEach(() => {
 	vi.unstubAllEnvs();
 	while (tempDirs.length > 0) {
@@ -714,18 +760,13 @@ describe("claude-code formatting, models, and SDK options", () => {
 		expect(describeToolTarget("Read", { file_path: "src/index.ts" })).toBe("src/index.ts");
 		expect(describeToolTarget("Grep", { pattern: "foo", path: "src" })).toBe("foo in src");
 
-		// The turn made several model calls: its sum is not the size of the context.
-		const lastCall = {
+		const usage = buildPlanUsage({
 			input_tokens: 5,
 			output_tokens: 10,
 			cache_read_input_tokens: 60,
 			cache_creation_input_tokens: 5,
-		};
-		const usage = buildPlanUsage(
-			{ input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 120, cache_creation_input_tokens: 10 },
-			lastCall,
-		);
-		expect(usage).toMatchObject({ input: 100, output: 50, cacheRead: 120, cacheWrite: 10, totalTokens: 80 });
+		});
+		expect(usage).toMatchObject({ input: 5, output: 10, cacheRead: 60, cacheWrite: 5, totalTokens: 80 });
 		expect(usage.cost).toEqual({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 });
 
 		expect(extractRateLimitResetMs({ status: "rejected", resetsAt: 1700000000 })).toBe(1700000000 * 1000);
@@ -821,9 +862,8 @@ describe("claude-code formatting, models, and SDK options", () => {
 			];
 
 			async function* iterate(): AsyncGenerator<SDKMessage> {
-				for await (const _ of params.prompt) {
-					// Drain user prompt once released.
-				}
+				// The input stays open for prompts sent while Claude works.
+				await params.prompt[Symbol.asyncIterator]().next();
 				for (const message of messages) yield message;
 			}
 
@@ -837,6 +877,8 @@ describe("claude-code formatting, models, and SDK options", () => {
 				interrupt: async () => {
 					interrupted = true;
 				},
+				setModel: async () => {},
+				applyFlagSettings: async () => {},
 				close: () => {},
 			});
 			return stub as unknown as Query;
@@ -854,26 +896,38 @@ describe("claude-code formatting, models, and SDK options", () => {
 		const handle = createClaudeCodeProviderHandle({ queryFn: fakeQuery });
 		const stream = createAssistantMessageEventStream();
 		const resumeAt = randomUUID();
-		await runClaudeSdkTurnIntoStream(
+		await runClaudeStep(
 			stream,
 			DEFAULT_CLAUDE_CODE_MODELS[1]!,
 			normalizeContext({ messages: [{ role: "user", content: "Hello", timestamp: Date.now() }] }),
 			{ reasoning: "high" },
 			{
 				queryFn: fakeQuery,
-				resolveSessionAction: () => ({
-					kind: "resume",
-					claudeSessionId: "00000000-0000-4000-8000-000000000123",
-					resumeSessionAt: resumeAt,
-					userText: "Hello",
-					images: [],
-					fallbackPromptText: "Hello",
-				}),
+				conversation: {
+					live: undefined,
+					askedCalls: new Set(),
+					canStay: false,
+					resolveSessionAction: () => ({
+						kind: "resume",
+						claudeSessionId: "00000000-0000-4000-8000-000000000123",
+						resumeSessionAt: resumeAt,
+						text: "Hello",
+						images: [],
+						fallbackText: "Hello",
+					}),
+					readNewPrompt: () => undefined,
+					onPermissionRequest: async () => ({ kind: "deny", message: "No." }),
+					onQuestions: async () => undefined,
+					replaceToolResult: async () => undefined,
+					onNotice: () => {},
+					onSelfTurn: () => {},
+					onAgents: () => {},
+					onTurnEnd: () => {},
+				},
 				onProbeResult: (result) => {
 					if (result.kind === "signed_in") handle.updateSupportedModels(result.models);
 				},
 			},
-			true,
 		);
 
 		const turnOpts = capturedOptions[1]!;
@@ -941,16 +995,15 @@ describe("claude-code end-to-end through @anthropic-ai/claude-agent-sdk and fake
 		session.dispose();
 	});
 
-	it("shows Claude Code tool activity compactly without ever executing Saturn tools", async () => {
+	it("makes each step of Claude Code a turn with its calls and results, without running a Saturn tool of the same name", async () => {
 		setupFakeClaude({ emitTools: true, reply: "Read package.json and ran tests." });
 		const cwd = createTempDir("saturn-cwd-");
-		const { ui, widgets } = createStubUI();
+		const { ui } = createStubUI();
 		const saturnToolSpy = vi.fn(async () => ({
 			content: [{ type: "text" as const, text: "should not run" }],
 			details: {},
 		}));
-
-		const { session, sessionManager } = await createClaudeSession({
+		const { session } = await createClaudeSession({
 			cwd,
 			ui,
 			mode: "rpc",
@@ -962,43 +1015,154 @@ describe("claude-code end-to-end through @anthropic-ai/claude-agent-sdk and fake
 					parameters: { type: "object", properties: { command: { type: "string" } } } as never,
 					execute: saturnToolSpy,
 				},
-				{
-					name: "Read",
-					label: "Read",
-					description: "Spy Read tool",
-					parameters: { type: "object", properties: { file_path: { type: "string" } } } as never,
-					execute: saturnToolSpy,
-				},
 			],
 		});
 
 		await session.prompt("Check tests");
 
-		// Saturn must never run Claude Code's tools.
 		expect(saturnToolSpy).not.toHaveBeenCalled();
+		const steps = session.messages.filter((message) => message.role !== "system").map(describeMessage);
+		expect(steps).toEqual([
+			"user: Check tests",
+			"assistant: Read(package.json) Bash(npm test)",
+			"Read ok: ",
+			"Bash failed: 1 test failed",
+			"assistant: Read package.json and ran tests.",
+		]);
+		session.dispose();
+	});
 
-		const assistant = session.messages.find((m): m is AssistantMessage => m.role === "assistant");
-		expect(assistant?.content.some((block) => block.type === "toolCall")).toBe(false);
+	it("passes on prompts written while Claude works, and turns it starts by itself", async () => {
+		const text = (value: string) => ({ type: "assistant", message: { content: [{ type: "text", text: value }] } });
+		const result = {
+			type: "result",
+			subtype: "success",
+			is_error: false,
+			result: "",
+			permission_denials: [],
+			usage: {},
+		};
+		const task = { type: "system", task_id: "a1", tool_use_id: "t1", description: "Review" };
+		const fake = setupFakeClaude({
+			mode: "script",
+			script: [
+				{
+					type: "assistant",
+					message: { content: [{ type: "tool_use", id: "t1", name: "Agent", input: { description: "Review" } }] },
+				},
+				{ ...task, subtype: "background_tasks_changed", tasks: [task] },
+				{ ...task, subtype: "task_started", task_type: "local_agent", is_backgrounded: true },
+				{
+					type: "user",
+					message: { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: "Started." }] },
+				},
+				"wait for user",
+				text("Noted."),
+				result,
+				50,
+				{ ...task, subtype: "task_notification", status: "completed", summary: "" },
+				{ ...task, subtype: "background_tasks_changed", tasks: [] },
+				text("The review is done."),
+				result,
+			],
+		});
+		const cwd = createTempDir("saturn-cwd-");
+		const { ui, agentLists } = createStubUI();
+		const { session } = await createClaudeSession({ cwd, ui, mode: "rpc" });
+		const steer = session.subscribe((event) => {
+			if (event.type === "tool_execution_start") void session.steer("Be brief");
+		});
 
-		// Live widget received updates and cleared at turn end.
-		const toolWidgetUpdates = widgets.filter((w) => w.key === "claude-code-tools");
-		expect(
-			toolWidgetUpdates.some(
-				(w) => Array.isArray(w.content) && w.content.some((line) => String(line).includes("Read package.json")),
-			),
-		).toBe(true);
-		expect(toolWidgetUpdates.at(-1)?.content).toBeUndefined();
+		await session.prompt("Review this");
+		steer();
+		await vi.waitFor(() => expect(session.messages.at(-1)).toMatchObject({ role: "assistant", stopReason: "stop" }));
+		await vi.waitFor(() =>
+			expect(session.messages.map(describeMessage).at(-1)).toBe("assistant: The review is done."),
+		);
 
-		// Completed tool summary is recorded in Saturn's history for later models.
-		const toolEntry = sessionManager
-			.getBranch()
-			.find((entry) => entry.type === "custom_message" && entry.customType === TOOLS_MESSAGE_TYPE);
-		expect(toolEntry).toBeDefined();
-		if (toolEntry?.type === "custom_message") {
-			expect(toolEntry.content).toContain("Read package.json (ok)");
-			expect(toolEntry.content).toContain("Bash npm test (failed)");
-		}
+		expect(session.messages.filter((message) => message.role !== "system").map(describeMessage)).toEqual([
+			"user: Review this",
+			"assistant: Agent(Review)",
+			"Agent ok: Started.",
+			"user: Be brief",
+			"assistant: Noted.",
+			`${WAKE_MESSAGE_TYPE}: Agent "Review" finished.`,
+			"assistant: The review is done.",
+		]);
+		expect(agentLists.at(-1)?.agents).toMatchObject([
+			{ id: "a1", title: "Review", status: "done", toolCallId: "t1" },
+		]);
+		expect(fake.readInvocations()).toHaveLength(1);
+		session.dispose();
+	});
 
+	it("shows a prompt that a hook refused, without retrying it, and goes on with the same Claude session", async () => {
+		const uuid = "00000000-0000-4000-8000-000000000101";
+		const fake = setupFakeClaude({ reply: "First.", assistantUuid: uuid });
+		const cwd = createTempDir("saturn-cwd-");
+		const { ui } = createStubUI();
+		const { session } = await createClaudeSession({ cwd, ui, mode: "rpc" });
+		await session.prompt("One");
+		const claudeSessionId = getFlagValue(fake.readInvocations()[0]!.args, "--session-id");
+
+		// The reason holds a word that Saturn would retry an API error for.
+		const reason = "The cache is cold: rate limit of 500";
+		const outcome = { kind: "dropped_by_hook", prompt_kept: false, reason };
+		fake.setScenario({
+			mode: "script",
+			script: [
+				{
+					type: "system",
+					subtype: "informational",
+					level: "warning",
+					content: reason,
+					prompt_submit_outcome: outcome,
+				},
+				{ type: "result", subtype: "success", is_error: false, result: reason, permission_denials: [], usage: {} },
+			],
+		});
+		await session.prompt("Two");
+		expect(session.messages.at(-1)).toMatchObject({ stopReason: "error", errorMessage: `Not sent: ${reason}` });
+
+		fake.setScenario({ reply: "Third." });
+		await session.prompt("Two again");
+		const invocations = fake.readInvocations();
+		expect(invocations).toHaveLength(3);
+		expect(getFlagValue(invocations[2]!.args, "--resume")).toBe(claudeSessionId);
+		expect(getFlagValue(invocations[2]!.args, "--resume-session-at")).toBe(uuid);
+		expect(invocations[2]!.stdinLines).toContainEqual(
+			expect.objectContaining({ message: { role: "user", content: "Two again" } }),
+		);
+		session.dispose();
+	});
+
+	it("asks the questions of Claude Code and its hooks, and returns the chosen answers", async () => {
+		const questions = [
+			{ question: "Send?", header: "Cache", options: [{ label: "Send anyway" }, { label: "Don't send" }] },
+			{ question: "Which?", multiSelect: true, options: [{ label: "A", description: "first" }, { label: "B" }] },
+		];
+		const request = {
+			subtype: "can_use_tool",
+			tool_name: "AskUserQuestion",
+			tool_use_id: "q1",
+			input: { questions },
+		};
+		const fake = setupFakeClaude({
+			mode: "script",
+			script: [
+				{ type: "control_request", request_id: "ask-1", request },
+				{ type: "result", subtype: "success", is_error: false, result: "Ok.", permission_denials: [], usage: {} },
+			],
+		});
+		const picks = ["Send anyway", "[ ] A: first", "[ ] B", "Done"];
+		const { ui } = createStubUI({ select: async () => picks.shift() });
+		const { session } = await createClaudeSession({ cwd: createTempDir("saturn-cwd-"), ui });
+		await session.prompt("Go");
+		const answer = JSON.parse(readFileSync(`${fake.logFile}.answers`, "utf8"));
+		expect(answer).toMatchObject({
+			behavior: "allow",
+			updatedInput: { answers: { "Send?": "Send anyway", "Which?": "A, B" } },
+		});
 		session.dispose();
 	});
 
@@ -1022,8 +1186,7 @@ describe("claude-code end-to-end through @anthropic-ai/claude-agent-sdk and fake
 		expect(promptTitle).toContain("Bash");
 		expect(promptTitle).toContain("git status");
 		expect(promptOptions).toEqual(["Allow", "Deny"]);
-		const assistant = session.messages.find((m): m is AssistantMessage => m.role === "assistant");
-		expect(assistant?.content.map((b) => (b.type === "text" ? b.text : "")).join("")).toContain("Permission granted");
+		expect(describeMessage(session.messages.at(-1)!)).toContain("Permission granted");
 
 		const controlReply = fake
 			.readInvocations()[0]!
@@ -1405,15 +1568,10 @@ describe("claude-code end-to-end through @anthropic-ai/claude-agent-sdk and fake
 		await session.setModel(otherModel);
 		await session.prompt("Summarize what Claude did");
 		const lastOtherContext = otherSeenContexts.at(-1)!;
-		const flattened = lastOtherContext.messages
-			.map((m) =>
-				typeof m.content === "string"
-					? m.content
-					: m.content.map((b) => (b.type === "text" ? b.text : "")).join(" "),
-			)
-			.join("\n");
-		expect(flattened).toContain("Claude checked package.json.");
-		expect(flattened).toContain("Read package.json (ok)");
+		const seen = lastOtherContext.messages.map(describeMessage);
+		expect(seen).toContain("assistant: Claude checked package.json.");
+		expect(seen).toContain("assistant: Read(package.json) Bash(npm test)");
+		expect(seen).toContain("Bash failed: 1 test failed");
 
 		// Turn 5: switch back to Claude Code -> must NOT resume claudeSid1 because other-provider ran in between.
 		await session.setModel(claudeModel);

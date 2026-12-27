@@ -680,8 +680,11 @@ type ExecutedToolCallOutcome = {
 
 type FinalizedToolCallOutcome = AgentToolCallOutcome;
 
-/** The `beforeToolCall` and `afterToolCall` hooks of {@link AgentLoopConfig}, and its `missingToolError`. */
-export type ToolCallHooks = Pick<AgentLoopConfig, "beforeToolCall" | "afterToolCall" | "missingToolError">;
+/** The hooks of {@link AgentLoopConfig} around one tool call. */
+export type ToolCallHooks = Pick<
+	AgentLoopConfig,
+	"beforeToolCall" | "afterToolCall" | "missingToolError" | "providerTool"
+>;
 
 type ToolUpdateSink = (partialResult: AgentToolResult<any>) => Promise<void> | void;
 
@@ -722,6 +725,8 @@ async function prepareToolCall(
 			isError: true,
 		};
 	}
+	const providerTool = config.providerTool?.(toolCall);
+	if (providerTool) return { kind: "prepared", toolCall, tool: providerTool, args: toolCall.arguments };
 	const tool = tools.find((t) => t.name === toolCall.name);
 	if (!tool) {
 		return {

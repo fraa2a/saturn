@@ -1,29 +1,11 @@
-/** A unified diff with the line numbers of both sides. */
+/** Reads a unified diff for the view of its lines. */
 
-interface DiffLine {
-	kind: "added" | "removed" | "context" | "hunk";
-	before?: number;
-	after?: number;
-	text: string;
-}
+import { useMemo } from "react";
+import { CodeDiff, type DiffLine } from "./elements/code-diff.tsx";
 
-export function DiffView({ patch }: { patch: string }) {
-	return (
-		<div className="diff">
-			<table>
-				<tbody>
-					{parsePatch(patch).map((line, index) => (
-						// biome-ignore lint/suspicious/noArrayIndexKey: lines have no other identity
-						<tr key={index} data-kind={line.kind}>
-							<td>{line.before}</td>
-							<td>{line.after}</td>
-							<td>{line.text}</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</div>
-	);
+export function DiffView({ patch, className }: { patch: string; className?: string }) {
+	const lines = useMemo(() => parsePatch(patch), [patch]);
+	return <CodeDiff lines={lines} className={className} />;
 }
 
 function parsePatch(patch: string): DiffLine[] {

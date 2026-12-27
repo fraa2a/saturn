@@ -1,14 +1,20 @@
-import { ExternalLink, RefreshCw } from "lucide-react";
 import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChangedFile, WorkspaceChanges } from "../../shared/api.ts";
 import { request } from "../lib/shell.ts";
-import { attempt, useApp } from "../state/app.ts";
-import { type Conversation, stripAnsi } from "../state/conversation.ts";
+import { attempt, currentTab, useApp } from "../state/app.ts";
+import { type Conversation, textOfOutput } from "../state/conversation.ts";
 import { type Block, groupTurns, type Step } from "../state/turns.ts";
+import { AgentsPanel } from "./AgentsPanel.tsx";
 import { HighlightedCode } from "./CodeBlock.tsx";
 import { DiffView } from "./DiffView.tsx";
+import { ChangeCount } from "./elements/code-diff.tsx";
+import { CopyButton } from "./elements/message-actions.tsx";
+import { cn, field } from "./elements/surfaces.tsx";
+import { TerminalBlock, TerminalOutput } from "./elements/terminal-block.tsx";
+import { StepLabel } from "./elements/tool-timeline.tsx";
+import { Icon } from "./Icon.tsx";
 import { Markdown } from "./Markdown.tsx";
-import { CopyButton, StepLine } from "./TurnView.tsx";
+import { describeStep } from "./TurnView.tsx";
 
 const WIDTH = "saturn.panel";
 const MIN_WIDTH = 320;
@@ -16,14 +22,13 @@ const MIN_WIDTH = 320;
 const MIN_STAGE = 420;
 
 export function SidePanel({ conversation }: { conversation: Conversation }) {
-	const tabs = useApp((state) => state.tabs[conversation.key]);
-	const tab = tabs?.list[tabs.active];
+	const tab = useApp((state) => currentTab(state, conversation));
 	return (
 		<aside className="panel" aria-label="Side panel">
 			<ResizeHandle />
-			{tab?.kind === "changes" && <Changes conversation={conversation} />}
-			{tab?.kind === "work" && <WorkDetails conversation={conversation} workId={tab.workId} stepId={tab.stepId} />}
-			{!tab && <p className="panel-empty">Open a step of the work or the changes to see them here.</p>}
+			{tab.kind === "agents" && <AgentsPanel conversation={conversation} agentId={tab.agentId} />}
+			{tab.kind === "changes" && <Changes conversation={conversation} />}
+			{tab.kind === "work" && <WorkDetails conversation={conversation} workId={tab.workId} stepId={tab.stepId} />}
 		</aside>
 	);
 }
@@ -65,7 +70,8 @@ function ResizeHandle() {
 
 interface WorkDetailsProps {
 	conversation: Conversation;
-	workId: string;
+	/** Without one, the latest. */
+	workId?: string;
 	stepId?: string;
 }
 
@@ -74,19 +80,29 @@ function WorkDetails({ conversation, workId, stepId }: WorkDetailsProps) {
 		() =>
 			groupTurns(conversation)
 				.flatMap((turn) => turn.blocks)
-				.find((block): block is Extract<Block, { kind: "work" }> => block.kind === "work" && block.id === workId),
+				.findLast(
+					(block): block is Extract<Block, { kind: "work" }> =>
+						block.kind === "work" && (workId === undefined || block.id === workId),
+				),
 		[conversation, workId],
 	);
 	useEffect(() => {
 		if (stepId) document.getElementById(`step-${stepId}`)?.scrollIntoView({ block: "start" });
 	}, [stepId]);
-	if (!work) return <p className="panel-empty">These steps are no longer in the conversation.</p>;
+	if (!work) {
+		const text = workId ? "These steps are no longer in the conversation." : "The agent has not used any tool yet.";
+		return <p className="panel-empty">{text}</p>;
+	}
 	return (
 		<div className="panel-scroll">
 			{work.steps.map((step) => (
 				<section className="step" key={step.id} id={`step-${step.id}`} data-current={step.id === stepId}>
 					<header>
-						<StepLine step={step} cwd={conversation.cwd} />
+						<span className="flex min-w-0 items-center gap-2 text-[13.5px]">
+							<StepLabel
+								step={{ ...describeStep(step, conversation.cwd), ...(isShell(step) && { target: undefined }) }}
+							/>
+						</span>
 						<CopyButton text={textOf(step)} label="Copy output" />
 					</header>
 					<StepBody step={step} />
@@ -96,26 +112,42 @@ function WorkDetails({ conversation, workId, stepId }: WorkDetailsProps) {
 	);
 }
 
+/** Its command is written in full under its label. */
+function isShell(step: Step): boolean {
+	return step.kind === "command" || (step.kind === "tool" && typeof step.args.command === "string");
+}
+
 function StepBody({ step }: { step: Step }) {
 	if (step.kind === "thought") return <Markdown text={step.text} />;
 	if (step.kind === "command") {
 		return (
-			<>
-				<Command text={step.command} />
-				<Output text={step.output} />
-			</>
+			<TerminalBlock
+				command={<HighlightedCode code={step.command} language="bash" />}
+				output={step.output}
+				state={step.exitCode ? "failed" : "done"}
+				exitCode={step.exitCode}
+			/>
 		);
 	}
-	const { name, args, output } = step;
+	const { name, args, output, state } = step;
+	if (typeof args.command === "string") {
+		return (
+			<TerminalBlock
+				command={<HighlightedCode code={args.command} language="bash" />}
+				output={textOf(step)}
+				state={state}
+			/>
+		);
+	}
 	const patch = (output?.details as { patch?: unknown } | undefined)?.patch;
 	const images = output?.content.filter((part) => part.type === "image") ?? [];
 	return (
 		<>
 			<ToolInput name={name} args={args} />
-			{typeof patch === "string" && step.state === "done" ? (
-				<DiffView patch={patch} />
+			{typeof patch === "string" && state === "done" ? (
+				<DiffView patch={patch} className={cn(field, "mt-1.5 max-h-130 rounded-2xl")} />
 			) : (
-				<Output text={textOf(step)} isFailed={step.state === "failed"} />
+				<Output text={textOf(step)} isFailed={state === "failed"} />
 			)}
 			{images.map((image) => (
 				<img
@@ -129,25 +161,30 @@ function StepBody({ step }: { step: Step }) {
 	);
 }
 
+const INPUT = cn(
+	field,
+	"mt-1.5 max-h-115 select-text overflow-auto whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 font-mono text-[12.5px] leading-relaxed wrap-anywhere",
+);
+
 /** Tools whose label already says all their input. */
-const PLAIN_TOOLS = new Set(["read", "edit", "ls", "find", "grep"]);
+const PLAIN_TOOLS = new Set(["read", "edit", "multiedit", "ls", "find", "glob", "grep"]);
 
 function ToolInput({ name, args }: { name: string; args: Record<string, unknown> }) {
-	if (typeof args.command === "string") return <Command text={args.command} />;
-	if (name === "write" && typeof args.content === "string") {
-		const language = typeof args.path === "string" ? args.path.split(".").at(-1) : undefined;
+	const path = args.path ?? args.file_path;
+	if (name.toLowerCase() === "write" && typeof args.content === "string") {
+		const language = typeof path === "string" ? path.split(".").at(-1) : undefined;
 		return (
-			<pre className="output">
+			<pre className={INPUT}>
 				<HighlightedCode code={args.content} language={language} />
 			</pre>
 		);
 	}
-	if (PLAIN_TOOLS.has(name) || Object.keys(args).length === 0) return null;
+	if (PLAIN_TOOLS.has(name.toLowerCase()) || Object.keys(args).length === 0) return null;
 	// A script reads better as code than inside JSON.
 	const [only] = Object.values(args);
 	const isScript = Object.keys(args).length === 1 && typeof only === "string";
 	return (
-		<pre className="output input">
+		<pre className={INPUT}>
 			<HighlightedCode
 				code={isScript ? String(only) : JSON.stringify(args, null, 2)}
 				language={isScript ? "javascript" : "json"}
@@ -156,30 +193,20 @@ function ToolInput({ name, args }: { name: string; args: Record<string, unknown>
 	);
 }
 
-function Command({ text }: { text: string }) {
-	return (
-		<pre className="output input">
-			<HighlightedCode code={text} language="bash" />
-		</pre>
-	);
-}
-
-function Output({ text, isFailed = false }: { text: string; isFailed?: boolean }) {
+function Output({ text, isFailed }: { text: string; isFailed: boolean }) {
 	if (!text.trim()) return null;
 	return (
-		<pre className="output" data-failed={isFailed}>
-			{stripAnsi(text)}
-		</pre>
+		<TerminalOutput
+			text={text}
+			className={cn(field, "mt-1.5 rounded-2xl font-mono text-[12.5px] leading-relaxed", isFailed && "text-red-400")}
+		/>
 	);
 }
 
 function textOf(step: Step): string {
 	if (step.kind === "thought") return step.text;
 	if (step.kind === "command") return step.output;
-	return (step.output?.content ?? [])
-		.filter((part) => part.type === "text")
-		.map((part) => part.text)
-		.join("\n");
+	return step.output ? textOfOutput(step.output) : "";
 }
 
 // Uncommitted changes
@@ -228,7 +255,7 @@ function Changes({ conversation: { cwd, items } }: { conversation: Conversation 
 					deletions={files.reduce((sum, file) => sum + file.deletions, 0)}
 				/>
 				<button type="button" className="icon-button" title="Read again" aria-label="Read again" onClick={read}>
-					<RefreshCw size={14} />
+					<Icon name="refresh" size={14} />
 				</button>
 			</header>
 			{!shown && <p className="panel-empty">No uncommitted changes.</p>}
@@ -264,13 +291,13 @@ function Changes({ conversation: { cwd, items } }: { conversation: Conversation 
 								aria-label="Open file"
 								onClick={() => void attempt(request("openPath", `${root}/${shown.path}`))}
 							>
-								<ExternalLink size={14} />
+								<Icon name="external-link" size={14} />
 							</button>
 						)}
 					</div>
 					<div className="panel-scroll" key={shown.path}>
 						{shown.patch ? (
-							<DiffView patch={shown.patch} />
+							<DiffView patch={shown.patch} className="overflow-visible" />
 						) : (
 							<p className="panel-empty">No text to compare: the file is empty, very large or not text.</p>
 						)}
@@ -278,14 +305,5 @@ function Changes({ conversation: { cwd, items } }: { conversation: Conversation 
 				</>
 			)}
 		</div>
-	);
-}
-
-function ChangeCount({ additions, deletions }: { additions: number; deletions: number }) {
-	return (
-		<span className="change-count">
-			{additions > 0 && <ins>+{additions}</ins>}
-			{deletions > 0 && <del>-{deletions}</del>}
-		</span>
 	);
 }

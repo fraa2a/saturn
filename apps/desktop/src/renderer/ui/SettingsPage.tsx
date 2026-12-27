@@ -1,11 +1,13 @@
-import { FolderOpen, LogOut, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { Account, Preferences, SignInStep } from "../../shared/api.ts";
 import { request } from "../lib/shell.ts";
 import { attempt, clearSignIn, messageOf, restartIdleAgents, toast, useApp } from "../state/app.ts";
 import { Dialog } from "./Dialog.tsx";
+import { CopyButton } from "./elements/message-actions.tsx";
+import { OptionList } from "./elements/option-list.tsx";
+import { Segmented } from "./elements/segmented.tsx";
+import { Icon } from "./Icon.tsx";
 import { TextForm } from "./QuestionDialog.tsx";
-import { CopyButton } from "./TurnView.tsx";
 
 /** Shown before a search: the providers most people have. */
 const COMMON = new Set([
@@ -38,7 +40,8 @@ export function SettingsPage() {
 						<div>
 							<h3>Saturn {info?.version}</h3>
 							<p>
-								Built on Pi {info?.agentVersion}. Conversations, accounts and settings are shared with the terminal.
+								Built on Pi {info?.agentVersion}. Conversations, accounts and settings are shared with the
+								terminal.
 							</p>
 						</div>
 						{info && (
@@ -47,7 +50,7 @@ export function SettingsPage() {
 								className="button"
 								onClick={() => void attempt(request("openPath", info.dataFolder))}
 							>
-								<FolderOpen size={15} />
+								<Icon name="folder-open" size={15} />
 								Open data folder
 							</button>
 						)}
@@ -99,7 +102,7 @@ function Accounts() {
 			<div className="section-head">
 				<h2>Providers</h2>
 				<label className="search-field">
-					<Search size={14} />
+					<Icon name="search" size={14} />
 					<input
 						type="search"
 						placeholder={accounts ? `Search all ${accounts.length}` : "Search"}
@@ -124,7 +127,7 @@ function Accounts() {
 					</div>
 					{account.connected && account.connected !== "environment" ? (
 						<button type="button" className="button" onClick={() => void signOut(account)}>
-							<LogOut size={15} />
+							<Icon name="logout" size={15} />
 							Sign out
 						</button>
 					) : (
@@ -172,14 +175,7 @@ function SignInDialog({ account }: { account: Account }) {
 			{question?.kind === "choose" && (
 				<>
 					<p className="dialog-text">{question.message}</p>
-					<div className="choices">
-						{question.options.map(({ id, label, description }) => (
-							<button type="button" key={id} onClick={() => answer(question.id, id)}>
-								{label}
-								{description && <small>{description}</small>}
-							</button>
-						))}
-					</div>
+					<OptionList key={question.id} options={question.options} onPick={(id) => answer(question.id, id)} />
 				</>
 			)}
 			{question?.kind === "ask" ? (
@@ -282,25 +278,19 @@ function Behaviour() {
 					onChange={(event) => change({ autoRetry: event.target.checked })}
 				/>
 			</label>
-			<fieldset className="setting">
+			<div className="setting">
 				<div>
 					<h3>Trust new folders</h3>
 					<p>Whether to load settings, skills and extensions that come with a folder.</p>
 				</div>
-				<div className="segments">
-					{TRUST.map(({ value, label }) => (
-						<label key={value}>
-							<input
-								type="radio"
-								name="trust"
-								checked={preferences.projectTrust === value}
-								onChange={() => change({ projectTrust: value })}
-							/>
-							<span>{label}</span>
-						</label>
-					))}
-				</div>
-			</fieldset>
+				<Segmented
+					label="Trust new folders"
+					options={TRUST}
+					value={preferences.projectTrust}
+					onSelect={(projectTrust) => change({ projectTrust })}
+					className="min-w-52 shrink-0"
+				/>
+			</div>
 		</section>
 	);
 }

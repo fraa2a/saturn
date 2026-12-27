@@ -1,5 +1,4 @@
-import { Blocks, FolderOpen, MessageSquare, Plus, Settings } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useId, useState } from "react";
+import { useState } from "react";
 import type { ConversationSummary } from "../../shared/api.ts";
 import { folderName, formatAge } from "../lib/format.ts";
 import {
@@ -13,6 +12,8 @@ import {
 	useApp,
 } from "../state/app.ts";
 import { Dialog } from "./Dialog.tsx";
+import { CommandPalette, type PaletteEntry } from "./elements/command-palette.tsx";
+import { Icon } from "./Icon.tsx";
 import { TextForm } from "./QuestionDialog.tsx";
 import { openFolder } from "./TitleBar.tsx";
 
@@ -76,85 +77,60 @@ export function Overlays() {
 	}
 }
 
-interface Result {
-	id: string;
-	icon: ReactNode;
-	title: string;
-	detail?: string;
+interface Result extends PaletteEntry {
 	open: () => void;
 }
 
 const MAX_RESULTS = 30;
 
 const ACTIONS: Result[] = [
-	{ id: "new", icon: <Plus size={15} />, title: "New conversation", open: newConversation },
-	{ id: "folder", icon: <FolderOpen size={15} />, title: "Open folder", open: () => void openFolder() },
-	{ id: "plugins", icon: <Blocks size={15} />, title: "Plugins", open: () => show({ kind: "plugins" }) },
-	{ id: "settings", icon: <Settings size={15} />, title: "Settings", open: () => show({ kind: "settings" }) },
+	{
+		id: "new",
+		icon: <Icon name="plus" />,
+		label: "New conversation",
+		detail: "Ctrl N",
+		group: "Go to",
+		open: newConversation,
+	},
+	{
+		id: "folder",
+		icon: <Icon name="folder-open" />,
+		label: "Open folder",
+		group: "Go to",
+		open: () => void openFolder(),
+	},
+	{
+		id: "plugins",
+		icon: <Icon name="package" />,
+		label: "Plugins",
+		group: "Go to",
+		open: () => show({ kind: "plugins" }),
+	},
+	{
+		id: "settings",
+		icon: <Icon name="cog" />,
+		label: "Settings",
+		detail: "Ctrl ,",
+		group: "Go to",
+		open: () => show({ kind: "settings" }),
+	},
 ];
 
 function SearchDialog({ onClose }: { onClose: () => void }) {
 	const saved = useApp((state) => state.saved);
 	const [query, setQuery] = useState("");
-	const [selected, setSelected] = useState(0);
-	const listId = useId();
-	const results = search(saved ?? [], query);
-	const active = Math.min(selected, results.length - 1);
-
-	useEffect(() => {
-		document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
-	}, [active, listId]);
-
-	const open = (result: Result) => {
-		onClose();
-		result.open();
-	};
-	const pressKey = (event: KeyboardEvent) => {
-		const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-		if (step && results.length > 0) {
-			event.preventDefault();
-			setSelected((active + step + results.length) % results.length);
-		} else if (event.key === "Enter" && results[active]) {
-			event.preventDefault();
-			open(results[active]);
-		}
-	};
 	return (
-		<Dialog title="Search" className="search-dialog" onClose={onClose}>
-			<input
-				className="search-input"
-				autoFocus
+		<Dialog title="Search" isBare className="search-dialog" onClose={onClose}>
+			<CommandPalette
+				entries={search(saved ?? [], query)}
+				query={query}
 				placeholder="Search conversations"
-				aria-label="Search conversations"
-				role="combobox"
-				aria-expanded="true"
-				aria-controls={listId}
-				aria-activedescendant={results.length > 0 ? `${listId}-${active}` : undefined}
-				value={query}
-				onChange={(event) => {
-					setQuery(event.target.value);
-					setSelected(0);
+				onQueryChange={setQuery}
+				onRun={(result) => {
+					onClose();
+					result.open();
 				}}
-				onKeyDown={pressKey}
 			/>
-			<div id={listId} className="search-results" role="listbox" aria-label="Results">
-				{results.length === 0 && <p>Nothing matches "{query}".</p>}
-				{results.map((result, index) => (
-					// biome-ignore lint/a11y/useFocusableInteractive: the focus stays in the search field
-					// biome-ignore lint/a11y/useKeyWithClickEvents: the search field handles the keys
-					<div
-						key={result.id}
-						id={`${listId}-${index}`}
-						role="option"
-						aria-selected={index === active}
-						onClick={() => open(result)}
-					>
-						{result.icon}
-						<span>{result.title}</span>
-						{result.detail && <small>{result.detail}</small>}
-					</div>
-				))}
-			</div>
 		</Dialog>
 	);
 }
@@ -169,12 +145,13 @@ function search(saved: ConversationSummary[], query: string): Result[] {
 	const conversations = [...inTitle, ...elsewhere].slice(0, MAX_RESULTS).map(
 		({ path, title, cwd, modified }): Result => ({
 			id: path,
-			icon: <MessageSquare size={15} />,
-			title,
+			icon: <Icon name="chat" />,
+			label: title,
+			group: "Conversations",
 			detail: `${folderName(cwd)}, ${formatAge(modified, now)}`,
 			open: () => void openSaved(path),
 		}),
 	);
-	const actions = ACTIONS.filter(({ title }) => holdsAll(title));
+	const actions = ACTIONS.filter(({ label }) => holdsAll(label));
 	return words.length > 0 ? [...conversations, ...actions] : [...actions, ...conversations];
 }

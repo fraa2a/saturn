@@ -19,15 +19,20 @@ export type Step =
 export type Block =
 	| { kind: "text"; id: string; text: string }
 	| { kind: "work"; id: string; steps: Step[]; startedAt: number; endedAt: number }
-	| { kind: "notice"; id: string; tone: "info" | "error"; text: string; detail?: string };
+	| { kind: "notice"; id: string; tone: "info" | "error"; text: string; detail?: string }
+	/** The prompt did not reach the model: a hook of Claude Code refused it. */
+	| { kind: "refused"; id: string; reason: string };
 
 export interface Turn {
 	id: string;
-	user?: { entryId?: string; skills: string[]; text: string; images: ImageContent[] };
+	user?: { entryId?: string; skills: string[]; text: string; images: ImageContent[]; sentAt: number };
 	blocks: Block[];
 	/** Time of the last message. */
 	endedAt: number;
 }
+
+/** Opens the error of a prompt that was not sent. */
+const REFUSED = "Not sent: ";
 
 /** Turns that are over, by their first item: only the last one changes while the agent works. */
 const finished = new WeakMap<Item, { length: number; turn: Turn }>();
@@ -48,7 +53,7 @@ export function groupTurns(conversation: Conversation): Turn[] {
 		return turn;
 	});
 	if (sending) {
-		const user = { skills: [], text: sending.text, images: sending.images };
+		const user = { skills: [], text: sending.text, images: sending.images, sentAt: Date.now() };
 		turns.push({ id: `turn-${items.length}`, user, blocks: [], endedAt: Date.now() });
 	}
 	return turns.filter((turn) => turn.user || turn.blocks.length > 0);
@@ -94,7 +99,7 @@ function buildTurn(id: string, items: Item[], live?: Conversation): Turn {
 		switch (message.role) {
 			case "user": {
 				const { text, images } = splitContent(message.content);
-				turn.user = { entryId, ...splitSkills(text), images };
+				turn.user = { entryId, ...splitSkills(text), images, sentAt: message.timestamp };
 				break;
 			}
 			case "assistant":
@@ -103,7 +108,11 @@ function buildTurn(id: string, items: Item[], live?: Conversation): Turn {
 					turn.blocks.push({ kind: "notice", id: `${messageId}-end`, tone: "info", text: "Stopped" });
 				} else if (message.stopReason === "error") {
 					const text = message.errorMessage ?? "The model failed.";
-					turn.blocks.push({ kind: "notice", id: `${messageId}-end`, tone: "error", text });
+					turn.blocks.push(
+						text.startsWith(REFUSED)
+							? { kind: "refused", id: `${messageId}-end`, reason: text.slice(REFUSED.length) }
+							: { kind: "notice", id: `${messageId}-end`, tone: "error", text },
+					);
 				}
 				break;
 			case "toolResult": {

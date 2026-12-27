@@ -14,7 +14,7 @@ import {
 import { findClaudeExecutable } from "./process.ts";
 import { formatClaudeError, mergeSupportedModels } from "./protocol.ts";
 import { loadClaudeCodeSdkRunner } from "./sdk-runner.lazy.ts";
-import type { ClaudeQueryFn, ClaudeTurnCallbacks } from "./sdk-runner.ts";
+import type { ClaudeQueryFn, ClaudeRequestContext } from "./sdk-runner.ts";
 
 export const CLAUDE_CODE_PROVIDER_ID = "claude-code";
 export const CLAUDE_CODE_PROVIDER_NAME = "Claude Code";
@@ -76,10 +76,8 @@ export interface ClaudeCodeProviderHooks {
 	verifySignInOnCheck?: boolean;
 	/** Optional SDK query override for unit tests. */
 	queryFn?: ClaudeQueryFn;
-	/** Returns whether a request belongs to the active main conversation session (vs compaction/summary). */
-	isMainSessionRequest?: (options: SimpleStreamOptions | undefined) => boolean;
-	/** Runtime callbacks provided by the extension (session linking, live tool widget, permission dialog). */
-	getCallbacks?: () => ClaudeTurnCallbacks;
+	/** What the extension gives to a request: with a conversation for its turns, without for compaction and the like. */
+	getContext?: (options: SimpleStreamOptions | undefined) => ClaudeRequestContext;
 	/** Called when `supportedModels()` expands or refines the available Claude Code models. */
 	onModelsChanged?: () => void;
 }
@@ -131,24 +129,19 @@ export function createClaudeCodeProviderHandle(hooks: ClaudeCodeProviderHooks = 
 
 	const runStream = (model: Model<"claude-code">, context: TranscriptContext, options?: SimpleStreamOptions) => {
 		const stream = createAssistantMessageEventStream();
-		const callbacks = hooks.getCallbacks?.() ?? {};
-		const isMainSessionTurn = hooks.isMainSessionRequest ? hooks.isMainSessionRequest(options) : false;
-		const mergedCallbacks: ClaudeTurnCallbacks = {
-			...callbacks,
-			...(hooks.queryFn && !callbacks.queryFn ? { queryFn: hooks.queryFn } : {}),
+		const given = hooks.getContext?.(options) ?? {};
+		const requestContext: ClaudeRequestContext = {
+			...given,
+			queryFn: given.queryFn ?? hooks.queryFn,
 			onProbeResult: (result) => {
-				if (result.kind === "signed_in" || result.kind === "signed_out") {
-					updateSupportedModels(result.models);
-				}
-				callbacks.onProbeResult?.(result);
+				if (result.kind === "signed_in" || result.kind === "signed_out") updateSupportedModels(result.models);
+				given.onProbeResult?.(result);
 			},
 		};
 
 		// Load @anthropic-ai/claude-agent-sdk lazily only when a Claude Code turn actually runs.
 		void loadClaudeCodeSdkRunner()
-			.then(({ runClaudeSdkTurnIntoStream }) =>
-				runClaudeSdkTurnIntoStream(stream, model, context, options, mergedCallbacks, isMainSessionTurn),
-			)
+			.then(({ runClaudeStep }) => runClaudeStep(stream, model, context, options, requestContext))
 			.catch((error) => {
 				const message = error instanceof Error ? error.message : String(error);
 				stream.push({

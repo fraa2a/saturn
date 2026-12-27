@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type {
+	AgentActivity,
 	BeforeAgentStartEvent,
 	ExtensionAPI,
 	ExtensionCommandContext,
@@ -19,7 +20,7 @@ import { groupAgents } from "../src/extensions/agentmesh/format.ts";
 import agentmeshExtension from "../src/extensions/agentmesh/index.ts";
 import { INSTALL_URL } from "../src/extensions/agentmesh/list.ts";
 import type { FeedAgent, FeedRun } from "../src/extensions/agentmesh/protocol.ts";
-import { detectAttachedRunId } from "../src/extensions/agentmesh/status.ts";
+import { detectRunId } from "../src/extensions/agentmesh/status.ts";
 import {
 	type EndedAgent,
 	formatWakeNotice,
@@ -100,10 +101,12 @@ afterEach(() => {
 });
 
 describe("led-run detection and open-run ordering", () => {
-	it("extracts explicit run ids from run attach and places open runs ahead of closed runs", () => {
-		expect(detectAttachedRunId("agentmesh run attach r-99")).toBe("r-99");
-		expect(detectAttachedRunId("agentmesh run attach --latest")).toBeNull();
-		expect(detectAttachedRunId("agentmesh run start --title Work")).toBeNull();
+	it("finds the run of a command and places open runs ahead of closed runs", () => {
+		expect(detectRunId("agentmesh run attach r-99", "")).toBe("r-99");
+		expect(detectRunId("agentmesh run attach --latest", "")).toBeUndefined();
+		expect(detectRunId("agentmesh agent start --title Tests --run t-7 --prompt-file p.md", "s-1")).toBe("t-7");
+		const printed = "run t-39a09c in saturn (D:\\saturn), orchestrator s-1\nnext: agentmesh plan set --task t-39a09c";
+		expect(detectRunId("agentmesh run start --title Work", printed)).toBe("t-39a09c");
 
 		const groups = groupAgents(
 			[makeRun({ id: "r-done", status: "done" }), makeRun({ id: "r-open", status: "open" })],
@@ -271,6 +274,7 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 			registerMessageRenderer(customType: string, renderer: MessageRenderer) {
 				renderers.set(customType, renderer);
 			},
+			appendEntry() {},
 			sendMessage(message: unknown, opts?: unknown) {
 				sentMessages.push({ message, options: opts });
 			},
@@ -298,6 +302,7 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 	function createCommandCtx(overrides?: Partial<ExtensionCommandContext>) {
 		const notifications: Array<{ message: string; type?: string }> = [];
 		const customMock = vi.fn().mockResolvedValue(undefined);
+		const agentLists: Array<readonly AgentActivity[]> = [];
 		const ctx = {
 			hasUI: true,
 			cwd: process.cwd(),
@@ -305,11 +310,12 @@ describe("agentmeshExtension wiring for /agentmesh, wake delivery, and system pr
 			ui: {
 				notify: (message: string, type?: string) => notifications.push({ message, type }),
 				setWidget: vi.fn(),
+				setAgents: (_source: string, list: readonly AgentActivity[]) => agentLists.push(list),
 				custom: customMock,
 			},
 			...overrides,
 		} as unknown as ExtensionCommandContext;
-		return { ctx, notifications, customMock };
+		return { ctx, notifications, customMock, agentLists };
 	}
 
 	it("hands /agentmesh <request> to $agentmesh, reports missing skill/CLI in one line, and opens panel without args", async () => {
@@ -449,7 +455,7 @@ if (args[0] === "feed") {
 		tempCleanups.push(fake.cleanup);
 
 		const h = createHarness({ hasSkill: true });
-		const { ctx } = createCommandCtx();
+		const { ctx, agentLists } = createCommandCtx();
 
 		const runBeforeStart = () => {
 			const opts = normalizeBuildSystemPromptOptions({ cwd: "/tmp" });
@@ -471,7 +477,8 @@ if (args[0] === "feed") {
 		const startEvent = {
 			type: "tool_result",
 			toolCallId: "tc-1",
-			toolName: "bash",
+			// As Claude Code calls it.
+			toolName: "Bash",
 			input: { command: "agentmesh run attach r-1" },
 			content: [],
 			isError: false,
@@ -496,6 +503,11 @@ if (args[0] === "feed") {
 		expect(sent.message.content).not.toContain("Old task");
 		expect(sent.message.content).not.toContain("UNTRUSTED_ACTIVITY");
 		expect(sent.message.content).not.toContain("UNTRUSTED_ERROR");
+		expect(agentLists.at(-1)?.map((agent) => `${agent.title} ${agent.status}`)).toEqual([
+			"Old task done",
+			"Build done",
+			"Test failed",
+		]);
 
 		// After `agentmesh run end` succeeds: system prompt note is gone again.
 		const endEvent = {

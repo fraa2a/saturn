@@ -6,10 +6,12 @@ interface DialogProps {
 	title: string;
 	onClose: () => void;
 	className?: string;
+	/** The content reaches the edges and shows the title itself. */
+	isBare?: boolean;
 	children: ReactNode;
 }
 
-export function Dialog({ title, onClose, className = "", children }: DialogProps) {
+export function Dialog({ title, onClose, className = "", isBare, children }: DialogProps) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const titleId = useId();
 	useEffect(() => {
@@ -21,6 +23,7 @@ export function Dialog({ title, onClose, className = "", children }: DialogProps
 		<dialog
 			ref={dialog}
 			className={`dialog ${className}`}
+			data-bare={isBare}
 			closedby="any"
 			aria-labelledby={titleId}
 			onCancel={(event) => {
@@ -29,7 +32,9 @@ export function Dialog({ title, onClose, className = "", children }: DialogProps
 				onClose();
 			}}
 		>
-			<h2 id={titleId}>{title}</h2>
+			<h2 id={titleId} className={isBare ? "sr-only" : undefined}>
+				{title}
+			</h2>
 			{children}
 		</dialog>
 	);

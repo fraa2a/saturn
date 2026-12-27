@@ -1,7 +1,7 @@
 /** A popup menu of commands on the browser's own popover, anchored to its button. */
 
-import { Check } from "lucide-react";
 import { type ReactNode, useId, useRef, useState } from "react";
+import { Icon } from "./Icon.tsx";
 
 interface MenuProps {
 	/** Name of the button for a screen reader and its tooltip. */
@@ -100,7 +100,7 @@ export function MenuItem({ icon, hint, checked, danger, disabled, onSelect, chil
 			onClick={onSelect}
 			{...choice}
 		>
-			<span className="menu-icon">{checked ? <Check size={15} /> : icon}</span>
+			<span className="menu-icon">{checked ? <Icon name="check" size={15} /> : icon}</span>
 			<span className="menu-text">{children}</span>
 			{hint && (
 				<span className="menu-hint" aria-hidden="true">

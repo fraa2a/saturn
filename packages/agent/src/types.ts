@@ -346,6 +346,13 @@ export interface AgentLoopConfig extends SimpleStreamOptions {
 	 * The hooks do not run for the call.
 	 */
 	missingToolError?: (toolCall: AgentToolCall) => string | undefined;
+
+	/**
+	 * The tool behind a call that the provider runs itself, as Claude Code does with its own tools: `execute()` waits for
+	 * the provider's result. Asked before `context.tools`, so a tool of the same name never runs the call again. The call
+	 * is already under way, so its arguments are not validated and `beforeToolCall` does not run.
+	 */
+	providerTool?: (toolCall: AgentToolCall) => AgentTool<any> | undefined;
 }
 
 /**

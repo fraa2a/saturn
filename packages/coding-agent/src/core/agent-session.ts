@@ -744,6 +744,7 @@ export class AgentSession {
 		this.agent.beforeToolCall = (context) => this._beforeToolCall(context);
 		this.agent.afterToolCall = (context) => this._afterToolCall(context);
 		this.agent.missingToolError = (toolCall) => this._directCallError(toolCall.name);
+		this.agent.providerTool = (toolCall) => this._extensionRunner.getProviderTool(toolCall);
 	}
 
 	/**

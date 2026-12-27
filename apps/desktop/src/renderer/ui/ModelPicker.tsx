@@ -1,10 +1,14 @@
-import { Check, ChevronDown } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { rank } from "../lib/completion.ts";
 import { formatTokens } from "../lib/format.ts";
 import { request } from "../lib/shell.ts";
 import { attempt, setModel, setThinkingLevel, show, toast } from "../state/app.ts";
 import type { AgentModel, Conversation, ThinkingLevel } from "../state/conversation.ts";
+import { CommandPalette } from "./elements/command-palette.tsx";
+import { ComposerModelTrigger } from "./elements/composer.tsx";
+import { Segmented } from "./elements/segmented.tsx";
+import { GroupLabel } from "./elements/surfaces.tsx";
+import { Icon } from "./Icon.tsx";
 
 export const LEVEL_NAMES: Record<ThinkingLevel, string> = {
 	off: "Off",
@@ -23,29 +27,30 @@ export function ModelPicker({ conversation }: { conversation: Conversation }) {
 	const popover = useRef<HTMLDivElement>(null);
 	const hasThinking = thinkingLevels.some((level) => level !== "off");
 
-	if (agent.kind === "starting" && !model) return <span className="picker-loading">Starting</span>;
+	if (agent.kind === "starting" && !model)
+		return <span className="px-3 text-[13px] text-muted-foreground">Starting</span>;
 	if (models.length === 0) {
 		return (
-			<button type="button" className="picker-button" data-attention onClick={() => show({ kind: "settings" })}>
+			<button
+				type="button"
+				className="h-8 rounded-full px-3 text-[13px] text-amber-400 transition-colors hover:bg-foreground/[0.09]"
+				onClick={() => show({ kind: "settings" })}
+			>
 				Connect a provider
 			</button>
 		);
 	}
 	return (
 		<>
-			<button
-				type="button"
-				className="picker-button"
+			<ComposerModelTrigger
+				model={model?.name ?? "Choose a model"}
+				level={model && hasThinking ? LEVEL_NAMES[thinkingLevel] : undefined}
 				title="Model and thinking"
 				aria-haspopup="dialog"
 				aria-expanded={open}
 				commandfor={id}
 				command="toggle-popover"
-			>
-				<span className="picker-model">{model?.name ?? "Choose a model"}</span>
-				{model && hasThinking && <span className="picker-level">{LEVEL_NAMES[thinkingLevel]}</span>}
-				<ChevronDown size={13} />
-			</button>
+			/>
 			<div
 				ref={popover}
 				id={id}
@@ -66,27 +71,20 @@ export function ModelPicker({ conversation }: { conversation: Conversation }) {
 							}}
 						/>
 						{hasThinking && (
-							<fieldset className="levels">
-								<legend>Thinking</legend>
-								<div>
-									{thinkingLevels.map((level) => (
-										<label key={level}>
-											<input
-												type="radio"
-												name={`${id}-level`}
-												checked={level === thinkingLevel}
-												onChange={() => void setThinkingLevel(key, level)}
-											/>
-											<span>{LEVEL_NAMES[level]}</span>
-										</label>
-									))}
-								</div>
-							</fieldset>
+							<div className="flex flex-col gap-2 border-border/60 border-t p-3">
+								<GroupLabel>Thinking</GroupLabel>
+								<Segmented
+									label="Thinking"
+									options={thinkingLevels.map((level) => ({ value: level, label: LEVEL_NAMES[level] }))}
+									value={thinkingLevel}
+									onSelect={(level) => void setThinkingLevel(key, level)}
+								/>
+							</div>
 						)}
 						{model && (
 							<button
 								type="button"
-								className="picker-default"
+								className="w-full border-border/60 border-t px-4 py-2.5 text-muted-foreground text-xs transition-colors hover:bg-foreground/[0.04] hover:text-foreground"
 								onClick={() => {
 									popover.current?.hidePopover();
 									void attempt(
@@ -113,70 +111,35 @@ interface ModelListProps {
 }
 
 function ModelList({ models, current, onChoose }: ModelListProps) {
-	const isCurrent = (model: AgentModel) => model.id === current?.id && model.provider === current.provider;
 	const [query, setQuery] = useState("");
-	const [selected, setSelected] = useState(() => Math.max(0, models.findIndex(isCurrent)));
-	const list = useRef<HTMLDivElement>(null);
-	const input = useRef<HTMLInputElement>(null);
-	const listId = useId();
 	const shown = query ? rank(models, query, ({ provider, name }) => `${provider}/${name}`) : models;
-	const active = Math.min(selected, shown.length - 1);
-
-	useEffect(() => {
-		input.current?.focus();
-	}, []);
-	useEffect(() => {
-		document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
-	}, [active, listId]);
-
-	const pressKey = (event: KeyboardEvent) => {
-		const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
-		if (step && shown.length > 0) {
-			event.preventDefault();
-			setSelected((active + step + shown.length) % shown.length);
-		} else if (event.key === "Enter" && shown[active]) {
-			event.preventDefault();
-			onChoose(shown[active]);
-		}
-	};
-
+	const entries = shown.map((model) => ({
+		id: idOf(model),
+		label: model.name,
+		group: query ? "Models" : model.provider,
+		icon: current && idOf(model) === idOf(current) && <Icon name="check" className="size-4 text-primary" />,
+		detail: query ? model.provider : describeModel(model),
+		model,
+	}));
 	return (
-		<>
-			<input
-				ref={input}
-				className="picker-search"
-				placeholder="Search models"
-				aria-label="Search models"
-				role="combobox"
-				aria-expanded="true"
-				aria-controls={listId}
-				aria-activedescendant={shown.length > 0 ? `${listId}-${active}` : undefined}
-				value={query}
-				onChange={(event) => {
-					setQuery(event.target.value);
-					setSelected(0);
-				}}
-				onKeyDown={pressKey}
-			/>
-			<div ref={list} id={listId} className="model-list" role="listbox" aria-label="Models">
-				{shown.length === 0 && <p>No model matches.</p>}
-				{shown.map((model, index) => (
-					// biome-ignore lint/a11y/useFocusableInteractive: the focus stays in the search field
-					// biome-ignore lint/a11y/useKeyWithClickEvents: the search field handles the keys
-					<div
-						key={`${model.provider}/${model.id}`}
-						id={`${listId}-${index}`}
-						role="option"
-						aria-selected={index === active}
-						data-heading={!query && model.provider !== shown[index - 1]?.provider ? model.provider : undefined}
-						onClick={() => onChoose(model)}
-					>
-						<span className="model-check">{isCurrent(model) && <Check size={14} />}</span>
-						<span>{model.name}</span>
-						<small>{query ? model.provider : formatTokens(model.contextWindow)}</small>
-					</div>
-				))}
-			</div>
-		</>
+		<CommandPalette
+			entries={entries}
+			query={query}
+			placeholder="Search models"
+			selectedId={current && idOf(current)}
+			className="max-h-[min(380px,46vh)]"
+			onQueryChange={setQuery}
+			onRun={({ model }) => onChoose(model)}
+		/>
 	);
+}
+
+function idOf({ provider, id }: AgentModel): string {
+	return `${provider}/${id}`;
+}
+
+/** Its context window and, where it is paid by use, the price of a million tokens in and out. */
+function describeModel({ contextWindow, cost }: AgentModel): string {
+	const price = cost.output > 0 ? `, $${cost.input}/$${cost.output}` : "";
+	return formatTokens(contextWindow) + price;
 }

@@ -124,6 +124,7 @@ export interface AgentOptions {
 	beforeToolCall?: (context: BeforeToolCallContext, signal?: AbortSignal) => Promise<BeforeToolCallResult | undefined>;
 	afterToolCall?: (context: AfterToolCallContext, signal?: AbortSignal) => Promise<AfterToolCallResult | undefined>;
 	missingToolError?: AgentLoopConfig["missingToolError"];
+	providerTool?: AgentLoopConfig["providerTool"];
 	finishTurn?: FinishTurn;
 	prepareRequest?: PrepareRequest;
 	prepareNextTurn?: (
@@ -216,6 +217,8 @@ export class Agent {
 	) => Promise<AfterToolCallResult | undefined>;
 	/** The error text of a call naming a tool the agent does not have (`AgentLoopConfig.missingToolError`). */
 	public missingToolError?: AgentLoopConfig["missingToolError"];
+	/** The tool behind a call the provider runs itself (`AgentLoopConfig.providerTool`). */
+	public providerTool?: AgentLoopConfig["providerTool"];
 	public finishTurn?: FinishTurn;
 	public prepareRequest?: PrepareRequest;
 	public prepareNextTurn?: (
@@ -253,6 +256,7 @@ export class Agent {
 		this.beforeToolCall = runtimeOptions.beforeToolCall;
 		this.afterToolCall = runtimeOptions.afterToolCall;
 		this.missingToolError = runtimeOptions.missingToolError;
+		this.providerTool = runtimeOptions.providerTool;
 		this.finishTurn = runtimeOptions.finishTurn;
 		this.prepareRequest = runtimeOptions.prepareRequest;
 		this.prepareNextTurn = runtimeOptions.prepareNextTurn;
@@ -495,6 +499,7 @@ export class Agent {
 			beforeToolCall: this.beforeToolCall,
 			afterToolCall: this.afterToolCall,
 			missingToolError: this.missingToolError,
+			providerTool: this.providerTool,
 			finishTurn: this.finishTurn,
 			prepareRequest: this.prepareRequest,
 			prepareNextTurn:

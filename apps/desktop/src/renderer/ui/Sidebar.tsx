@@ -1,4 +1,3 @@
-import { Blocks, Plus, Settings, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ConversationSummary } from "../../shared/api.ts";
 import { folderName, formatAge } from "../lib/format.ts";
@@ -10,16 +9,21 @@ import {
 	newConversation,
 	openSaved,
 	setGrouping,
+	setOverlay,
 	show,
 	titleOf,
 	useApp,
 } from "../state/app.ts";
 import type { Conversation } from "../state/conversation.ts";
+import { ThreadList } from "./elements/thread-list.tsx";
+import { Icon } from "./Icon.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
 
 /** A row of the list: a saved conversation, an open one, or both. */
 interface Row {
 	id: string;
+	/** The session file, once there is one. */
+	path?: string;
 	title: string;
 	cwd: string;
 	modified: number;
@@ -48,7 +52,7 @@ export function Sidebar() {
 	return (
 		<aside className="sidebar" aria-label="Conversations">
 			<button type="button" className="new-button" onClick={newConversation}>
-				<Plus size={16} />
+				<Icon name="plus" size={16} />
 				New conversation
 			</button>
 			<button
@@ -57,12 +61,12 @@ export function Sidebar() {
 				aria-current={page?.kind === "plugins" ? "page" : undefined}
 				onClick={() => show({ kind: "plugins" })}
 			>
-				<Blocks size={16} />
+				<Icon name="package" size={16} />
 				Plugins
 			</button>
 			<div className="side-list">
 				<div className="side-options">
-					<Menu label="Group conversations" align="end" button={<SlidersHorizontal size={14} />}>
+					<Menu label="Group conversations" align="end" button={<Icon name="adjustments" size={14} />}>
 						<GroupingItem value="status" current={grouping}>
 							By status
 						</GroupingItem>
@@ -83,7 +87,7 @@ export function Sidebar() {
 				aria-current={page?.kind === "settings" ? "page" : undefined}
 				onClick={() => show({ kind: "settings" })}
 			>
-				<Settings size={16} />
+				<Icon name="cog" size={16} />
 				Settings
 			</button>
 		</aside>
@@ -109,28 +113,34 @@ function SidebarGroup({ group, now, current }: { group: Group; now: number; curr
 	const rows = showsAll || group.rows.length === FIRST_ROWS + 1 ? group.rows : group.rows.slice(0, FIRST_ROWS);
 	const hidden = group.rows.length - rows.length;
 	return (
-		<section className="side-group" aria-label={group.name}>
-			<h2>{group.name}</h2>
-			{rows.map((row) => (
-				<button
-					type="button"
-					className="side-row"
-					key={row.id}
-					title={`${row.title}\n${row.cwd}`}
-					aria-current={row.id === current ? "page" : undefined}
-					onClick={row.open}
-				>
-					<span className="side-title">{row.title}</span>
-					<RowStatus row={row} now={now} />
-				</button>
-			))}
+		<ThreadList
+			name={group.name}
+			activeId={current}
+			threads={rows.map((row) => ({
+				id: row.id,
+				title: row.title,
+				hint: `${row.title}\n${row.cwd}`,
+				status: <RowStatus row={row} now={now} />,
+				onOpen: row.open,
+				...actionsOf(row),
+			}))}
+		>
 			{hidden > 0 && (
 				<button type="button" className="side-more" onClick={() => setShowsAll(true)}>
 					Show {hidden} more
 				</button>
 			)}
-		</section>
+		</ThreadList>
 	);
+}
+
+/** Only a conversation with a file can be renamed or deleted. */
+function actionsOf({ path, title }: Row) {
+	if (!path) return undefined;
+	return {
+		onRename: () => setOverlay({ kind: "rename", path, title }),
+		onDelete: () => setOverlay({ kind: "delete", path, title }),
+	};
 }
 
 function RowStatus({ row, now }: { row: Row; now: number }) {
@@ -146,7 +156,7 @@ function RowStatus({ row, now }: { row: Row; now: number }) {
 		case "unseen":
 			return <span className="side-dot unseen" role="img" aria-label="Finished" />;
 		case "idle":
-			return <time className="side-age">{formatAge(row.modified, now)}</time>;
+			return <time>{formatAge(row.modified, now)}</time>;
 	}
 }
 
@@ -168,6 +178,7 @@ function createRows(saved: ConversationSummary[], open: Record<string, Conversat
 		byPath.delete(summary.path);
 		return {
 			id: summary.path,
+			path: summary.path,
 			title: conversation?.name ?? summary.title,
 			cwd: summary.cwd,
 			modified: summary.modified,
@@ -179,6 +190,7 @@ function createRows(saved: ConversationSummary[], open: Record<string, Conversat
 	for (const conversation of byPath.values()) {
 		rows.unshift({
 			id: conversation.path ?? conversation.key,
+			path: conversation.path,
 			title: titleOf(saved, conversation),
 			cwd: conversation.cwd,
 			modified: Date.now(),

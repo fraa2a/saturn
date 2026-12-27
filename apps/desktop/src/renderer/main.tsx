@@ -1,10 +1,6 @@
 import "@fontsource-variable/onest";
 import "@fontsource-variable/jetbrains-mono";
-import "./styles/base.css";
-import "./styles/frame.css";
-import "./styles/conversation.css";
-import "./styles/panel.css";
-import "./styles/pages.css";
+import "./styles/theme.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./ui/App.tsx";

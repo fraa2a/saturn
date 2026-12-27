@@ -1,69 +1,41 @@
 // Built-in Saturn extension exposing Claude models through the user's installed Claude Code CLI.
 
-import type { AssistantMessage } from "@earendil-works/pi-ai";
-import { type Component, Text, type TUI, truncateToWidth } from "@earendil-works/pi-tui";
-import type { ExtensionAPI, ExtensionContext, TurnEndEvent } from "../../core/extensions/types.ts";
+import { contentText } from "@earendil-works/pi-ai";
+import { Text } from "@earendil-works/pi-tui";
+import type { AgentActivity, ExtensionAPI, ExtensionContext, TurnEndEvent } from "../../core/extensions/types.ts";
+import { askPermission, askQuestions } from "./dialogs.ts";
 import { findClaudeExecutable } from "./process.ts";
-import {
-	formatPermissionDenials,
-	formatPermissionPrompt,
-	formatToolActivityLine,
-	formatToolActivitySummary,
-	NOT_SIGNED_IN_ERROR,
-	type PermissionDecision,
-	type PermissionRequest,
-	type ToolActivity,
-} from "./protocol.ts";
+import { formatPermissionDenials, NOT_SIGNED_IN_ERROR } from "./protocol.ts";
 import { CLAUDE_CODE_PROVIDER_ID, createClaudeCodeProviderHandle } from "./provider.ts";
+import { createClaudeToolRenderers } from "./renderers.ts";
 import { loadClaudeCodeSdkRunner } from "./sdk-runner.lazy.ts";
-import type { ClaudeSdkProbeResult, CompletedClaudeTurn } from "./sdk-runner.ts";
+import type { ClaudeConversation, ClaudeSdkProbeResult, EndedClaudeTurn } from "./sdk-runner.ts";
 import {
 	type ClaudeCodeSessionLink,
+	readNewPrompt,
 	resolveClaudeSessionAction,
 	SESSION_LINK_ENTRY_TYPE,
-	TOOLS_MESSAGE_TYPE,
+	WAKE_MESSAGE_TYPE,
 } from "./session-link.ts";
 import { CLAUDE_TOOL_RESULT_CHANNEL, type ClaudeToolResult } from "./tool-result.ts";
 
-const TOOLS_WIDGET_KEY = "claude-code-tools";
 const AUTH_CACHE_TTL_MS = 30_000;
-
-interface ToolSummaryDetails {
-	activities: ToolActivity[];
-}
-
-function formatActivityRow(
-	activity: ToolActivity,
-	theme: { fg: (color: "muted" | "dim" | "success" | "error" | "accent", text: string) => string },
-): string {
-	const badge =
-		activity.status === "running"
-			? theme.fg("accent", "...")
-			: activity.status === "ok"
-				? theme.fg("success", "ok ")
-				: theme.fg("error", "err");
-	const target = activity.target ? ` ${theme.fg("muted", activity.target)}` : "";
-	return `  ${badge} ${activity.name}${target}`;
-}
+/** An agent that ended, kept so that a session opened again still shows it. */
+const AGENT_ENTRY_TYPE = "claude-code-agent";
 
 export default function claudeCodeExtension(pi: ExtensionAPI): void {
 	let activeCtx: ExtensionContext | null = null;
-	let widgetTui: TUI | null = null;
-	let widgetShown = false;
-	let liveActivities: readonly ToolActivity[] = [];
+	let conversation: ClaudeConversation | null = null;
 	let probeAbort: AbortController | null = null;
+	/** The agents of the session, also those of earlier Claude Code processes. */
+	let agents = new Map<string, AgentActivity>();
 
 	// Short-lived SDK probe cache so selecting models never spawns redundant probes.
 	let cachedProbe: { result: ClaudeSdkProbeResult; checkedAt: number } | null = null;
 	let inFlightProbe: Promise<ClaudeSdkProbeResult> | null = null;
 
-	// Associates each finished Claude Code AssistantMessage with its session link & tool summary for `turn_end`.
-	const completedTurns = new WeakMap<AssistantMessage, CompletedClaudeTurn>();
-	let latestCompletedTurn: { timestamp: number; meta: CompletedClaudeTurn } | null = null;
-
-	const invalidateAuthCache = () => {
-		cachedProbe = null;
-	};
+	/** The turn that just ended, until `turn_end` records where it left the session. */
+	let endedTurn: { timestamp: number; turn: EndedClaudeTurn } | null = null;
 
 	const recordProbeResult = (result: ClaudeSdkProbeResult) => {
 		if (result.kind === "signed_in" || result.kind === "signed_out") {
@@ -98,178 +70,121 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 		return probe;
 	};
 
-	const clearLiveWidget = () => {
-		liveActivities = [];
-		if (activeCtx?.hasUI) {
-			activeCtx.ui.setWorkingMessage(undefined);
-			if (widgetShown) {
-				widgetShown = false;
-				widgetTui = null;
-				activeCtx.ui.setWidget(TOOLS_WIDGET_KEY, undefined);
-			}
-		} else {
-			widgetShown = false;
-			widgetTui = null;
-		}
-	};
-
-	const updateLiveTools = (activities: readonly ToolActivity[]) => {
-		liveActivities = activities;
-		if (!activeCtx?.hasUI) return;
-		if (activities.length === 0) {
-			clearLiveWidget();
-			return;
-		}
-
-		const running = [...activities].reverse().find((entry) => entry.status === "running");
-		if (running) {
-			const label = running.target ? `${running.name}: ${running.target}` : running.name;
-			activeCtx.ui.setWorkingMessage(`Claude Code: ${label}`);
-		} else {
-			activeCtx.ui.setWorkingMessage(undefined);
-		}
-
-		if (activeCtx.mode === "rpc") {
-			activeCtx.ui.setWidget(
-				TOOLS_WIDGET_KEY,
-				activities.map((activity) => formatToolActivityLine(activity)),
-				{ placement: "aboveEditor" },
-			);
-			widgetShown = true;
-			return;
-		}
-
-		if (!widgetShown) {
-			widgetShown = true;
-			activeCtx.ui.setWidget(
-				TOOLS_WIDGET_KEY,
-				(tui, theme): Component => {
-					widgetTui = tui;
-					return {
-						render(width: number): string[] {
-							if (liveActivities.length === 0) return [];
-							const header = truncateToWidth(theme.fg("dim", "Claude Code tools"), width);
-							return [
-								header,
-								...liveActivities.map((activity) => truncateToWidth(formatActivityRow(activity, theme), width)),
-							];
-						},
-						invalidate(): void {},
-					};
-				},
-				{ placement: "aboveEditor" },
-			);
-		} else {
-			widgetTui?.requestRender();
-		}
-	};
-
-	const askPermission = async (request: PermissionRequest, signal: AbortSignal): Promise<PermissionDecision> => {
-		if (!activeCtx?.hasUI) {
+	const openConversation = (ctx: ExtensionContext): ClaudeConversation => ({
+		live: undefined,
+		askedCalls: new Set(),
+		// Print and JSON mode end with the turn.
+		canStay: ctx.hasUI,
+		resolveSessionAction: (transcript) =>
+			resolveClaudeSessionAction({
+				branch: ctx.sessionManager.getBranch(),
+				allEntries: ctx.sessionManager.getEntries(),
+				saturnSessionId: ctx.sessionManager.getSessionId(),
+				cwd: ctx.cwd,
+				transcript,
+			}),
+		readNewPrompt: () => readNewPrompt(ctx.sessionManager.getBranch()),
+		onPermissionRequest: async (request, signal) => {
+			if (ctx.hasUI) return askPermission(ctx.ui, request, signal);
 			return {
 				kind: "deny",
 				message:
 					"No interactive approval prompt is available in this mode. Adjust permissions in Claude Code (/permissions or ~/.claude/settings.json).",
 			};
-		}
-		const title = formatPermissionPrompt(request);
-		const choice = await activeCtx.ui.select(title, ["Allow", "Deny"], {
-			signal,
-			blockedKind: "permission",
-		});
-		if (choice === "Allow") {
-			return { kind: "allow", updatedInput: request.input };
-		}
-		return { kind: "deny", message: "Denied by user in Saturn." };
+		},
+		onQuestions: async (questions, signal) => (ctx.hasUI ? askQuestions(ctx.ui, questions, signal) : undefined),
+		replaceToolResult: async (toolName, input, response) => {
+			const result: ClaudeToolResult = { toolName, input, response };
+			pi.events.emit(CLAUDE_TOOL_RESULT_CHANNEL, result);
+			return result.replacement;
+		},
+		onNotice: (text) => ctx.ui.notify(text, "warning"),
+		onSelfTurn: (reason) => {
+			pi.sendMessage(
+				{ customType: WAKE_MESSAGE_TYPE, content: reason, display: true },
+				{ triggerTurn: true, deliverAs: "followUp" },
+			);
+		},
+		onAgents: (reported) => {
+			for (const agent of reported) {
+				if (agents.get(agent.id) === agent) continue;
+				agents.set(agent.id, agent);
+				if (agent.status !== "running") pi.appendEntry(AGENT_ENTRY_TYPE, agent);
+			}
+			ctx.ui.setAgents(CLAUDE_CODE_PROVIDER_ID, [...agents.values()]);
+		},
+		onTurnEnd: (message, turn) => {
+			endedTurn = { timestamp: message.timestamp, turn };
+			if (turn.status !== "aborted" && turn.status !== "error") return;
+			// Recorded at once: a turn that stopped halfway must never be resumed.
+			pi.appendEntry(SESSION_LINK_ENTRY_TYPE, {
+				claudeSessionId: turn.claudeSessionId,
+				...(turn.assistantMessageUuid ? { assistantMessageUuid: turn.assistantMessageUuid } : {}),
+				saturnSessionId: ctx.sessionManager.getSessionId(),
+				cwd: ctx.cwd,
+				status: turn.status,
+				modelId: turn.modelId,
+			} satisfies ClaudeCodeSessionLink);
+		},
+	});
+
+	const closeConversation = async () => {
+		const live = conversation?.live;
+		conversation = null;
+		await live?.close();
 	};
 
 	const providerHandle = createClaudeCodeProviderHandle({
-		isMainSessionRequest: (options) => {
-			if (!activeCtx) return false;
-			if (options?.cacheRetention === "none") return false;
-			return options?.sessionId === activeCtx.sessionManager.getSessionId();
-		},
 		onModelsChanged: () => {
 			pi.registerProvider(providerHandle.provider);
 		},
-		getCallbacks: () => ({
-			cwd: activeCtx?.cwd,
-			onProbeResult: recordProbeResult,
-			invalidateAuthStatus: invalidateAuthCache,
-			resolveSessionAction: (transcript) => {
-				if (!activeCtx) {
-					return resolveClaudeSessionAction({
-						branch: [],
-						allEntries: [],
-						saturnSessionId: "",
-						cwd: process.cwd(),
-						transcript,
-					});
-				}
-				return resolveClaudeSessionAction({
-					branch: activeCtx.sessionManager.getBranch(),
-					allEntries: activeCtx.sessionManager.getEntries(),
-					saturnSessionId: activeCtx.sessionManager.getSessionId(),
-					cwd: activeCtx.cwd,
-					transcript,
-				});
-			},
-			onToolActivity: updateLiveTools,
-			onPermissionRequest: askPermission,
-			replaceToolResult: async (toolName, input, response) => {
-				const result: ClaudeToolResult = { toolName, input, response };
-				pi.events.emit(CLAUDE_TOOL_RESULT_CHANNEL, result);
-				return result.replacement;
-			},
-			onTurnComplete: (message, info) => {
-				clearLiveWidget();
-				if (!info.isMainSessionTurn) return;
-				completedTurns.set(message, info);
-				latestCompletedTurn = { timestamp: message.timestamp, meta: info };
-				if (info.status !== "completed" && activeCtx) {
-					// Persist non-completed touch immediately so an aborted or errored turn never gets resumed later.
-					const link: ClaudeCodeSessionLink = {
-						claudeSessionId: info.claudeSessionId,
-						...(info.assistantMessageUuid ? { assistantMessageUuid: info.assistantMessageUuid } : {}),
-						saturnSessionId: activeCtx.sessionManager.getSessionId(),
-						cwd: activeCtx.cwd,
-						status: info.status,
-						modelId: info.modelId,
-					};
-					pi.appendEntry(SESSION_LINK_ENTRY_TYPE, link);
-				}
-			},
-		}),
+		getContext: (options) => {
+			// Summaries and the like are requests of their own, without the session's id or without its cache.
+			const isTurn =
+				activeCtx !== null &&
+				options?.cacheRetention !== "none" &&
+				options?.sessionId === activeCtx.sessionManager.getSessionId();
+			if (isTurn && activeCtx) conversation ??= openConversation(activeCtx);
+			return {
+				cwd: activeCtx?.cwd,
+				...(isTurn && conversation && { conversation }),
+				onProbeResult: recordProbeResult,
+				invalidateAuthStatus: () => {
+					cachedProbe = null;
+				},
+			};
+		},
 	});
 
 	pi.registerProvider(providerHandle.provider);
 
-	pi.registerMessageRenderer<ToolSummaryDetails>(TOOLS_MESSAGE_TYPE, (message, { outputPad }, theme) => {
-		const activities = message.details?.activities;
-		if (activities && activities.length > 0) {
-			const header = theme.fg("dim", "Claude Code tools");
-			const lines = [header, ...activities.map((activity) => formatActivityRow(activity, theme))];
-			return new Text(lines.join("\n"), outputPad, 0);
-		}
-		const body =
-			typeof message.content === "string"
-				? message.content
-				: message.content
-						.filter((part) => part.type === "text")
-						.map((part) => part.text)
-						.join("\n");
-		return new Text(theme.fg("muted", body), outputPad, 0);
+	pi.registerProviderTools((toolCall) => {
+		const live = conversation?.live;
+		return live?.toolCalls.find(toolCall.id, toolCall.name, () => live.interrupt());
+	});
+
+	const renderers = createClaudeToolRenderers();
+	pi.registerToolRenderer((toolName, next) => next() ?? renderers[toolName]);
+
+	pi.registerMessageRenderer(WAKE_MESSAGE_TYPE, (message, { outputPad }, theme) => {
+		return new Text(theme.fg("muted", `\u00b7 ${String(message.content)}`), outputPad, 0);
 	});
 
 	// Never load @anthropic-ai/claude-agent-sdk at startup: wait until the user picks or runs a Claude model.
-	pi.on("session_start", (_event, ctx) => {
+	pi.on("session_start", async (_event, ctx) => {
+		await closeConversation();
 		activeCtx = ctx;
-		clearLiveWidget();
+		agents = readEndedAgents(ctx);
+		if (agents.size > 0) ctx.ui.setAgents(CLAUDE_CODE_PROVIDER_ID, [...agents.values()]);
 	});
 
 	pi.on("model_select", async (event, ctx) => {
 		activeCtx = ctx;
-		if (event.model.provider !== CLAUDE_CODE_PROVIDER_ID) return;
+		if (event.model.provider !== CLAUDE_CODE_PROVIDER_ID) {
+			// The next step goes to another model, so nobody would follow what Claude still does.
+			await closeConversation();
+			return;
+		}
 		if (event.source !== "set" && event.source !== "cycle") return;
 		probeAbort?.abort();
 		probeAbort = new AbortController();
@@ -280,65 +195,61 @@ export default function claudeCodeExtension(pi: ExtensionAPI): void {
 	});
 
 	pi.on("turn_end", (event, ctx) => {
-		activeCtx = ctx;
-		clearLiveWidget();
-		if (event.message.role !== "assistant") return;
-		let meta = completedTurns.get(event.message);
-		if (
-			!meta &&
-			latestCompletedTurn &&
-			event.message.provider === CLAUDE_CODE_PROVIDER_ID &&
-			event.message.timestamp === latestCompletedTurn.timestamp
-		) {
-			meta = latestCompletedTurn.meta;
+		if (event.message.role !== "assistant" || event.message.provider !== CLAUDE_CODE_PROVIDER_ID) return;
+		if (endedTurn?.timestamp !== event.message.timestamp) return;
+		const { turn } = endedTurn;
+		endedTurn = null;
+
+		if (turn.automaticDenials.length > 0) {
+			ctx.ui.notify(formatPermissionDenials(turn.automaticDenials), "warning");
 		}
-		if (!meta || !meta.isMainSessionTurn) return;
-		completedTurns.delete(event.message);
-		if (latestCompletedTurn?.meta === meta) latestCompletedTurn = null;
-
-		if (meta.automaticDenials.length > 0) {
-			ctx.ui.notify(formatPermissionDenials(meta.automaticDenials), "warning");
-		}
-
-		if (meta.status !== "completed") return;
-
-		const nextEntries: TurnEndEvent["entries"][number][] = [...event.entries];
-		if (meta.activities.length > 0 && ctx.mode !== "print") {
-			nextEntries.push({
-				type: "custom_message",
-				customType: TOOLS_MESSAGE_TYPE,
-				content: formatToolActivitySummary(meta.activities),
-				display: true,
-				details: { activities: meta.activities } satisfies ToolSummaryDetails,
-			});
-		}
-
+		if (turn.status === "blocked") returnPromptToEditor(ctx);
+		// A refused prompt left the Claude Code session as it was, so the next one goes on from there.
+		const isResumable =
+			turn.status === "completed" || (turn.status === "blocked" && turn.assistantMessageUuid !== undefined);
+		if (!isResumable) return;
 		const link: ClaudeCodeSessionLink = {
-			claudeSessionId: meta.claudeSessionId,
-			...(meta.assistantMessageUuid ? { assistantMessageUuid: meta.assistantMessageUuid } : {}),
+			claudeSessionId: turn.claudeSessionId,
+			...(turn.assistantMessageUuid ? { assistantMessageUuid: turn.assistantMessageUuid } : {}),
 			saturnSessionId: ctx.sessionManager.getSessionId(),
 			cwd: ctx.cwd,
 			assistantEntryId: event.messageEntryId,
 			status: "completed",
-			modelId: meta.modelId,
+			modelId: turn.modelId,
 		};
-		nextEntries.push({
+		const entry: TurnEndEvent["entries"][number] = {
 			type: "custom",
 			customType: SESSION_LINK_ENTRY_TYPE,
 			data: link,
-		});
-
-		return { entries: nextEntries };
+		};
+		return { entries: [...event.entries, entry] };
 	});
 
-	pi.on("agent_settled", () => {
-		clearLiveWidget();
-	});
-
-	pi.on("session_shutdown", () => {
+	pi.on("session_shutdown", async () => {
 		probeAbort?.abort();
 		probeAbort = null;
-		clearLiveWidget();
+		await closeConversation();
 		activeCtx = null;
 	});
+}
+
+function readEndedAgents(ctx: ExtensionContext): Map<string, AgentActivity> {
+	const agents = new Map<string, AgentActivity>();
+	for (const entry of ctx.sessionManager.getBranch()) {
+		if (entry.type !== "custom" || entry.customType !== AGENT_ENTRY_TYPE) continue;
+		const agent = entry.data as AgentActivity;
+		agents.set(agent.id, agent);
+	}
+	return agents;
+}
+
+/** Puts a prompt that was not sent back where the user can send it again, unless they are writing another. */
+function returnPromptToEditor(ctx: ExtensionContext): void {
+	if (ctx.mode !== "tui" || ctx.ui.getEditorText() !== "") return;
+	const last = ctx.sessionManager
+		.getBranch()
+		.findLast((entry) => entry.type === "message" && entry.message.role === "user");
+	if (last?.type === "message" && last.message.role === "user") {
+		ctx.ui.setEditorText(contentText(last.message.content, ""));
+	}
 }
