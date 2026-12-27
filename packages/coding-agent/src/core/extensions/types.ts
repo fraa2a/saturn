@@ -9,6 +9,7 @@
  */
 
 import type {
+	AgentLoopConfig,
 	AgentMessage,
 	AgentTool,
 	AgentToolCallOutcome,
@@ -139,6 +140,32 @@ export interface ExtensionWidgetOptions {
 	placement?: WidgetPlacement;
 }
 
+/** A subagent, or a command left running in the background, that works for a session. */
+export interface AgentActivity {
+	id: string;
+	kind: "agent" | "command";
+	title: string;
+	status: "waiting" | "running" | "done" | "failed" | "stopped";
+	/** The AgentMesh run it belongs to. */
+	run?: { id: string; title?: string };
+	/** The step of the conversation that started it. */
+	toolCallId?: string;
+	role?: string;
+	provider?: string;
+	model?: string;
+	effort?: string;
+	/** What it does now. */
+	activity?: string;
+	/** What the agent wrote last: its report, once it is done. */
+	report?: string;
+	/** Tokens in its context, or used so far where only that is known. */
+	tokens?: number;
+	contextWindow?: number;
+	startedAt?: number;
+	endedAt?: number;
+	error?: string;
+}
+
 /** Raw terminal input listener for extensions. */
 export type TerminalInputHandler = (data: string) => { consume?: boolean; data?: string } | undefined;
 
@@ -208,6 +235,12 @@ export interface ExtensionUIContext {
 
 	/** Set the label shown for hidden thinking blocks. Call with no argument to restore default. */
 	setHiddenThinkingLabel(label?: string): void;
+
+	/**
+	 * Publishes the agents that work for this session, replacing what `source` published before. The desktop app lists
+	 * them beside the conversation; a terminal shows nothing.
+	 */
+	setAgents(source: string, agents: readonly AgentActivity[]): void;
 
 	/** Set a widget to display above or below the editor. Accepts string array or component factory. */
 	setWidget(key: string, content: string[] | undefined, options?: ExtensionWidgetOptions): void;
@@ -734,6 +767,9 @@ export type ToolRendererResolver = (
 	toolName: string,
 	next: () => ToolRenderers | undefined,
 ) => ToolRenderers | undefined;
+
+/** The tool behind a call its provider runs, or undefined for a call the agent runs. */
+export type ProviderToolFinder = NonNullable<AgentLoopConfig["providerTool"]>;
 
 /**
  * Preserve parameter inference for standalone tool definitions.
@@ -1809,6 +1845,12 @@ export interface ExtensionAPI {
 	/** Choose how tool calls are drawn. Resolvers run in extension load order. */
 	registerToolRenderer(resolver: ToolRendererResolver): void;
 
+	/**
+	 * For a provider that runs tools itself: finds the tool behind one of its calls, whose `execute()` waits for the
+	 * provider's result. The call is not checked by `tool_call` handlers, since it is already under way.
+	 */
+	registerProviderTools(find: ProviderToolFinder): void;
+
 	// =========================================================================
 	// Actions
 	// =========================================================================
@@ -2350,6 +2392,7 @@ export interface Extension {
 	tools: Map<string, RegisteredTool>;
 	messageRenderers: Map<string, MessageRenderer>;
 	toolRenderers?: ToolRendererResolver[];
+	providerTools?: ProviderToolFinder;
 	markdownTransformer?: MarkdownTransformerRegistration;
 	entryRenderers?: Map<string, EntryRenderer>;
 	commands: Map<string, RegisteredCommand>;

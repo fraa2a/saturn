@@ -3,7 +3,7 @@
 import { clip } from "./draw.ts";
 import type { FeedSnapshot } from "./feed.ts";
 import { agentName, isActiveAgent, isOpenRun } from "./format.ts";
-import type { AgentStatus, FeedAgent } from "./protocol.ts";
+import type { AgentStatus, FeedAgent, FeedRun } from "./protocol.ts";
 
 export type EndedStatus = "idle" | "failed" | "interrupted";
 
@@ -76,8 +76,13 @@ export class RunWatcher {
 		return this.active;
 	}
 
+	/** Whether the session leads this run, as far as it is known. */
+	isWatching(run: FeedRun): boolean {
+		return this.active && (this.watchedRunIds.has(run.id) || (this.watchAllOpen && isOpenRun(run)));
+	}
+
 	/** Starts watching led runs. Immediately baselines if the feed already has a snapshot, else on the first snapshot. */
-	start(snapshot: FeedSnapshot, runId?: string | null): void {
+	start(snapshot: FeedSnapshot, runId?: string): void {
 		if (!this.active) {
 			this.active = true;
 			this.baselined = false;

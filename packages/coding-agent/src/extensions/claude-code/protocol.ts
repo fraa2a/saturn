@@ -10,27 +10,10 @@ export interface RawUsage {
 	cache_creation_input_tokens?: number | null;
 }
 
-export interface RawModelUsage {
-	inputTokens?: number;
-	outputTokens?: number;
-	cacheReadInputTokens?: number;
-	cacheCreationInputTokens?: number;
-	contextWindow?: number;
-}
-
 export interface PermissionDenial {
 	toolName: string;
 	toolUseId?: string;
 	input?: Record<string, unknown>;
-}
-
-export type ToolActivityStatus = "running" | "ok" | "failed";
-
-export interface ToolActivity {
-	id: string;
-	name: string;
-	target: string;
-	status: ToolActivityStatus;
 }
 
 export interface PermissionRequest {
@@ -44,6 +27,18 @@ export type PermissionDecision =
 	| { kind: "allow"; updatedInput: Record<string, unknown> }
 	| { kind: "deny"; message: string };
 
+/** The tool through which Claude, and hooks, ask the user to choose. */
+export const QUESTION_TOOL = "AskUserQuestion";
+
+export interface ClaudeQuestion {
+	question: string;
+	header?: string;
+	options: readonly { label: string; description?: string }[];
+	multiSelect?: boolean;
+}
+
+/** Opens the error of a prompt that a hook refused. Saturn never sends such a prompt again by itself. */
+export const BLOCKED_PREFIX = "Not sent: ";
 export const NOT_INSTALLED_ERROR = "Claude Code is not installed or not on PATH.";
 export const NOT_SIGNED_IN_ERROR = "Claude Code is not signed in: sign in by running `claude`.";
 export const ENDED_EARLY_ERROR = "Claude Code ended before finishing the response.";
@@ -201,21 +196,12 @@ export function describeToolTarget(name: string, input: Record<string, unknown> 
 	return pick("file_path", "path", "command", "pattern", "url", "query", "description") ?? "";
 }
 
-/** Formats one tool activity entry into a compact single line. */
-export function formatToolActivityLine(activity: ToolActivity): string {
-	const statusLabel = activity.status === "running" ? "running" : activity.status;
-	const target = activity.target ? ` ${activity.target}` : "";
-	return `${activity.name}${target} (${statusLabel})`;
-}
-
-/** Formats completed tool activities for session history so later models know what Claude Code did. */
-export function formatToolActivitySummary(activities: readonly ToolActivity[]): string {
-	const lines = activities.map((activity) => `- ${formatToolActivityLine(activity)}`);
-	return `Claude Code tools:\n${lines.join("\n")}`;
-}
-
 /** Formats a Claude Code permission prompt for Saturn's Allow/Deny dialog. */
 export function formatPermissionPrompt(request: PermissionRequest): string {
+	const { plan } = request.input;
+	if (request.toolName === "ExitPlanMode" && typeof plan === "string") {
+		return `Claude Code has a plan and wants to start it\n${plan}`;
+	}
 	const target = describeToolTarget(request.toolName, request.input);
 	const header = target
 		? `Claude Code wants to run ${request.toolName}: ${target}`
@@ -240,46 +226,20 @@ function safeCount(value: number | null | undefined): number {
 	return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : 0;
 }
 
-/**
- * Converts Claude Code token usage to Saturn's Usage shape with zero money cost (plan billing). `turn` adds up every model
- * call of the turn; Saturn reads the size of the context from `totalTokens`, so that comes from the last call alone.
- */
-export function buildPlanUsage(
-	turn: RawUsage | undefined,
-	lastCall: RawUsage | undefined,
-	modelUsage?: Record<string, RawModelUsage>,
-): Usage {
-	let input = safeCount(turn?.input_tokens);
-	let output = safeCount(turn?.output_tokens);
-	let cacheRead = safeCount(turn?.cache_read_input_tokens);
-	let cacheWrite = safeCount(turn?.cache_creation_input_tokens);
-
-	if (input === 0 && output === 0 && cacheRead === 0 && cacheWrite === 0 && modelUsage) {
-		for (const entry of Object.values(modelUsage)) {
-			input += safeCount(entry.inputTokens);
-			output += safeCount(entry.outputTokens);
-			cacheRead += safeCount(entry.cacheReadInputTokens);
-			cacheWrite += safeCount(entry.cacheCreationInputTokens);
-		}
-	}
-
+/** Converts the token usage of one Claude Code step to Saturn's shape. It costs no money: the plan pays. */
+export function buildPlanUsage(usage: RawUsage | undefined): Usage {
+	const input = safeCount(usage?.input_tokens);
+	const output = safeCount(usage?.output_tokens);
+	const cacheRead = safeCount(usage?.cache_read_input_tokens);
+	const cacheWrite = safeCount(usage?.cache_creation_input_tokens);
 	return {
 		input,
 		output,
 		cacheRead,
 		cacheWrite,
-		totalTokens: lastCall ? countTokens(lastCall) : input + output + cacheRead + cacheWrite,
+		totalTokens: input + output + cacheRead + cacheWrite,
 		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
 	};
-}
-
-function countTokens(usage: RawUsage): number {
-	return (
-		safeCount(usage.input_tokens) +
-		safeCount(usage.output_tokens) +
-		safeCount(usage.cache_read_input_tokens) +
-		safeCount(usage.cache_creation_input_tokens)
-	);
 }
 
 function formatResetTime(resetsAtMs: number): string {

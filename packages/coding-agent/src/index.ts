@@ -53,6 +53,7 @@ export { createEventBus, type EventBus, type EventBusController } from "./core/e
 // Extension system
 export type {
 	AfterProviderResponseEvent,
+	AgentActivity,
 	AgentActivityOutcome,
 	AgentBeforeSettleEvent,
 	AgentBeforeSettleEventResult,

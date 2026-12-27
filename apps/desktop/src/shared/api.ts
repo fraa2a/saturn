@@ -99,6 +99,16 @@ export interface AppInfo {
 	home: string;
 }
 
+/** One line of the conversation of an AgentMesh agent. */
+export interface AgentLogEntry {
+	/** Its place in the conversation. A later line with the same number replaces it. */
+	n: number;
+	kind: "user" | "assistant" | "tool" | "notice" | "error";
+	text: string;
+	/** Whether a tool succeeded, on the line with its result. */
+	ok: boolean | null;
+}
+
 /** What the engine does. Each is one function there with the same name. */
 export interface EngineRequests {
 	appInfo(): AppInfo;
@@ -117,6 +127,13 @@ export interface EngineRequests {
 	listFiles(cwd: string): string[];
 	readImage(path: string): { mimeType: string; data: string } | undefined;
 	readChanges(cwd: string): WorkspaceChanges;
+
+	/** Follows the conversation of an AgentMesh agent, in place of the one followed before. */
+	watchMeshAgent(id: string): void;
+	leaveMeshAgent(): void;
+	/** Tells an AgentMesh agent something. One that ended continues with it. */
+	messageMeshAgent(id: string, text: string): void;
+	stopMeshAgent(id: string): void;
 
 	listAccounts(): Account[];
 	/** Resolves once signed in, and rejects with the reason otherwise. */
@@ -157,6 +174,7 @@ export type RequestName = keyof Requests;
 export type Push =
 	| { kind: "agent"; key: string; output: AgentOutput }
 	| { kind: "conversations_changed" }
+	| { kind: "agent_log"; id: string; entries: AgentLogEntry[] }
 	| { kind: "sign_in"; step: SignInStep }
 	| { kind: "open_conversation"; path: string }
 	/** The engine ended, and its agents with it. The next request starts it again. */

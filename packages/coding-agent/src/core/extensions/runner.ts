@@ -70,6 +70,7 @@ import type {
 	ProjectTrustEvent,
 	ProjectTrustEventResult,
 	ProviderConfig,
+	ProviderToolFinder,
 	RegisteredCommand,
 	RegisteredTool,
 	ReplacedSessionContext,
@@ -341,6 +342,7 @@ const noOpUIContext: ExtensionUIContext = {
 	setWorkingIndicator: () => {},
 	setHiddenThinkingLabel: () => {},
 	setWidget: () => {},
+	setAgents: () => {},
 	setFooter: () => {},
 	setHeader: () => {},
 	setTitle: () => {},
@@ -812,6 +814,15 @@ export class ExtensionRunner {
 		const resolve = (index: number): ToolRenderers | undefined =>
 			index < resolvers.length ? resolvers[index](toolName, () => resolve(index + 1)) : base();
 		return resolve(0);
+	}
+
+	/** The tool behind a call that an extension's provider runs. */
+	getProviderTool(toolCall: Parameters<ProviderToolFinder>[0]): ReturnType<ProviderToolFinder> {
+		for (const ext of this.extensions) {
+			const tool = ext.providerTools?.(toolCall);
+			if (tool) return tool;
+		}
+		return undefined;
 	}
 
 	getEntryRenderer(customType: string): EntryRenderer | undefined {

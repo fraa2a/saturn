@@ -1,11 +1,13 @@
-import { ArrowDown, ChevronDown, FolderOpen, RotateCw } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { folderName } from "../lib/format.ts";
 import { restart, startConversation, useApp } from "../state/app.ts";
 import type { Conversation } from "../state/conversation.ts";
-import { groupTurns, type Turn } from "../state/turns.ts";
+import { answerOf, groupTurns, type Turn } from "../state/turns.ts";
 import { Composer } from "./Composer.tsx";
-import { Logo } from "./Logo.tsx";
+import { ComposerBar } from "./elements/composer.tsx";
+import { ConversationMap } from "./elements/conversation-map.tsx";
+import { cn, floating } from "./elements/surfaces.tsx";
+import { Icon } from "./Icon.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
 import { QuestionDialog } from "./QuestionDialog.tsx";
 import { Sky } from "./Sky.tsx";
@@ -24,7 +26,11 @@ export function ConversationView({ conversation }: { conversation: Conversation 
 		<div className="conversation" data-new={isNew}>
 			{isNew ? <Welcome conversation={conversation} /> : <Transcript conversation={conversation} turns={turns} />}
 			<div className="dock">
-				<Sky isWorking={conversation.workingSince !== undefined} filled={(usage?.percent ?? 0) / 100} />
+				<Sky
+					isWorking={conversation.workingSince !== undefined}
+					isWhole={isNew}
+					filled={(usage?.percent ?? 0) / 100}
+				/>
 				{conversation.agent.kind === "stopped" ? (
 					<StoppedAgent conversation={conversation} message={conversation.agent.message} />
 				) : (
@@ -44,7 +50,6 @@ function Welcome({ conversation }: { conversation: Conversation }) {
 	);
 	return (
 		<div className="welcome">
-			<Logo size={128} />
 			<div className="welcome-line">
 				<h2>Work in</h2>
 				<Menu
@@ -53,7 +58,7 @@ function Welcome({ conversation }: { conversation: Conversation }) {
 					button={
 						<>
 							{folderName(conversation.cwd)}
-							<ChevronDown size={18} />
+							<Icon name="chevron-down" size={18} />
 						</>
 					}
 				>
@@ -68,7 +73,7 @@ function Welcome({ conversation }: { conversation: Conversation }) {
 						</MenuItem>
 					))}
 					<hr />
-					<MenuItem icon={<FolderOpen size={15} />} onSelect={() => void openFolder()}>
+					<MenuItem icon={<Icon name="folder-open" size={15} />} onSelect={() => void openFolder()}>
 						Open another folder
 					</MenuItem>
 				</Menu>
@@ -80,16 +85,18 @@ function Welcome({ conversation }: { conversation: Conversation }) {
 /** Takes the composer's place: without its agent there is nobody to write to. */
 function StoppedAgent({ conversation, message }: { conversation: Conversation; message: string }) {
 	return (
-		<div className="composer stopped" role="alert">
-			<div>
-				<strong>Saturn stopped in this conversation</strong>
-				<p>{message}</p>
+		<ComposerBar className="flex-row items-center justify-between gap-4 p-4" role="alert">
+			<div className="min-w-0">
+				<strong className="font-medium">Saturn stopped in this conversation</strong>
+				<p className="max-h-24 select-text overflow-auto whitespace-pre-wrap text-[13px] text-foreground/75 wrap-anywhere">
+					{message}
+				</p>
 			</div>
 			<button type="button" className="button primary" onClick={() => restart(conversation.key)}>
-				<RotateCw size={15} />
+				<Icon name="restart" size={15} />
 				Start again
 			</button>
-		</div>
+		</ComposerBar>
 	);
 }
 
@@ -142,6 +149,7 @@ function Transcript({ conversation, turns }: { conversation: Conversation; turns
 							turn={turn}
 							conversationKey={conversation.key}
 							cwd={conversation.cwd}
+							isLast={turn.id === lastId}
 							isLive={turn.id === lastId && conversation.workingSince !== undefined}
 							canFork={conversation.workingSince === undefined && conversation.agent.kind === "ready"}
 						/>
@@ -153,12 +161,14 @@ function Transcript({ conversation, turns }: { conversation: Conversation; turns
 			{!isAtEnd && (
 				<button
 					type="button"
-					className="to-end"
-					title="Go to the newest message"
-					aria-label="Go to the newest message"
+					className={cn(
+						floating,
+						"fade-in slide-in-from-bottom-2 -translate-x-1/2 absolute bottom-52 left-1/2 z-1 flex animate-in items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs duration-200 hover:border-foreground/40 motion-reduce:animate-none",
+					)}
 					onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" })}
 				>
-					<ArrowDown size={16} />
+					<Icon name="arrow-down" className="size-3.5 opacity-60" />
+					Newest message
 				</button>
 			)}
 		</>
@@ -168,7 +178,7 @@ function Transcript({ conversation, turns }: { conversation: Conversation; turns
 /** One mark for each message of the user, to go back to it. */
 function Outline({ turns, scroller }: { turns: Turn[]; scroller: React.RefObject<HTMLDivElement | null> }) {
 	const asked = turns.filter((turn) => turn.user);
-	const [current, setCurrent] = useState<string>();
+	const [visibleIds, setVisibleIds] = useState<ReadonlySet<string>>(new Set());
 	const ids = asked.map(({ id }) => id).join(" ");
 
 	useEffect(() => {
@@ -180,7 +190,7 @@ function Outline({ turns, scroller }: { turns: Turn[]; scroller: React.RefObject
 					if (isIntersecting) seen.add(target.id);
 					else seen.delete(target.id);
 				}
-				setCurrent(ids.split(" ").findLast((id) => seen.has(id)));
+				setVisibleIds(new Set(seen));
 			},
 			{ root },
 		);
@@ -193,18 +203,14 @@ function Outline({ turns, scroller }: { turns: Turn[]; scroller: React.RefObject
 
 	if (asked.length < 2) return null;
 	return (
-		<nav className="outline" aria-label="Your messages">
-			{asked.map((turn) => (
-				<button
-					type="button"
-					key={turn.id}
-					aria-label={turn.user!.text.slice(0, 80) || "Image"}
-					aria-current={turn.id === current ? "true" : undefined}
-					onClick={() => document.getElementById(turn.id)?.scrollIntoView({ behavior: "smooth" })}
-				>
-					<span className="outline-label">{turn.user!.text.slice(0, 80) || "Image"}</span>
-				</button>
-			))}
-		</nav>
+		<ConversationMap
+			entries={asked.map((turn) => ({
+				id: turn.id,
+				title: turn.user!.text.slice(0, 160) || "Image",
+				preview: answerOf(turn).slice(0, 240),
+			}))}
+			visibleIds={visibleIds}
+			onSelect={(id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}
+		/>
 	);
 }

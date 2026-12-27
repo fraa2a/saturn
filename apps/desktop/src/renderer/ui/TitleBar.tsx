@@ -1,31 +1,12 @@
-import {
-	ArrowLeft,
-	ArrowRight,
-	ChevronDown,
-	Copy,
-	Download,
-	EllipsisVertical,
-	FileDiff,
-	FolderOpen,
-	ListChecks,
-	Minimize2,
-	PanelLeft,
-	PanelRight,
-	Pencil,
-	Plus,
-	Search,
-	Settings,
-	Trash2,
-	X,
-} from "lucide-react";
 import { folderName } from "../lib/format.ts";
 import { request } from "../lib/shell.ts";
+import { countWorking } from "../state/agents.ts";
 import {
 	attempt,
-	closeTab,
 	compact,
 	currentConversation,
 	currentPage,
+	currentTab,
 	exportHtml,
 	isEmpty,
 	newConversation,
@@ -41,6 +22,8 @@ import {
 	useApp,
 } from "../state/app.ts";
 import type { Conversation } from "../state/conversation.ts";
+import { AgentState } from "./AgentState.tsx";
+import { Icon } from "./Icon.tsx";
 import { Logo } from "./Logo.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
 import { WindowControls } from "./WindowControls.tsx";
@@ -60,21 +43,25 @@ export function TitleBar() {
 					button={
 						<>
 							<Logo size={22} />
-							<ChevronDown size={12} />
+							<Icon name="chevron-down" size={12} />
 						</>
 					}
 				>
-					<MenuItem icon={<Plus size={15} />} hint="Ctrl N" onSelect={newConversation}>
+					<MenuItem icon={<Icon name="plus" size={15} />} hint="Ctrl N" onSelect={newConversation}>
 						New conversation
 					</MenuItem>
-					<MenuItem icon={<FolderOpen size={15} />} onSelect={() => void openFolder()}>
+					<MenuItem icon={<Icon name="folder-open" size={15} />} onSelect={() => void openFolder()}>
 						Open folder
 					</MenuItem>
-					<MenuItem icon={<Search size={15} />} hint="Ctrl K" onSelect={() => setOverlay({ kind: "search" })}>
+					<MenuItem
+						icon={<Icon name="search" size={15} />}
+						hint="Ctrl K"
+						onSelect={() => setOverlay({ kind: "search" })}
+					>
 						Search
 					</MenuItem>
 					<hr />
-					<MenuItem icon={<Settings size={15} />} hint="Ctrl ," onSelect={() => show({ kind: "settings" })}>
+					<MenuItem icon={<Icon name="cog" size={15} />} hint="Ctrl ," onSelect={() => show({ kind: "settings" })}>
 						Settings
 					</MenuItem>
 				</Menu>
@@ -85,7 +72,7 @@ export function TitleBar() {
 					aria-label="Sidebar"
 					onClick={toggleSidebar}
 				>
-					<PanelLeft size={16} />
+					<Icon name="columns-one-two-thirds" size={16} />
 				</button>
 				<button
 					type="button"
@@ -95,7 +82,7 @@ export function TitleBar() {
 					disabled={!canGoBack}
 					onClick={() => travel(-1)}
 				>
-					<ArrowLeft size={16} />
+					<Icon name="arrow-left" size={16} />
 				</button>
 				<button
 					type="button"
@@ -105,7 +92,7 @@ export function TitleBar() {
 					disabled={!canGoForward}
 					onClick={() => travel(1)}
 				>
-					<ArrowRight size={16} />
+					<Icon name="arrow-right" size={16} />
 				</button>
 				<button
 					type="button"
@@ -114,7 +101,7 @@ export function TitleBar() {
 					aria-label="Search"
 					onClick={() => setOverlay({ kind: "search" })}
 				>
-					<Search size={16} />
+					<Icon name="search" size={16} />
 				</button>
 			</div>
 			<div className="title-main">
@@ -125,6 +112,7 @@ export function TitleBar() {
 			</div>
 			<div className="title-end">
 				{panel && conversation && <PanelTabs conversation={conversation} />}
+				{!panel && conversation && <WorkingAgents conversation={conversation} />}
 				{conversation && (
 					<button
 						type="button"
@@ -134,7 +122,9 @@ export function TitleBar() {
 						aria-pressed={panel}
 						onClick={togglePanel}
 					>
-						<PanelRight size={16} />
+						<span className="mirrored">
+							<Icon name="columns-one-two-thirds" size={16} />
+						</span>
 					</button>
 				)}
 			</div>
@@ -170,23 +160,29 @@ function ConversationMenu({ conversation }: { conversation: Conversation }) {
 	const { key, path, cwd } = conversation;
 	const isReady = conversation.agent.kind === "ready" && !conversation.workingSince;
 	return (
-		<Menu label="Conversation actions" align="end" button={<EllipsisVertical size={16} />}>
+		<Menu label="Conversation actions" align="end" button={<Icon name="dots-vertical" size={16} />}>
 			{path && (
-				<MenuItem icon={<Pencil size={15} />} onSelect={() => setOverlay({ kind: "rename", path, title })}>
+				<MenuItem
+					icon={<Icon name="pencil" size={15} />}
+					onSelect={() => setOverlay({ kind: "rename", path, title })}
+				>
 					Rename
 				</MenuItem>
 			)}
-			<MenuItem icon={<Minimize2 size={15} />} disabled={!isReady} onSelect={() => void compact(key)}>
+			<MenuItem icon={<Icon name="arrow-join" size={15} />} disabled={!isReady} onSelect={() => void compact(key)}>
 				Summarize earlier messages
 			</MenuItem>
-			<MenuItem icon={<Download size={15} />} disabled={!isReady} onSelect={() => void exportHtml(key)}>
+			<MenuItem icon={<Icon name="download" size={15} />} disabled={!isReady} onSelect={() => void exportHtml(key)}>
 				Export as a web page
 			</MenuItem>
-			<MenuItem icon={<FolderOpen size={15} />} onSelect={() => void attempt(request("openPath", cwd))}>
+			<MenuItem icon={<Icon name="folder-open" size={15} />} onSelect={() => void attempt(request("openPath", cwd))}>
 				Open project folder
 			</MenuItem>
 			{path && (
-				<MenuItem icon={<Copy size={15} />} onSelect={() => void navigator.clipboard.writeText(path)}>
+				<MenuItem
+					icon={<Icon name="duplicate" size={15} />}
+					onSelect={() => void navigator.clipboard.writeText(path)}
+				>
 					Copy session file path
 				</MenuItem>
 			)}
@@ -194,7 +190,7 @@ function ConversationMenu({ conversation }: { conversation: Conversation }) {
 				<>
 					<hr />
 					<MenuItem
-						icon={<Trash2 size={15} />}
+						icon={<Icon name="trash" size={15} />}
 						danger
 						onSelect={() => setOverlay({ kind: "delete", path, title })}
 					>
@@ -206,45 +202,41 @@ function ConversationMenu({ conversation }: { conversation: Conversation }) {
 	);
 }
 
-const TAB_NAMES: Record<PanelTab["kind"], string> = { changes: "Changes", work: "Work" };
+const TABS: { kind: PanelTab["kind"]; name: string }[] = [
+	{ kind: "agents", name: "Agents" },
+	{ kind: "changes", name: "Changes" },
+	{ kind: "work", name: "Steps" },
+];
 
-function PanelTabs({ conversation: { key } }: { conversation: Conversation }) {
-	const tabs = useApp((state) => state.tabs[key]);
+function PanelTabs({ conversation }: { conversation: Conversation }) {
+	const current = useApp((state) => currentTab(state, conversation).kind);
+	const working = countWorking(conversation);
 	return (
-		<div className="panel-tabs">
-			<div className="tab-list" role="tablist" aria-label="Side panel" focusgroup="tablist">
-				{tabs?.list.map((tab, index) => (
-					<div className="tab" key={tab.kind} data-active={index === tabs.active}>
-						<button
-							type="button"
-							role="tab"
-							aria-selected={index === tabs.active}
-							onClick={() => openTab(key, tab)}
-						>
-							{tab.kind === "changes" ? <FileDiff size={14} /> : <ListChecks size={14} />}
-							{TAB_NAMES[tab.kind]}
-						</button>
-						<button
-							type="button"
-							aria-label={`Close ${TAB_NAMES[tab.kind]}`}
-							onClick={() => closeTab(key, index)}
-						>
-							<X size={13} />
-						</button>
-					</div>
-				))}
-			</div>
-			{!tabs?.list.some(({ kind }) => kind === "changes") && (
+		<div className="panel-tabs" role="tablist" aria-label="Side panel" focusgroup="tablist">
+			{TABS.map(({ kind, name }) => (
 				<button
 					type="button"
-					className="icon-button"
-					title="Show changes"
-					aria-label="Show changes"
-					onClick={() => openTab(key, { kind: "changes" })}
+					role="tab"
+					key={kind}
+					aria-selected={kind === current}
+					onClick={() => openTab(conversation.key, { kind })}
 				>
-					<Plus size={15} />
+					{name}
+					{kind === "agents" && working > 0 && <span className="count">{working}</span>}
 				</button>
-			)}
+			))}
 		</div>
+	);
+}
+
+/** Says that agents work while the panel that lists them is closed. */
+function WorkingAgents({ conversation }: { conversation: Conversation }) {
+	const working = countWorking(conversation);
+	if (working === 0) return null;
+	return (
+		<button type="button" className="working-agents" onClick={() => openTab(conversation.key, { kind: "agents" })}>
+			<AgentState status="running" />
+			{working} {working === 1 ? "agent" : "agents"}
+		</button>
 	);
 }

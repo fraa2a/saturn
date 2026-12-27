@@ -21,6 +21,7 @@ export type {
 export { ExtensionRunner } from "./runner.ts";
 export type {
 	AfterProviderResponseEvent,
+	AgentActivity,
 	AgentActivityOutcome,
 	AgentBeforeSettleEvent,
 	AgentBeforeSettleEventResult,
@@ -143,6 +144,7 @@ export type {
 	ProviderConfig,
 	ProviderModelConfig,
 	ProviderStreamEvent,
+	ProviderToolFinder,
 	ReadToolCallEvent,
 	ReadToolResultEvent,
 	// Commands

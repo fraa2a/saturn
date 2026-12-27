@@ -1,5 +1,4 @@
 import type { ImageContent } from "@earendil-works/pi-ai";
-import { ArrowUp, AtSign, DollarSign, Image, Paperclip, Plus, Slash, Square, SquareTerminal, X } from "lucide-react";
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { applySuggestion, findToken, type Suggestion, suggest, type Token } from "../lib/completion.ts";
 import { shortPath } from "../lib/format.ts";
@@ -7,6 +6,9 @@ import { onFileDrag, request } from "../lib/shell.ts";
 import { attempt, send, setDraft, stop } from "../state/app.ts";
 import type { Conversation } from "../state/conversation.ts";
 import { ContextRing } from "./ContextRing.tsx";
+import { ComposerAttachment, ComposerBar, ComposerInput, ComposerMenu, ComposerSend } from "./elements/composer.tsx";
+import { cn, ghostButton } from "./elements/surfaces.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 import { Menu, MenuItem } from "./Menu.tsx";
 import { ModelPicker } from "./ModelPicker.tsx";
 
@@ -123,36 +125,33 @@ export function Composer({ conversation }: { conversation: Conversation }) {
 	};
 
 	return (
-		<div className="composer-area">
+		<div className="relative">
 			{token && suggestions.length > 0 && (
-				<Suggestions
+				<ComposerMenu
 					id={listId}
+					icon={TOKEN_ICONS[token.kind]}
 					suggestions={suggestions}
 					active={active}
 					onChoose={(suggestion) => choose(token, suggestion)}
 				/>
 			)}
-			<div className="composer" data-dropping={isDropping}>
+			<ComposerBar isDropping={isDropping}>
 				{images.length > 0 && (
-					<div className="attachments">
+					<div className="flex flex-wrap gap-2 pb-1">
 						{images.map((image, index) => (
-							<div className="attachment" key={image.data.slice(-64)}>
-								<img src={`data:${image.mimeType};base64,${image.data}`} alt={`Attachment ${index + 1}`} />
-								<button
-									type="button"
-									aria-label={`Remove attachment ${index + 1}`}
-									onClick={() => setImages(images.filter((other) => other !== image))}
-								>
-									<X size={12} />
-								</button>
-							</div>
+							<ComposerAttachment
+								key={image.data.slice(-64)}
+								name={`Picture ${index + 1}`}
+								meta={describePicture(image)}
+								source={`data:${image.mimeType};base64,${image.data}`}
+								onRemove={() => setImages(images.filter((other) => other !== image))}
+							/>
 						))}
 					</div>
 				)}
-				<textarea
+				<ComposerInput
 					ref={input}
 					value={draft}
-					rows={1}
 					placeholder={
 						isWorking ? "Add to the work under way" : "Ask anything, @ for files, / for commands, $ for skills"
 					}
@@ -172,25 +171,34 @@ export function Composer({ conversation }: { conversation: Conversation }) {
 					onKeyDown={pressKey}
 					onPaste={paste}
 				/>
-				<div className="composer-bar">
-					<Menu label="Add to the message" button={<Plus size={17} />}>
+				<div className="flex items-center gap-1.5">
+					<Menu
+						label="Add to the message"
+						className={cn(ghostButton, "size-8 aria-expanded:bg-foreground/[0.09]")}
+						button={<Icon name="plus" className="size-4.5" />}
+					>
 						<MenuItem
-							icon={<Paperclip size={15} />}
+							icon={<Icon name="document-add" size={15} />}
 							onSelect={() => void attempt(request("chooseFiles", cwd)).then((paths) => attach(paths ?? []))}
 						>
 							Attach files or pictures
 						</MenuItem>
-						<MenuItem icon={<AtSign size={15} />} hint="@" onSelect={() => insert("@")}>
+						<MenuItem icon={<Icon name="at-symbol" size={15} />} hint="@" onSelect={() => insert("@")}>
 							Mention a project file
 						</MenuItem>
-						<MenuItem icon={<DollarSign size={15} />} hint="$" onSelect={() => insert("$")}>
+						<MenuItem icon={<Icon name="book-open" size={15} />} hint="$" onSelect={() => insert("$")}>
 							Use a skill
 						</MenuItem>
-						<MenuItem icon={<Slash size={15} />} hint="/" disabled={draft !== ""} onSelect={() => insert("/")}>
+						<MenuItem
+							icon={<Icon name="code" size={15} />}
+							hint="/"
+							disabled={draft !== ""}
+							onSelect={() => insert("/")}
+						>
 							Run a command of Saturn
 						</MenuItem>
 						<MenuItem
-							icon={<SquareTerminal size={15} />}
+							icon={<Icon name="prompt" size={15} />}
 							hint="!"
 							disabled={draft !== ""}
 							onSelect={() => insert("!")}
@@ -199,73 +207,43 @@ export function Composer({ conversation }: { conversation: Conversation }) {
 						</MenuItem>
 					</Menu>
 					<ModelPicker conversation={conversation} />
-					<span className="spacer" />
+					<span className="flex-1" />
 					<ContextRing conversation={conversation} />
-					{isWorking && (
+					{isWorking && canSend && (
 						<button
 							type="button"
-							className="round-button stop"
 							title="Stop (Esc)"
 							aria-label="Stop"
+							className={cn(ghostButton, "size-8")}
 							onClick={() => void stop(key)}
 						>
-							<Square size={11} fill="currentColor" />
+							<span className="size-2.5 rounded-[2px] bg-current" />
 						</button>
 					)}
-					{(!isWorking || draft.trim() !== "") && (
-						<button
-							type="button"
-							className="round-button send"
-							title={isWorking ? "Send to the work under way (Enter)" : "Send (Enter)"}
-							aria-label="Send"
-							disabled={!canSend}
-							onClick={submit}
-						>
-							<ArrowUp size={17} />
-						</button>
-					)}
+					<ComposerSend
+						isStop={isWorking && !canSend}
+						title={isWorking ? (canSend ? "Send to the work under way (Enter)" : "Stop (Esc)") : "Send (Enter)"}
+						aria-label={isWorking && !canSend ? "Stop" : "Send"}
+						disabled={!isWorking && !canSend}
+						onClick={() => (canSend ? submit() : void stop(key))}
+					/>
 				</div>
 				{isDropping && (
 					<div className="drop-hint">
-						<Image size={18} /> Drop to add to the message
+						<Icon name="image" size={18} /> Drop to add to the message
 					</div>
 				)}
-			</div>
+			</ComposerBar>
 		</div>
 	);
 }
 
-interface SuggestionsProps {
-	id: string;
-	suggestions: Suggestion[];
-	active: number;
-	onChoose: (suggestion: Suggestion) => void;
-}
+const TOKEN_ICONS: Record<Token["kind"], IconName> = { command: "code", skill: "book-open", file: "document" };
 
-function Suggestions({ id, suggestions, active, onChoose }: SuggestionsProps) {
-	const list = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		list.current?.children[active]?.scrollIntoView({ block: "nearest" });
-	}, [active]);
-	return (
-		<div ref={list} id={id} className="suggestions" role="listbox" aria-label="Suggestions">
-			{suggestions.map((suggestion, index) => (
-				// biome-ignore lint/a11y/useFocusableInteractive: the focus stays in the text field
-				// biome-ignore lint/a11y/useKeyWithClickEvents: the text field handles the keys
-				<div
-					key={suggestion.id}
-					id={`${id}-${index}`}
-					role="option"
-					aria-selected={index === active}
-					onMouseDown={(event) => event.preventDefault()}
-					onClick={() => onChoose(suggestion)}
-				>
-					<span>{suggestion.label}</span>
-					{suggestion.detail && <small>{suggestion.detail}</small>}
-				</div>
-			))}
-		</div>
-	);
+/** "PNG, 40 KB" */
+function describePicture({ mimeType, data }: ImageContent): string {
+	const type = mimeType.split("/").at(-1)!.toUpperCase();
+	return `${type}, ${Math.max(1, Math.round((data.length * 0.75) / 1024))} KB`;
 }
 
 /** The project's files, read again at each new mention. */

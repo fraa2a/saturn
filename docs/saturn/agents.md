@@ -16,7 +16,9 @@
 
 ## Background status and run wake notices
 
-While agents are working and either the panel is open or this Saturn session is leading an AgentMesh run (after `agentmesh run start` or `agentmesh run attach` ran from its shell), one quiet line above the editor shows how many agents are working and what the busiest one is doing. It disappears when none are working. Saturn only runs `agentmesh feed` while the panel is open or a run led by the session is open, so startup is unaffected.
+While agents are working and either the panel is open or this Saturn session is leading an AgentMesh run (after `agentmesh run start` or `agentmesh run attach` ran from its shell or from Claude Code's), one quiet line above the editor shows how many agents are working and what the busiest one is doing. It disappears when none are working. Saturn only runs `agentmesh feed` while the panel is open or a run led by the session is open, so startup is unaffected.
+
+A session opened again takes its open run up where it was. In the app, the agents of the run are in the side panel, next to those Claude starts: each opens with its live conversation, a box to write to it and a button to stop it.
 
 While a run led by this Saturn session is open:
 

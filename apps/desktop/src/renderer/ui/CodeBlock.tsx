@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { type HighlightedLine, highlight } from "../lib/highlight.ts";
-import { CopyButton } from "./TurnView.tsx";
+import { CopyButton } from "./elements/message-actions.tsx";
 
 export function CodeBlock({ code, language }: { code: string; language?: string }) {
 	return (

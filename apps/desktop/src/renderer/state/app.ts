@@ -3,7 +3,15 @@
 import type { ImageContent } from "@earendil-works/pi-ai";
 import type { RpcCommand, RpcExtensionUIResponse } from "@earendil-works/pi-coding-agent";
 import { useSyncExternalStore } from "react";
-import type { AgentOutput, AppInfo, CommandResult, ConversationSummary, Push, SignInStep } from "../../shared/api.ts";
+import type {
+	AgentLogEntry,
+	AgentOutput,
+	AppInfo,
+	CommandResult,
+	ConversationSummary,
+	Push,
+	SignInStep,
+} from "../../shared/api.ts";
 import { onPush, request } from "../lib/shell.ts";
 import {
 	type AgentModel,
@@ -17,7 +25,11 @@ import {
 
 export type Page = { kind: "conversation"; key: string } | { kind: "plugins" } | { kind: "settings" };
 
-export type PanelTab = { kind: "changes" } | { kind: "work"; workId: string; stepId?: string };
+export type PanelTab =
+	| { kind: "agents"; agentId?: string }
+	| { kind: "changes" }
+	/** Without an id, the latest work. */
+	| { kind: "work"; workId?: string; stepId?: string };
 
 export type Overlay =
 	| { kind: "search" }
@@ -41,8 +53,10 @@ export interface AppState {
 	sidebar: boolean;
 	grouping: "status" | "project";
 	panel: boolean;
-	/** Side panel tabs of each conversation. */
-	tabs: Record<string, { list: PanelTab[]; active: number }>;
+	/** What the side panel shows of each conversation. */
+	tabs: Record<string, PanelTab>;
+	/** The conversation of the AgentMesh agent on screen. */
+	agentLog?: { id: string; entries: AgentLogEntry[] };
 	overlay?: Overlay;
 	toasts: Toast[];
 	signIn: SignInStep[];
@@ -119,6 +133,11 @@ function receive(push: Push): void {
 			break;
 		case "conversations_changed":
 			void refreshSaved();
+			break;
+		case "agent_log":
+			if (state.agentLog?.id === push.id) {
+				update({ agentLog: { id: push.id, entries: placeEntries(state.agentLog.entries, push.entries) } });
+			}
 			break;
 		case "sign_in":
 			update({ signIn: applySignInStep(state.signIn, push.step) });
@@ -389,10 +408,11 @@ export async function send(key: string, text: string, images: ImageContent[]): P
 			type: "prompt",
 			message: text,
 			images,
-			...(isQueued && { streamingBehavior: "steer" as const }),
+			// The agent may have begun to work since the page last heard from it.
+			streamingBehavior: "steer",
 		});
-		// A command of an extension leaves no message.
-		if (disposition === "handled") updateConversation(key, (current) => ({ ...current, sending: undefined }));
+		// A command of an extension leaves no message, and a queued one shows as such.
+		if (disposition !== "started") updateConversation(key, (current) => ({ ...current, sending: undefined }));
 	} catch (error) {
 		updateConversation(key, (current) => ({ ...current, sending: undefined, draft: current.draft || text }));
 		toast("error", messageOf(error));
@@ -525,27 +545,37 @@ function applySignInStep(steps: SignInStep[], step: SignInStep): SignInStep[] {
 // Side panel
 
 export function togglePanel(): void {
-	const conversation = currentConversation(state);
-	if (!state.panel && conversation && !state.tabs[conversation.key]?.list.length) {
-		openTab(conversation.key, { kind: "changes" });
-	} else {
-		update({ panel: !state.panel });
-	}
+	update({ panel: !state.panel });
 }
 
-/** Shows a tab, replacing the one of the same kind: a click on another step moves the view there. */
+const AGENTS: PanelTab = { kind: "agents" };
+const CHANGES: PanelTab = { kind: "changes" };
+
+/** The tab a conversation's panel shows: its agents when it has any, until the user chooses. */
+export function currentTab({ tabs }: AppState, conversation: Conversation): PanelTab {
+	const hasAgents = Object.values(conversation.agents).some((agents) => agents.length > 0);
+	return tabs[conversation.key] ?? (hasAgents ? AGENTS : CHANGES);
+}
+
 export function openTab(key: string, tab: PanelTab): void {
-	const list = [...(state.tabs[key]?.list ?? [])];
-	const same = list.findIndex(({ kind }) => kind === tab.kind);
-	const active = same === -1 ? list.length : same;
-	list[active] = tab;
-	update({ panel: true, tabs: { ...state.tabs, [key]: { list, active } } });
+	update({ panel: true, tabs: { ...state.tabs, [key]: tab } });
 }
 
-export function closeTab(key: string, index: number): void {
-	const list = (state.tabs[key]?.list ?? []).filter((_, position) => position !== index);
-	const active = Math.min(state.tabs[key]?.active ?? 0, Math.max(0, list.length - 1));
-	update({ panel: list.length > 0, tabs: { ...state.tabs, [key]: { list, active } } });
+/** Follows the conversation of an AgentMesh agent until the returned function is called. */
+export function watchAgent(id: string): () => void {
+	update({ agentLog: { id, entries: [] } });
+	void attempt(request("watchMeshAgent", id));
+	return () => {
+		update({ agentLog: undefined });
+		void request("leaveMeshAgent");
+	};
+}
+
+/** Lines arrive in order, except when one is written again. */
+function placeEntries(known: AgentLogEntry[], arrived: AgentLogEntry[]): AgentLogEntry[] {
+	const entries = new Map(known.map((entry) => [entry.n, entry]));
+	for (const entry of arrived) entries.set(entry.n, entry);
+	return [...entries.values()].sort((a, b) => a.n - b.n);
 }
 
 // Messages to the user

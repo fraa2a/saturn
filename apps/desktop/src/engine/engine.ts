@@ -11,6 +11,7 @@ import { Accounts } from "./accounts.ts";
 import { Agents } from "./agents.ts";
 import { listConversations, readConversation, watchConversations } from "./conversations.ts";
 import { readLines } from "./lines.ts";
+import { MeshLog, messageMeshAgent, stopMeshAgent } from "./mesh.ts";
 import {
 	getPreferences,
 	installPlugin,
@@ -39,6 +40,7 @@ interface Request {
 globalThis.console = new Console(process.stderr, process.stderr);
 
 const agents = new Agents((key, output) => push({ kind: "agent", key, output }));
+const meshLog = new MeshLog((id, entries) => push({ kind: "agent_log", id, entries }));
 const accounts = new Accounts((step) => push({ kind: "sign_in", step }));
 
 const handlers: Handlers = {
@@ -49,13 +51,21 @@ const handlers: Handlers = {
 	startAgent: (key, cwd, sessionPath) => agents.start(key, cwd, sessionPath),
 	sendToAgent: (key, command) => agents.send(key, command),
 	stopAgent: (key) => agents.stop(key),
-	stopAllAgents: () => agents.stopAll(),
+	stopAllAgents: () => {
+		agents.stopAll();
+		meshLog.leave();
+	},
 
 	getTrust,
 	setTrust,
 	listFiles,
 	readImage,
 	readChanges,
+
+	watchMeshAgent: (id) => meshLog.watch(id),
+	leaveMeshAgent: () => meshLog.leave(),
+	messageMeshAgent,
+	stopMeshAgent,
 
 	listAccounts: () => accounts.list(),
 	signIn: (providerId, method) => accounts.signIn(providerId, method),
@@ -76,6 +86,7 @@ readLines(process.stdin, (line) => void answer(JSON.parse(line) as Request));
 // The shell is gone, also when it crashed: the agents save and end with their input.
 process.stdin.on("end", () => {
 	agents.stopAll();
+	meshLog.leave();
 	process.exit(0);
 });
 await watchConversations(() => push({ kind: "conversations_changed" }));

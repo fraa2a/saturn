@@ -3,6 +3,7 @@
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 import type { AssistantMessage, ImageContent, Model, ToolCall } from "@earendil-works/pi-ai";
 import type {
+	AgentActivity,
 	JsonAgentSessionEvent,
 	RpcExtensionUIRequest,
 	RpcSessionState,
@@ -52,6 +53,8 @@ export interface Conversation {
 	activity?: "compacting" | "retrying";
 	queue: { steering: readonly string[]; followUp: readonly string[] };
 	questions: Question[];
+	/** Subagents and background commands, by the extension that reports them. */
+	agents: Record<string, readonly AgentActivity[]>;
 	/** Lines extensions show above the composer, by extension. */
 	widgets: Record<string, string[]>;
 	model?: AgentModel;
@@ -75,6 +78,7 @@ export function createConversation(key: string, cwd: string, path?: string): Con
 		running: {},
 		queue: { steering: [], followUp: [] },
 		questions: [],
+		agents: {},
 		widgets: {},
 		thinkingLevel: "off",
 		thinkingLevels: [],
@@ -96,6 +100,7 @@ export function applyOutput(conversation: Conversation, output: AgentOutput, now
 				agent: { kind: "stopped", message: output.message },
 				sending: undefined,
 				questions: [],
+				agents: {},
 				widgets: {},
 			};
 		case "response":
@@ -217,11 +222,20 @@ function applyExtensionRequest(conversation: Conversation, request: RpcExtension
 			const lines = request.widgetLines?.map(stripAnsi);
 			return { ...conversation, widgets: lines?.length ? { ...widgets, [request.widgetKey]: lines } : widgets };
 		}
+		case "setAgents":
+			return { ...conversation, agents: { ...conversation.agents, [request.source]: request.agents } };
 		case "notify":
 		case "setStatus":
 		case "setTitle":
 			return conversation;
 	}
+}
+
+export function textOfOutput(output: ToolOutput): string {
+	return output.content
+		.filter((part) => part.type === "text")
+		.map((part) => part.text)
+		.join("\n");
 }
 
 /** Extensions write for a terminal, colours included. */

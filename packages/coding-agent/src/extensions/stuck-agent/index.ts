@@ -2,6 +2,7 @@
 
 import { Text } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, SessionBoundaryDraft } from "../../core/extensions/types.ts";
+import { CLAUDE_CODE_PROVIDER_ID } from "../claude-code/provider.ts";
 import { Attempts, formatNote, REPEATS } from "./attempts.ts";
 import { findWorkerWorktree, restoreSnapshot, type Snapshot, takeSnapshot } from "./worktree.ts";
 
@@ -38,6 +39,8 @@ export default function stuckAgentExtension(pi: ExtensionAPI): void {
 
 	pi.on("turn_end", async (event, ctx) => {
 		if (event.outcome !== "completed" || event.message.role !== "assistant") return undefined;
+		// Claude Code keeps the conversation itself: nothing can be taken back from it.
+		if (event.message.provider === CLAUDE_CODE_PROVIDER_ID) return undefined;
 		const entryIds = [event.messageEntryId, ...event.toolResultEntryIds];
 		const stuck = attempts.add(event.message, event.toolResults, entryIds, files);
 		if (!stuck) {

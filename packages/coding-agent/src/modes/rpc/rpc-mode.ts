@@ -14,6 +14,7 @@
 import * as crypto from "node:crypto";
 import type { AgentSessionRuntime } from "../../core/agent-session-runtime.ts";
 import type {
+	AgentActivity,
 	ExtensionUIContext,
 	ExtensionUIDialogOptions,
 	ExtensionWidgetOptions,
@@ -210,6 +211,16 @@ export async function runRpcMode(runtimeHost: AgentSessionRuntime): Promise<neve
 				} as RpcExtensionUIRequest);
 			}
 			// Component factories are not supported in RPC mode - would need TUI access
+		},
+
+		setAgents(source: string, agents: readonly AgentActivity[]): void {
+			output({
+				type: "extension_ui_request",
+				id: crypto.randomUUID(),
+				method: "setAgents",
+				source,
+				agents,
+			} satisfies RpcExtensionUIRequest);
 		},
 
 		setFooter(_factory: unknown): void {

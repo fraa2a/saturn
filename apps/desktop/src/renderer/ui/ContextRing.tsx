@@ -2,9 +2,8 @@ import { useId, useState } from "react";
 import { formatCost, formatTokens } from "../lib/format.ts";
 import { compact } from "../state/app.ts";
 import type { Conversation } from "../state/conversation.ts";
-
-const RADIUS = 6.5;
-const LENGTH = 2 * Math.PI * RADIUS;
+import { ComposerContext } from "./elements/composer.tsx";
+import { ContextBreakdown } from "./elements/context-breakdown.tsx";
 
 /** How full the context window is, with the conversation's tokens and cost behind it. */
 export function ContextRing({ conversation }: { conversation: Conversation }) {
@@ -17,61 +16,44 @@ export function ContextRing({ conversation }: { conversation: Conversation }) {
 	const canCompact = !conversation.workingSince && stats.assistantMessages > 0;
 	return (
 		<>
-			<button
-				type="button"
-				className="context-button"
+			<ComposerContext
+				percent={percent}
 				title="Context window"
-				aria-label={`Context window ${percent}% full`}
 				aria-expanded={open}
 				commandfor={id}
 				command="toggle-popover"
-			>
-				<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-					<circle cx="9" cy="9" r={RADIUS} className="ring-track" />
-					<circle
-						cx="9"
-						cy="9"
-						r={RADIUS}
-						className="ring-fill"
-						data-full={percent >= 80}
-						strokeDasharray={`${(LENGTH * percent) / 100} ${LENGTH}`}
-						transform="rotate(-90 9 9)"
-					/>
-				</svg>
-				{percent}%
-			</button>
+			/>
 			<div
 				id={id}
 				popover="auto"
 				className="menu context-details align-end"
 				onToggle={(event) => setOpen(event.newState === "open")}
 			>
-				<dl>
-					<dt>Context</dt>
-					<dd>
-						{usage.tokens === null ? "Known after the next answer" : formatTokens(usage.tokens)} of{" "}
-						{formatTokens(usage.contextWindow)}
-					</dd>
-					<dt>Sent</dt>
-					<dd>{formatTokens(stats.tokens.input + stats.tokens.cacheRead + stats.tokens.cacheWrite)}</dd>
-					<dt>From cache</dt>
-					<dd>{formatTokens(stats.tokens.cacheRead)}</dd>
-					<dt>Written</dt>
-					<dd>{formatTokens(stats.tokens.output)}</dd>
-					<dt>Cost</dt>
-					<dd>{formatCost(stats.cost)}</dd>
-				</dl>
-				<button
-					type="button"
-					className="button"
-					disabled={!canCompact}
-					onClick={(event) => {
-						event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
-						void compact(conversation.key);
-					}}
+				<ContextBreakdown
+					percent={percent}
+					summary={`${usage.tokens === null ? "after the next answer" : formatTokens(usage.tokens)} / ${formatTokens(usage.contextWindow)}`}
+					rows={[
+						{
+							label: "Sent",
+							value: formatTokens(stats.tokens.input + stats.tokens.cacheRead + stats.tokens.cacheWrite),
+						},
+						{ label: "From cache", value: formatTokens(stats.tokens.cacheRead) },
+						{ label: "Written", value: formatTokens(stats.tokens.output) },
+						{ label: "Cost", value: formatCost(stats.cost) },
+					]}
 				>
-					Summarize earlier messages
-				</button>
+					<button
+						type="button"
+						className="button"
+						disabled={!canCompact}
+						onClick={(event) => {
+							event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+							void compact(conversation.key);
+						}}
+					>
+						Summarize earlier messages
+					</button>
+				</ContextBreakdown>
 			</div>
 		</>
 	);

@@ -1,10 +1,10 @@
-import { Package, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { InstalledPlugin } from "../../shared/api.ts";
 import { request } from "../lib/shell.ts";
 import { attempt, messageOf, restartIdleAgents, toast, useApp } from "../state/app.ts";
 import type { SlashCommand } from "../state/conversation.ts";
 import { Dialog } from "./Dialog.tsx";
+import { Icon } from "./Icon.tsx";
 
 export function PluginsPage() {
 	// The folder last worked in decides which project plugins and skills count.
@@ -38,7 +38,7 @@ export function PluginsPage() {
 					<div className="section-head">
 						<h2>Plugins</h2>
 						<button type="button" className="button primary" onClick={() => setIsAdding(true)}>
-							<Plus size={15} />
+							<Icon name="plus" size={15} />
 							Add plugin
 						</button>
 					</div>
@@ -46,7 +46,7 @@ export function PluginsPage() {
 					{!plugins && <div className="page-skeleton" aria-hidden="true" />}
 					{plugins?.length === 0 && (
 						<div className="page-empty">
-							<Package size={22} />
+							<Icon name="package" size={22} />
 							<p>No plugins yet. Add one from npm, a Git repository or a folder on this computer.</p>
 						</div>
 					)}
@@ -66,7 +66,7 @@ export function PluginsPage() {
 									disabled={removing !== undefined}
 									onClick={() => void remove(source)}
 								>
-									<Trash2 size={15} />
+									<Icon name="trash" size={15} />
 									{removing === source ? "Removing" : "Remove"}
 								</button>
 							)}

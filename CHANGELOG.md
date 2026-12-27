@@ -4,6 +4,27 @@ What changes in Saturn. Versions follow [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+### Added
+
+- The app's side panel lists the agents of the conversation: those Claude starts, its background commands, and those of the AgentMesh run the conversation leads. Each one opens with what it was asked, what it does and what it answered. An AgentMesh agent can also be written to and stopped there.
+- Questions and permissions Claude Code asks for open a dialog in Saturn.
+- A conversation can be renamed and deleted from the app's list, and the output of commands keeps its colours.
+- For plugins: `ctx.ui.setAgents()` reports agents to the app, and `pi.registerProviderTools()` shows the tools a provider runs by itself as steps.
+
+### Changed
+
+- Each step of Claude Code is a step of Saturn, with its result, in the order it happened. It was a list of names at the end of the answer.
+- A new look for the app, with the icons of [Humbleicons](https://www.humbleicons.com): your messages are headings, work shows where it happened, and the ring goes around the message box of a new conversation.
+- The app's steps, agent cards, questions, permissions, diffs, command output, search and message box are built on the components of [assistant-ui](https://www.assistant-ui.com). The map of agents in orbit stays.
+
+### Fixed
+
+- A prompt that a Claude Code hook refuses, such as one about a cold cache, shows the reason of the hook, and can be sent again.
+- When a background agent of Claude ends, Saturn goes on with its result.
+- Runs that Claude starts with `agentmesh` are followed, so the end of their agents reaches the conversation.
+- A message sent while the agent works, or just as it starts, always reaches it.
+- The list of conversations no longer moves when the pointer enters it.
+
 ## [1.12.0] - 2026-12-26
 
 Built on Pi 1.12.0.

@@ -41,6 +41,7 @@ import type {
 	MessageRenderer,
 	PendingNamespace,
 	ProviderConfig,
+	ProviderToolFinder,
 	RegisteredCommand,
 	ToolDefinition,
 	ToolNamespace,
@@ -393,6 +394,11 @@ function createExtensionAPI(
 			assertActive();
 			extension.toolRenderers ??= [];
 			extension.toolRenderers.push(resolver);
+		},
+
+		registerProviderTools(find: ProviderToolFinder): void {
+			assertActive();
+			extension.providerTools = find;
 		},
 
 		// Flag access - checks extension registered it, reads from runtime

@@ -10,7 +10,11 @@ export { isOpenRun };
 export type RunCommandAction = "start" | "end" | "none";
 
 const RUN_START = /\bagentmesh(?:\.exe|\.cmd)?\s+(?:run\s+(?:start|attach)|agent\s+start)\b/i;
-const RUN_ATTACH_ID = /\bagentmesh(?:\.exe|\.cmd)?\s+run\s+attach\s+(?!-)([^\s;&|"'`]+)/i;
+/** What `run start` and `run attach` print first. */
+const RUN_PRINTED = /^run (t-\w+) in /m;
+const RUN_NAMED =
+	/\bagentmesh(?:\.exe|\.cmd)?\s+(?:run\s+attach\s+|agent\s+start\b[^\n]*?--run[\s=]+)(?!-)([^\s;&|"'`]+)/i;
+const RUN_WAIT = /\bagentmesh(?:\.exe|\.cmd)?\s+run\s+wait\b/i;
 const RUN_END = /\bagentmesh(?:\.exe|\.cmd)?\s+run\s+end\b/i;
 
 /** Tells whether a shell command started/attached an AgentMesh run or ended one. */
@@ -20,10 +24,14 @@ export function detectRunCommand(command: string): RunCommandAction {
 	return "none";
 }
 
-/** Extracts an explicit run id from `agentmesh run attach <id>`, or null when none was named. */
-export function detectAttachedRunId(command: string): string | null {
-	const match = RUN_ATTACH_ID.exec(command);
-	return match?.[1] ?? null;
+/** The run a command started or works on, from what it printed or else from its arguments. */
+export function detectRunId(command: string, output: string): string | undefined {
+	return RUN_PRINTED.exec(output)?.[1] ?? RUN_NAMED.exec(command)?.[1];
+}
+
+/** Whether a shell command waits for agents of a run. */
+export function isRunWait(command: string): boolean {
+	return RUN_WAIT.test(command);
 }
 
 /** True when at least one run from the feed is still open. */
