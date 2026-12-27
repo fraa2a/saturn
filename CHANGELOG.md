@@ -4,6 +4,10 @@ What changes in Saturn. Versions follow [Semantic Versioning](https://semver.org
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-27
+
+Built on Pi 1.12.0.
+
 ### Added
 
 - The app's side panel lists the agents of the conversation: those Claude starts, its background commands, and those of the AgentMesh run the conversation leads. Each one opens with what it was asked, what it does and what it answered. An AgentMesh agent can also be written to and stopped there.
@@ -95,7 +99,8 @@ First installable version of Saturn, built on Pi 1.11.0.
 - Claude's models in the normal model list, answered by your own installed and signed in Claude Code.
 - `/agents` and `/agentmesh`, to start and follow AgentMesh runs.
 
-[Unreleased]: https://github.com/fraa2a/saturn/compare/saturn-v1.12.0...main
+[Unreleased]: https://github.com/fraa2a/saturn/compare/saturn-v1.13.0...main
+[1.13.0]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.13.0
 [1.12.0]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.12.0
 [1.11.0-6]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.11.0-6
 [1.11.0-5]: https://github.com/fraa2a/saturn/releases/tag/saturn-v1.11.0-5
