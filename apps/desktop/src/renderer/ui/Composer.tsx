@@ -29,7 +29,7 @@ export function Composer({ conversation }: { conversation: Conversation }) {
 	const active = Math.min(selected, suggestions.length - 1);
 
 	const isWorking = workingSince !== undefined || sending !== undefined;
-	const canSend = (draft.trim() !== "" || images.length > 0) && agent.kind === "ready" && !sending;
+	const canSend = (draft.trim() !== "" || images.length > 0) && agent.kind !== "stopped" && !sending;
 
 	useEffect(() => {
 		input.current?.focus();

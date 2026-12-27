@@ -89,6 +89,12 @@ export function createConversation(key: string, cwd: string, path?: string): Con
 	};
 }
 
+/** Puts a message that did not reach the agent back into the composer. */
+export function takeBack(conversation: Conversation): Conversation {
+	const { sending, draft } = conversation;
+	return { ...conversation, sending: undefined, draft: draft || (sending?.text ?? "") };
+}
+
 /** The conversation after one output line of its agent. Responses to commands are handled where they are awaited. */
 export function applyOutput(conversation: Conversation, output: AgentOutput, now: number): Conversation {
 	switch (output.type) {
@@ -96,9 +102,8 @@ export function applyOutput(conversation: Conversation, output: AgentOutput, now
 			return applyExtensionRequest(conversation, output);
 		case "agent_exit":
 			return {
-				...endRun(conversation),
+				...takeBack(endRun(conversation)),
 				agent: { kind: "stopped", message: output.message },
-				sending: undefined,
 				questions: [],
 				agents: {},
 				widgets: {},

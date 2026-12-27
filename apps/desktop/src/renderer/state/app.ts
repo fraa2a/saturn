@@ -21,6 +21,7 @@ import {
 	readItems,
 	stripAnsi,
 	type ThinkingLevel,
+	takeBack,
 } from "./conversation.ts";
 
 export type Page = { kind: "conversation"; key: string } | { kind: "plugins" } | { kind: "settings" };
@@ -262,9 +263,11 @@ async function connect(key: string): Promise<void> {
 			call(key, { type: "get_available_thinking_levels" }),
 			call(key, { type: "get_commands" }),
 		]);
+		const held = state.open[key]?.sending;
 		updateConversation(key, (current) => ({
 			...current,
 			agent: { kind: "ready" },
+			sending: undefined,
 			path: agentState.sessionFile,
 			name: agentState.sessionName,
 			model: agentState.model,
@@ -273,10 +276,11 @@ async function connect(key: string): Promise<void> {
 			models,
 			commands,
 		}));
+		if (held) void deliver(key, held.text, held.images);
 		await refreshStats(key);
 	} catch (error) {
 		const message = messageOf(error);
-		updateConversation(key, (current) => ({ ...current, agent: { kind: "stopped", message } }));
+		updateConversation(key, (current) => ({ ...takeBack(current), agent: { kind: "stopped", message } }));
 	}
 }
 
@@ -393,6 +397,14 @@ export async function send(key: string, text: string, images: ImageContent[]): P
 	const conversation = state.open[key];
 	if (!conversation) return;
 	setDraft(key, "");
+	// `connect` delivers it once the agent is ready.
+	if (conversation.agent.kind === "starting") {
+		return updateConversation(key, (current) => ({ ...current, sending: { text, images } }));
+	}
+	await deliver(key, text, images);
+}
+
+async function deliver(key: string, text: string, images: ImageContent[]): Promise<void> {
 	if (text.startsWith("!") && images.length === 0) {
 		const isPrivate = text.startsWith("!!");
 		const command = text.slice(isPrivate ? 2 : 1).trim();
@@ -401,7 +413,7 @@ export async function send(key: string, text: string, images: ImageContent[]): P
 		updateConversation(key, (current) => ({ ...current, workingSince: undefined }));
 		return refreshItems(key);
 	}
-	const isQueued = conversation.workingSince !== undefined;
+	const isQueued = state.open[key]?.workingSince !== undefined;
 	if (!isQueued) updateConversation(key, (current) => ({ ...current, sending: { text, images } }));
 	try {
 		const { disposition } = await call(key, {
@@ -421,6 +433,7 @@ export async function send(key: string, text: string, images: ImageContent[]): P
 
 /** Stops the work and gives queued messages back to the composer. */
 export async function stop(key: string): Promise<void> {
+	if (state.open[key]?.agent.kind === "starting") return updateConversation(key, takeBack);
 	const queued = await attempt(call(key, { type: "clear_queue" }));
 	const texts = [...(queued?.steering ?? []), ...(queued?.followUp ?? [])];
 	if (texts.length > 0) {

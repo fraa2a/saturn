@@ -22,7 +22,7 @@ What changes in Saturn. Versions follow [Semantic Versioning](https://semver.org
 - A prompt that a Claude Code hook refuses, such as one about a cold cache, shows the reason of the hook, and can be sent again.
 - When a background agent of Claude ends, Saturn goes on with its result.
 - Runs that Claude starts with `agentmesh` are followed, so the end of their agents reaches the conversation.
-- A message sent while the agent works, or just as it starts, always reaches it.
+- A message sent while the agent works or is still starting always reaches it. Enter did nothing until it had started.
 - The list of conversations no longer moves when the pointer enters it.
 
 ## [1.12.0] - 2026-12-26
