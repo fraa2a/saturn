@@ -89,7 +89,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           entry: "/opt/t3/saturn",
           executable: true,
         }),
-      ).toBe("sudo /opt/t3/t3 browser setup");
+      ).toBe("sudo /opt/t3/saturn browser setup");
 
       // A standalone executable started directly (systemd, no launcher) is still this install.
       expect(
@@ -99,7 +99,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
           executable: true,
           path: yield* pathWithT3,
         }),
-      ).toBe("sudo /opt/t3/t3 browser setup");
+      ).toBe("sudo /opt/t3/saturn browser setup");
 
       // The POSIX install script execs the versioned runtime instead of symlinking it.
       const runtime = path.join(home, "data/runtime/versions/1.0.0/saturn");
@@ -242,10 +242,10 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
       yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".saturn"));
       yield* fs.symlink(path.join(root, ".saturn/runtime/versions/1.0.0/saturn"), launcher);
-      // Earlier PATH entries hold a directory and a non-executable file named t3.
-      yield* fs.makeDirectory(path.join(root, "shadow-dir/t3"), { recursive: true });
+      // Earlier PATH entries hold a directory and a non-executable file named saturn.
+      yield* fs.makeDirectory(path.join(root, "shadow-dir/saturn"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
-      yield* fs.writeFileString(path.join(root, "shadow-file/t3"), "");
+      yield* fs.writeFileString(path.join(root, "shadow-file/saturn"), "");
       const resolve = (invokedAs: string, PATH = "shadow-dir:shadow-file:bin") =>
         resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -258,7 +258,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         );
       const baseDir = path.join(root, ".saturn");
 
-      expect(yield* resolve("t3")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("saturn")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(executable)).toBeNull();
       expect(yield* resolve(copy)).toBeNull();
@@ -309,7 +309,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
           Effect.provideService(HostProcess.Platform, "linux"),
         );
 
-      expect(yield* resolve("t3")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("saturn")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(path.join(root, "loop/a"))).toBeNull();
     }),
   );

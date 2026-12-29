@@ -598,7 +598,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Create\nCreating\nCreated\nT3 threads",
+    "Create\nCreating\nCreated\nSaturn threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -632,7 +632,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "List\nListing\nListed\nT3 threads",
+    "List\nListing\nListed\nSaturn threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -1533,7 +1533,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Update\nUpdating\nUpdated\nT3 thread metadata",
+    "Update\nUpdating\nUpdated\nSaturn thread metadata",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(

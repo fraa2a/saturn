@@ -91,7 +91,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ServerEnvironmen
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         `${prefix}/lib/node_modules/@fraa2a/saturn/package.json`,
-        '{"name":"@fraa2a/saturn","version":"0.0.45","bin":{"t3":"./dist/bin.mjs"}}',
+        '{"name":"@fraa2a/saturn","version":"0.0.45","bin":{"saturn":"./dist/bin.mjs"}}',
       );
       yield* fs.symlink(entry, `${prefix}/bin/saturn`);
       const config = yield* makeServerConfig(baseDir);

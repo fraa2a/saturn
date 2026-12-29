@@ -119,7 +119,7 @@ it.layer(layerTest)("saturn uninstall command", (it) => {
         const launcher = path.join(binDir, "saturn");
         yield* fs.makeDirectory(binDir, { recursive: true });
         yield* fs.symlink(installed, launcher);
-        const alias = path.join(home, "alias-bin/t3");
+        const alias = path.join(home, "alias-bin/saturn");
         yield* fs.makeDirectory(path.dirname(alias), { recursive: true });
         yield* fs.symlink(launcher, alias);
         const bootServiceLayer = BootService.layer({
@@ -171,9 +171,9 @@ it.layer(NodeServices.layer)("saturn uninstall launcher", (it) => {
         .makeTempDirectoryScoped({ prefix: "t3-uninstall-" })
         .pipe(Effect.flatMap(fs.realPath));
       const versionsDir = path.join(root, "runtime/versions");
-      const exe = path.join(versionsDir, "1.0.0/t3");
+      const exe = path.join(versionsDir, "1.0.0/saturn");
       const otherExe = path.join(root, "other/runtime/versions/1.0.0/saturn");
-      const copy = path.join(root, "copy/t3");
+      const copy = path.join(root, "copy/saturn");
       for (const file of [exe, otherExe, copy]) {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "");
@@ -226,7 +226,7 @@ it.layer(NodeServices.layer)("saturn uninstall launcher", (it) => {
       const prunedScript = path.join(scriptDir, "t3-pruned");
       yield* fs.symlink(root, path.join(root, "alias"));
       yield* fs.symlink(path.join(root, "alias/runtime/versions/1.0.0/saturn"), throughAlias);
-      yield* fs.symlink(path.join(versionsDir, "0.9.0/t3"), pruned);
+      yield* fs.symlink(path.join(versionsDir, "0.9.0/saturn"), pruned);
       yield* fs.writeFileString(
         scriptThroughAlias,
         posixLauncherScript(path.join(root, "alias/runtime/versions/1.0.0/saturn")),
@@ -234,7 +234,7 @@ it.layer(NodeServices.layer)("saturn uninstall launcher", (it) => {
       );
       yield* fs.writeFileString(
         prunedScript,
-        posixLauncherScript(path.join(versionsDir, "0.9.0/t3")),
+        posixLauncherScript(path.join(versionsDir, "0.9.0/saturn")),
         { mode: 0o755 },
       );
       // Another program inside a version is not a launcher.

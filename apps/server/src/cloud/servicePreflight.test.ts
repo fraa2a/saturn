@@ -38,9 +38,9 @@ it.each([1])("blocks legacy launcher protocol %i with exact recovery steps", (la
   expect(reason).toMatch(new RegExp(`\\b${launcherProtocol}\\b`));
   expect(reason).toMatch(new RegExp(`\\b${SERVICE_LAUNCHER_PROTOCOL}\\b`));
   expect(reason).toContain("install Saturn 9.8.7 from https://github.com/fraa2a/saturn/releases");
-  expect(reason).toContain("~/.local/bin/t3 service install");
+  expect(reason).toContain("~/.local/bin/saturn service install");
   expect(reason).toContain("saturn --version");
-  expect(reason).toContain("which -a t3");
+  expect(reason).toContain("which -a saturn");
 });
 
 // regression: #34502 every installed launcher was protocol 3, so protocol 4 blocked every remote update
@@ -126,7 +126,7 @@ it.each([
       nextLauncherVersion: "0.1.17-nightly.20261217.6347",
       restartCommand: "saturn service restart --base-dir /home/me/.t3",
     },
-    "The running t3@0.1.17-nightly.20261217.6347 service launcher cannot update safely.",
+    "The running Saturn 0.1.17-nightly.20261217.6347 service launcher cannot update safely.",
     true,
   ],
   [

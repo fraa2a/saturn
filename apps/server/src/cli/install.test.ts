@@ -108,19 +108,19 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
       assert.isTrue(directory.onPath);
       assert.isUndefined(directory.shadowedBy);
       const recorded = yield* fs.readFileString(path.join(runtimeDir, "launchers"));
-      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/t3\n`);
+      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/saturn\n`);
 
       yield* fs.remove(link);
       yield* fs.writeFileString(link, "#!/bin/sh\n");
       const error = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(error.message, "Another t3 is already at");
+      assert.include(error.message, "Another saturn is already at");
       assert.equal(yield* fs.readFileString(link), "#!/bin/sh\n");
 
       // Only `<version>/t3` is ours, not another program inside a version.
       yield* fs.remove(link);
       yield* fs.symlink(path.join(runtimeDir, "versions/0.0.1/node"), link);
       const sibling = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(sibling.message, "Another t3 is already at");
+      assert.include(sibling.message, "Another saturn is already at");
       // This home's desktop launcher is replaced, as install.sh does.
       yield* fs.remove(link);
       yield* fs.symlink(path.join(root, ".saturn/bin/saturn"), link);
@@ -166,7 +166,7 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
         '@echo off\r\nrem Written by Saturn\r\n"C:\\Saturn\\Saturn.exe" "x" %*\r\n';
       yield* fs.writeFileString(shim, desktopShim);
       const foreignShim = yield* windows(installCli()).pipe(Effect.flip);
-      assert.include(foreignShim.message, "Another t3 is already at");
+      assert.include(foreignShim.message, "Another saturn is already at");
       assert.equal(yield* fs.readFileString(shim), desktopShim);
       // A user's wrapper that also runs a managed saturn.exe is still theirs.
       const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/saturn.exe")}" %*`;
@@ -204,7 +204,7 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
       yield* fs.symlink(path.join(root, "bin"), binJunction);
       const otherWinBin = path.join(root, "other-win-bin");
       yield* fs.makeDirectory(otherWinBin);
-      yield* fs.writeFileString(path.join(otherWinBin, "t3.EXE"), "");
+      yield* fs.writeFileString(path.join(otherWinBin, "saturn.EXE"), "");
       const windowsOnPath = (PATH: string) =>
         provide(installCli().pipe(Effect.provideService(HostProcess.Platform, "win32")), { PATH });
       const viaJunction = yield* windowsOnPath(`${binJunction};${otherWinBin}`);
@@ -227,15 +227,15 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
       assert.isUndefined(viaJunctionCased.shadowedBy);
       const shadowedWin = yield* windowsOnPath(`${otherWinBin};${binJunction}`);
       assert.isFalse(shadowedWin.onPath);
-      assert.equal(shadowedWin.shadowedBy, path.join(otherWinBin, "t3.EXE"));
+      assert.equal(shadowedWin.shadowedBy, path.join(otherWinBin, "saturn.EXE"));
       // A higher-precedence saturn.exe in binDir (direct or junctioned) still shadows saturn.cmd.
       const directBinDir = path.join(root, "bin");
-      const sameDirExe = path.join(directBinDir, "t3.EXE");
+      const sameDirExe = path.join(directBinDir, "saturn.EXE");
       yield* fs.writeFileString(sameDirExe, "");
       for (const candidateDir of [binJunction, directBinDir]) {
         const shadowedSameDir = yield* windowsOnPath(`${candidateDir};${otherWinBin}`);
         assert.isFalse(shadowedSameDir.onPath);
-        assert.equal(shadowedSameDir.shadowedBy, path.join(candidateDir, "t3.EXE"));
+        assert.equal(shadowedSameDir.shadowedBy, path.join(candidateDir, "saturn.EXE"));
         const cmdFirst = yield* provide(
           installCli().pipe(Effect.provideService(HostProcess.Platform, "win32")),
           { PATH: `${candidateDir};${otherWinBin}`, PATHEXT: ".CMD;.EXE" },
@@ -315,7 +315,7 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
           `${alias}/runtime/versions/evil/../../../bin/saturn`,
           `${alias}/runtime/versions/missing/../0.0.1/saturn`,
           // On POSIX this is one literal filename in binDir, not a path up to the runtime.
-          "..\\.t3\\runtime\\versions\\0.0.1\\t3",
+          "..\\.saturn\\runtime\\versions\\0.0.1\\saturn",
           "../alias/runtime/versions/0.0.1\\saturn",
           // A backslash inside the version directory, followed by a real separator.
           "../alias/runtime/versions/0.0.1\\tools/saturn",
@@ -325,7 +325,7 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
           yield* fs.remove(link, { force: true });
           yield* fs.symlink(bad, link);
           const error = yield* provide(installCli()).pipe(Effect.flip);
-          assert.include(error.message, "Another t3 is already at", bad);
+          assert.include(error.message, "Another saturn is already at", bad);
         }
 
         // A desktop launcher that is itself a link to a foreign binary is not ours.
@@ -334,7 +334,7 @@ it.layer(NodeServices.layer)("saturn install", (it) => {
         yield* fs.remove(link);
         yield* fs.symlink(desktop, link);
         const hijacked = yield* provide(installCli()).pipe(Effect.flip);
-        assert.include(hijacked.message, "Another t3 is already at");
+        assert.include(hijacked.message, "Another saturn is already at");
       }),
   );
 
