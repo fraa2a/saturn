@@ -13,9 +13,10 @@ concurrency:
   group: saturn-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The mobile apps and the marketing site are not type checked or tested for this fork.
 jobs:
-  required-checks:
-    name: Required checks
+  check:
+    name: Types, lint and format
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -24,11 +25,93 @@ jobs:
 
       - name: Setup Vite+ and dependencies
         uses: ./.github/actions/setup-ci-deps
-        with:
-          install-args: --frozen-lockfile --ignore-scripts --filter !./apps/mobile --filter !./apps/mobile-nitro --filter !./apps/marketing
 
-      - name: Typecheck contracts and web
-        shell: bash
+      - name: Format
+        run: vp fmt --check
+
+      - name: Lint and type check
+        run: >-
+          vp exec effect-tsgo vp check
+          apps/desktop apps/docs apps/server apps/web
+          packages scripts infra evals oxlint-plugin-t3code native vite.config.ts .github
+
+      - name: Translation catalogs
+        run: vp run i18n:check
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # The desktop tests build the Linux browser secret helper.
+      - name: Install system libraries
         run: |
-          vp exec effect-tsgo tsc --noEmit -p packages/contracts/tsconfig.json
-          vp exec effect-tsgo tsc --noEmit -p apps/web/tsconfig.json
+          sudo apt-get update
+          sudo apt-get install -y libsecret-1-dev pkg-config
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          save-pnpm-store: false
+
+      - name: Ensure Electron runtime is installed
+        run: vp run --filter @t3tools/desktop ensure:electron
+
+      - name: Desktop, package and script tests
+        run: >-
+          vp run --parallel --concurrency-limit 4
+          --filter '!t3'
+          --filter '!@t3tools/monorepo'
+          --filter '!@t3tools/web'
+          --filter '!@t3tools/mobile'
+          --filter '!@t3tools/mobile-nitro'
+          --filter '!@t3tools/marketing'
+          test
+
+      # The `test` task of the web app also runs the browser suite.
+      - name: Web unit tests
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+        run: vp test run --project unit
+
+  test-server:
+    name: Server tests ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          save-pnpm-store: false
+
+      # The server preview tests drive a real browser.
+      - name: Install Chromium
+        run: node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+
+      - name: Test
+        run: vp run --filter t3 test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # Branch protection names this job, so it has to fail when any job above does.
+  required-checks:
+    name: Required checks
+    if: ${{ always() }}
+    needs: [check, test, test-server]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          [[ "$RESULTS" == "success success success" ]]
