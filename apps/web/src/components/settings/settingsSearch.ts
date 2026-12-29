@@ -1212,12 +1212,6 @@ const SETTINGS_ROWS = [
     desktopOnly: true,
   },
   {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
-  },
-  {
     id: "welcome-page",
     title: msg("Welcome page"),
     to: "/settings/about",
@@ -2022,7 +2016,7 @@ const SETTINGS_SUBSECTIONS = {
   },
   about: {
     title: msg("App"),
-    rows: ["app-version", "update-track", "cli-command", "mobile-app", "welcome-page"],
+    rows: ["app-version", "update-track", "cli-command", "welcome-page"],
   },
 } satisfies Record<string, { title: string | Msg; rows: SettingsSearchItemId[] }>;
 

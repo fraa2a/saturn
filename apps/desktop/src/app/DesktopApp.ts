@@ -250,7 +250,7 @@ const startLocalBackend = Effect.gen(function* () {
   // A backend started while another server holds this home's lock can only exit with code 78.
   if (!wslOwnsHome && !(yield* DesktopHomeOwner.awaitHomeAvailable())) {
     const owner = yield* DesktopHomeOwner.readLiveHomeOwner();
-    yield* logBootstrapWarning("bootstrap found another server owning the T3 home", {
+    yield* logBootstrapWarning("bootstrap found another server owning the Saturn home", {
       owner: Option.getOrNull(owner),
     });
     yield* (yield* DesktopApplicationMenu.DesktopApplicationMenu).applySavedLanguage;
@@ -265,7 +265,7 @@ const startLocalBackend = Effect.gen(function* () {
       }
     } else {
       yield* dialog.showErrorBox(
-        m(msg("This T3 home is unavailable")),
+        m(msg("This Saturn home is unavailable")),
         DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir),
       );
     }

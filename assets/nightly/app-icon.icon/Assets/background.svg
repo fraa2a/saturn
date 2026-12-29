@@ -1,43 +1,8 @@
-<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="night" x1="12" y1="6" x2="116" y2="124" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#07152F"/>
-      <stop offset="0.5" stop-color="#151443"/>
-      <stop offset="1" stop-color="#32155B"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+    <linearGradient id="sky" x1="0" y1="1024" x2="1024" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f0e24"/><stop offset="0.55" stop-color="#1f1c47"/><stop offset="1" stop-color="#383170"/>
     </linearGradient>
-    <radialGradient id="skyGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(90 28) rotate(137) scale(78 70)">
-      <stop stop-color="#5165D8" stop-opacity="0.4"/>
-      <stop offset="0.5" stop-color="#283075" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#111635" stop-opacity="0"/>
+    <radialGradient id="glow" cx="760" cy="230" r="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a99fdc" stop-opacity="0.26"/><stop offset="1" stop-color="#a99fdc" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="horizonGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(42 127) rotate(-70) scale(68 96)">
-      <stop stop-color="#6646B6" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#352066" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="frame">
-      <rect width="128" height="128" rx="10"/>
-    </clipPath>
-  </defs>
-
-  <g clip-path="url(#frame)">
-    <rect width="128" height="128" fill="url(#night)"/>
-    <rect width="128" height="128" fill="url(#skyGlow)"/>
-    <rect width="128" height="128" fill="url(#horizonGlow)"/>
-
-
-    <!-- A few tiny stars kept to the perimeter so the wordmark stays clear. -->
-    <g fill="#E4EAFF">
-      <circle cx="17" cy="18" r="0.55" fill-opacity="0.82"/>
-      <circle cx="54" cy="14" r="0.4" fill-opacity="0.65"/>
-      <circle cx="116" cy="42" r="0.45" fill-opacity="0.72"/>
-      <circle cx="10" cy="70" r="0.35" fill-opacity="0.56"/>
-      <circle cx="117" cy="88" r="0.4" fill-opacity="0.6"/>
-    </g>
-    <path d="M31 22V24.8M29.6 23.4H32.4" stroke="#EEF2FF" stroke-width="0.5" stroke-linecap="round" opacity="0.72"/>
-    <path d="M111 58V60M110 59H112" stroke="#CBD8FF" stroke-width="0.45" stroke-linecap="round" opacity="0.58"/>
-
-    <!-- Broad horizon remains below the T3 baseline (y=94). -->
-    <path d="M-12 119C14 99 39 99 63 110C87 121 110 116 140 96V140H-12V119Z" fill="#20184E" fill-opacity="0.42"/>
-    <path d="M-12 129C15 111 42 112 66 122C91 132 114 124 140 107V140H-12V129Z" fill="#6946B8" fill-opacity="0.22"/>
-  </g>
-</svg>
+  </defs><rect width="1024" height="1024" fill="url(#sky)"/><rect width="1024" height="1024" fill="url(#glow)"/><circle cx="104" cy="150" r="4" fill="#dfe4ff" fill-opacity="0.8"/><circle cx="196" cy="92" r="2.5" fill="#dfe4ff" fill-opacity="0.55"/><circle cx="300" cy="168" r="3" fill="#dfe4ff" fill-opacity="0.65"/><circle cx="420" cy="96" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="566" cy="132" r="3" fill="#dfe4ff" fill-opacity="0.6"/><circle cx="690" cy="84" r="2" fill="#dfe4ff" fill-opacity="0.5"/><circle cx="884" cy="118" r="4.5" fill="#dfe4ff" fill-opacity="0.85"/><circle cx="948" cy="248" r="2.5" fill="#dfe4ff" fill-opacity="0.55"/><circle cx="830" cy="232" r="2" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="76" cy="318" r="2.5" fill="#dfe4ff" fill-opacity="0.5"/><circle cx="156" cy="272" r="2" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="944" cy="452" r="3" fill="#dfe4ff" fill-opacity="0.6"/><circle cx="92" cy="560" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="70" cy="760" r="3.5" fill="#dfe4ff" fill-opacity="0.7"/><circle cx="176" cy="846" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="268" cy="928" r="3" fill="#dfe4ff" fill-opacity="0.55"/><circle cx="452" cy="902" r="2" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="604" cy="946" r="3" fill="#dfe4ff" fill-opacity="0.6"/><circle cx="742" cy="872" r="2.5" fill="#dfe4ff" fill-opacity="0.5"/><circle cx="884" cy="900" r="4" fill="#dfe4ff" fill-opacity="0.75"/><circle cx="938" cy="714" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="860" cy="608" r="2.5" fill="#dfe4ff" fill-opacity="0.5"/><circle cx="252" cy="246" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="760" cy="180" r="2.5" fill="#dfe4ff" fill-opacity="0.55"/><circle cx="132" cy="432" r="1.8" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="908" cy="804" r="2" fill="#dfe4ff" fill-opacity="0.45"/><circle cx="356" cy="848" r="2.2" fill="#dfe4ff" fill-opacity="0.5"/><circle cx="520" cy="66" r="1.8" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="668" cy="812" r="1.8" fill="#dfe4ff" fill-opacity="0.4"/><circle cx="54" cy="904" r="2" fill="#dfe4ff" fill-opacity="0.45"/><path d="M190 196H234M212 174V218" stroke="#c9d0f5" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/><path d="M802 322H834M818 306V338" stroke="#c9d0f5" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/><path d="M140 700H172M156 684V716" stroke="#c9d0f5" stroke-opacity="0.65" stroke-width="3" stroke-linecap="round"/></svg>

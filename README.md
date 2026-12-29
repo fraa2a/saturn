@@ -2,13 +2,13 @@
   <img src="./apps/web/public/saturn-icon.svg" width="80" height="80" alt="Saturn logo" />
 </p>
 
-<h1 align="center">Saturn 2.0</h1>
+<h1 align="center">Saturn</h1>
 
 <p align="center">Open-source multi-agent control plane and workspace for coding agents.</p>
 
 Saturn runs the coding agents on your machine (Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, GitHub Copilot, and any [ACP](./docs/user/providers-acp.md) agent) behind one fast desktop, web, and mobile interface.
 
-## Saturn 2.0 Features
+## Features
 
 - **AgentMesh v2**: Lead and parallelize work across multiple coding agents with tracked runs, isolated git worktree workers, shared plans, and completion gates.
 - **Second Brain**: Persistent cross-session memory that stores project maps, architecture decisions, lessons learned, and known commands so agents start with context instead of rediscovering the repository.
