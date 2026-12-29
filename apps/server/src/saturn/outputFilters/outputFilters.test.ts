@@ -2,16 +2,19 @@ import * as NodeAssert from "node:assert/strict";
 import { describe, it } from "vite-plus/test";
 import {
   compactJson,
+  compressMcpToolResult,
   createClaudePostToolUseHook,
   filterClaudeResult,
   filterDocument,
   filterOutput,
   filterSearch,
   findProgram,
+  getOutputFilterCliPath,
   groupByFile,
   isLogFile,
   isPage,
   readPage,
+  runOutputFilterCli,
   shortenLog,
   withNotices,
 } from "./index.ts";
@@ -159,5 +162,47 @@ describe("outputFilters", () => {
       { signal: new AbortController().signal },
     );
     NodeAssert.ok("hookSpecificOutput" in hookOutput);
+  });
+
+  it("compresses MCP CallToolResult text blocks for all providers while preserving structuredContent and errors", async () => {
+    const rows = Array.from({ length: 24 }, (_, i) => ({
+      id: i + 1,
+      name: `worker-${i + 1}`,
+      provider: i % 2 === 0 ? "antigravity" : "opencode",
+      status: "running",
+    }));
+    const rawJson = JSON.stringify({ workers: rows }, null, 2);
+    const result = {
+      content: [{ type: "text", text: rawJson }],
+      structuredContent: { count: rows.length },
+      isError: false,
+    };
+
+    const compressed = await compressMcpToolResult(result);
+    NodeAssert.ok(compressed.content[0]!.text.length < rawJson.length);
+    NodeAssert.ok(compressed.content[0]!.text.includes("<table 1>, 24 rows"));
+    NodeAssert.deepEqual(compressed.structuredContent, { count: rows.length });
+
+    const errorResult = {
+      content: [{ type: "text", text: rawJson }],
+      isError: true,
+    };
+    const untouchedError = await compressMcpToolResult(errorResult);
+    NodeAssert.equal(untouchedError.content[0]!.text, rawJson);
+  });
+
+  it("exposes the universal CLI output filter helper for non-Claude providers", async () => {
+    NodeAssert.ok(getOutputFilterCliPath().endsWith("cli.ts"));
+    const compiling = Array.from(
+      { length: 80 },
+      (_, i) => `   Compiling dep_${i} v1.0.0 (/registry)`,
+    ).join("\n");
+    const output = await runOutputFilterCli({
+      kind: "shell",
+      command: "cargo build",
+      input: `${compiling}\nerror[E0308]: mismatched types\n`,
+    });
+    NodeAssert.ok(output.includes("error[E0308]: mismatched types"));
+    NodeAssert.ok(!output.includes("Compiling dep_0"));
   });
 });

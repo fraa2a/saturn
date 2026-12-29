@@ -2,6 +2,7 @@ import * as NodeAssert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { describe, it } from "vite-plus/test";
 import {
   CONFIRMATIONS,
@@ -15,6 +16,7 @@ import {
   RepositoryStore,
   SessionFacts,
   StuckAgentDetector,
+  UniversalTurnMonitor,
 } from "./index.ts";
 
 describe("saturn experience", () => {
@@ -107,5 +109,56 @@ describe("saturn experience", () => {
     const note = formatRecoveryNote(stuck, false);
     NodeAssert.ok(note.includes("The same error came back 3 times"));
     NodeAssert.ok(note.includes("Do not repeat these attempts."));
+  });
+
+  it("fires UniversalTurnMonitor stuck-agent recovery across all providers (antigravity, opencode, codex, claudeAgent)", () => {
+    const monitor = new UniversalTurnMonitor({ syncBrain: false });
+    const drivers = ["antigravity", "opencode", "codex", "claudeAgent"] as const;
+
+    for (const driver of drivers) {
+      const threadId = `thread-${driver}`;
+      for (let i = 1; i < REPEATS; i++) {
+        const item = {
+          id: `${driver}-item-${i}`,
+          threadId,
+          runId: `${driver}-run-${i}`,
+          providerTurnId: `${driver}-turn-${i}`,
+          type: "command_execution",
+          status: "failed",
+          input: `npm test --seed=${i}`,
+          output: `Error: ECONNREFUSED at 0xdeadbeef${i} after ${i * 100}ms`,
+          exitCode: 1,
+        } as unknown as OrchestrationV2TurnItem;
+        const result = monitor.observeTurnItem({
+          driver,
+          threadId,
+          cwd: undefined,
+          turnItem: item,
+        });
+        NodeAssert.equal(result, undefined);
+      }
+
+      const thirdItem = {
+        id: `${driver}-item-3`,
+        threadId,
+        runId: `${driver}-run-3`,
+        providerTurnId: `${driver}-turn-3`,
+        type: "command_execution",
+        status: "failed",
+        input: "npm test --seed=3",
+        output: "Error: ECONNREFUSED at 0x1234abcd after 350ms",
+        exitCode: 1,
+      } as unknown as OrchestrationV2TurnItem;
+      const detected = monitor.observeTurnItem({
+        driver,
+        threadId,
+        cwd: undefined,
+        turnItem: thirdItem,
+      });
+      NodeAssert.ok(detected, `expected stuck detection for driver ${driver}`);
+      NodeAssert.equal(detected.driver, driver);
+      NodeAssert.equal(detected.threadId, threadId);
+      NodeAssert.ok(detected.recoveryNote.includes("The same error came back 3 times"));
+    }
   });
 });

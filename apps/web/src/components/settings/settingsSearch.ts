@@ -932,14 +932,11 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
-    id: "telemetry",
-    title: msg("Telemetry"),
+    id: "second-brain",
+    title: msg("Second Brain"),
     to: "/settings/general",
     searchTerms: [
-      msg("Privacy & telemetry"),
-      msg(
-        "privacy analytics usage data tracking opt out diagnostics crash reports off minimal full",
-      ),
+      msg("second brain vault directory folder path git sync status queued writes conflicts"),
     ],
   },
   {
@@ -1231,15 +1228,7 @@ const SETTINGS_ROWS = [
     id: "privacy-policy",
     title: msg("Privacy policy"),
     to: "/settings/about",
-    searchTerms: [msg("Legal"), msg("telemetry analytics usage data tracking legal opt out")],
-  },
-  {
-    id: "telemetry-export",
-    title: msg("OpenTelemetry export"),
-    to: "/settings/diagnostics",
-    targetId: "telemetry-export",
-    scope: "environment",
-    searchTerms: [msg("OTel OTLP telemetry export endpoints logs traces metrics Grafana")],
+    searchTerms: [msg("Legal"), msg("privacy policy legal")],
   },
   {
     id: "diagnostics",

@@ -8,13 +8,16 @@ import {
 import { OrchestrationDispatchCommandError } from "./orchestrationDispatch.ts";
 import {
   AgentMeshActionResult,
+  AgentMeshCheckWatchdogInput,
   AgentMeshError,
   AgentMeshGetRunDetailInput,
   AgentMeshGetRunDetailResult,
   AgentMeshInterruptWorkerInput,
   AgentMeshListRunsInput,
   AgentMeshListRunsResult,
+  AgentMeshMarkRunDoneInput,
   AgentMeshResolveRunInput,
+  AgentMeshSetRunStatusInput,
   AgentMeshSteerWorkerInput,
 } from "./agentMesh.ts";
 import {
@@ -26,10 +29,16 @@ import {
 } from "./approvals.ts";
 import {
   BrainError,
+  BrainGetConfigInput,
+  BrainGetConfigResult,
   BrainSaveSkillInput,
   BrainSaveSkillResult,
+  BrainSetVaultPathInput,
+  BrainSetVaultPathResult,
+  BrainSyncInput,
   BrainSyncInstructionsInput,
   BrainSyncInstructionsResult,
+  BrainSyncResult,
 } from "./brain.ts";
 import {
   AgentMcpServers,
@@ -765,10 +774,16 @@ export const WS_METHODS = {
   agentMeshSteerWorker: "agentMesh.steerWorker",
   agentMeshInterruptWorker: "agentMesh.interruptWorker",
   agentMeshResolveRun: "agentMesh.resolveRun",
+  agentMeshMarkRunDone: "agentMesh.markRunDone",
+  agentMeshSetRunStatus: "agentMesh.setRunStatus",
+  agentMeshCheckWatchdog: "agentMesh.checkWatchdog",
   approvalsList: "approvals.list",
   approvalsResolve: "approvals.resolve",
   brainSyncWorkspaceInstructions: "brain.syncWorkspaceInstructions",
   brainSaveAsSkill: "brain.saveAsSkill",
+  brainGetConfig: "brain.getConfig",
+  brainSetVaultPath: "brain.setVaultPath",
+  brainSync: "brain.sync",
   guestShareCreate: "guestShare.create",
   guestShareList: "guestShare.list",
   scheduledTasksListWebhookDeliveries: "scheduledTasks.listWebhookDeliveries",
@@ -1813,6 +1828,24 @@ const WsAgentMeshResolveRunRpc = Rpc.make(WS_METHODS.agentMeshResolveRun, {
   error: AgentMeshRpcError,
 });
 
+const WsAgentMeshMarkRunDoneRpc = Rpc.make(WS_METHODS.agentMeshMarkRunDone, {
+  payload: AgentMeshMarkRunDoneInput,
+  success: AgentMeshActionResult,
+  error: AgentMeshRpcError,
+});
+
+const WsAgentMeshSetRunStatusRpc = Rpc.make(WS_METHODS.agentMeshSetRunStatus, {
+  payload: AgentMeshSetRunStatusInput,
+  success: AgentMeshActionResult,
+  error: AgentMeshRpcError,
+});
+
+const WsAgentMeshCheckWatchdogRpc = Rpc.make(WS_METHODS.agentMeshCheckWatchdog, {
+  payload: AgentMeshCheckWatchdogInput,
+  success: AgentMeshActionResult,
+  error: AgentMeshRpcError,
+});
+
 const ApprovalsRpcError = Schema.Union([ApprovalError, EnvironmentAuthorizationError]);
 
 const WsApprovalsListRpc = Rpc.make(WS_METHODS.approvalsList, {
@@ -1838,6 +1871,24 @@ const WsBrainSyncWorkspaceInstructionsRpc = Rpc.make(WS_METHODS.brainSyncWorkspa
 const WsBrainSaveAsSkillRpc = Rpc.make(WS_METHODS.brainSaveAsSkill, {
   payload: BrainSaveSkillInput,
   success: BrainSaveSkillResult,
+  error: BrainRpcError,
+});
+
+const WsBrainGetConfigRpc = Rpc.make(WS_METHODS.brainGetConfig, {
+  payload: BrainGetConfigInput,
+  success: BrainGetConfigResult,
+  error: BrainRpcError,
+});
+
+const WsBrainSetVaultPathRpc = Rpc.make(WS_METHODS.brainSetVaultPath, {
+  payload: BrainSetVaultPathInput,
+  success: BrainSetVaultPathResult,
+  error: BrainRpcError,
+});
+
+const WsBrainSyncRpc = Rpc.make(WS_METHODS.brainSync, {
+  payload: BrainSyncInput,
+  success: BrainSyncResult,
   error: BrainRpcError,
 });
 
@@ -3026,10 +3077,16 @@ export const WsRpcGroup = RpcGroup.make(
   WsAgentMeshSteerWorkerRpc,
   WsAgentMeshInterruptWorkerRpc,
   WsAgentMeshResolveRunRpc,
+  WsAgentMeshMarkRunDoneRpc,
+  WsAgentMeshSetRunStatusRpc,
+  WsAgentMeshCheckWatchdogRpc,
   WsApprovalsListRpc,
   WsApprovalsResolveRpc,
   WsBrainSyncWorkspaceInstructionsRpc,
   WsBrainSaveAsSkillRpc,
+  WsBrainGetConfigRpc,
+  WsBrainSetVaultPathRpc,
+  WsBrainSyncRpc,
   WsScheduledTasksListWebhookDeliveriesRpc,
   WsScheduledTasksGetWebhookDeliveryRpc,
   WsServerReportClientActivityRpc,

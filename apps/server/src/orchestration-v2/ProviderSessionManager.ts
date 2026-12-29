@@ -63,6 +63,7 @@ import { ProviderWorkspaceMissingError } from "../provider/Errors.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
 import * as ProjectService from "../project/ProjectService.ts";
+import { loadSaturnPromptContext, UniversalTurnMonitor } from "../saturn/experience/index.ts";
 import { isUnreachableFolder } from "../workspace/WorkspacePaths.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import {
@@ -606,6 +607,9 @@ export const layerWithOptions = (
       >(new Map());
       const idAllocator = yield* IdAllocator.IdAllocatorV2;
       const providerEventIngestor = yield* ProviderEventIngestor.ProviderEventIngestorV2;
+      const saturnTurnMonitor = new UniversalTurnMonitor();
+      const saturnThreadCwd = new Map<string, string>();
+      const saturnPendingRecovery = new Map<string, string>();
       const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
       const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
       const threadViewers = yield* ThreadViewers.ThreadViewers;
@@ -3358,7 +3362,55 @@ export const layerWithOptions = (
             busyTurn(input, () =>
               prepareTextCache(input.message.attachments).pipe(
                 Effect.andThen(agentFeedbackMode),
-                Effect.flatMap((agentFeedback) => runtime.startTurn({ ...input, agentFeedback })),
+                Effect.flatMap((agentFeedback) =>
+                  Effect.gen(function* () {
+                    const cwd = input.runtimePolicy.cwd;
+                    if (cwd) {
+                      saturnThreadCwd.set(input.threadId, cwd);
+                      if (saturnThreadCwd.size > 256) {
+                        const oldest = saturnThreadCwd.keys().next().value;
+                        if (oldest !== undefined) saturnThreadCwd.delete(oldest);
+                      }
+                    }
+                    const extraAppContext: Array<{
+                      readonly key: string;
+                      readonly text: string;
+                      readonly updatedAt?: string;
+                    }> = [...(input.appContext ?? [])];
+
+                    // ClaudeAdapter and CodexAdapter inject Saturn experience natively into system/developer context.
+                    if (
+                      runtime.driver !== "claudeAgent" &&
+                      runtime.driver !== "codex" &&
+                      !extraAppContext.some((entry) => entry.key === "saturn_experience")
+                    ) {
+                      const saturnContext = yield* Effect.tryPromise(() =>
+                        loadSaturnPromptContext(cwd),
+                      ).pipe(Effect.catch(() => Effect.succeed(undefined)));
+                      if (saturnContext) {
+                        extraAppContext.push({
+                          key: "saturn_experience",
+                          text: saturnContext,
+                        });
+                      }
+                    }
+
+                    const pendingRecovery = saturnPendingRecovery.get(input.threadId);
+                    if (pendingRecovery !== undefined) {
+                      saturnPendingRecovery.delete(input.threadId);
+                      extraAppContext.push({
+                        key: "saturn_stuck_recovery",
+                        text: pendingRecovery,
+                      });
+                    }
+
+                    return yield* runtime.startTurn({
+                      ...input,
+                      agentFeedback,
+                      ...(extraAppContext.length > 0 ? { appContext: extraAppContext } : {}),
+                    });
+                  }),
+                ),
                 turnMetrics("send", input.modelSelection.model),
               ),
             ),
@@ -3921,6 +3973,23 @@ export const layerWithOptions = (
                   yield* releaseLiveOutput;
                   if (nativeEvent.type === "turn_item.updated") {
                     entry.runtime.onTurnItemDelivered?.(nativeEvent.turnItem);
+                    const observedThreadId = nativeEvent.turnItem.threadId;
+                    const stuckDetection = saturnTurnMonitor.observeTurnItem({
+                      driver: entry.runtime.driver,
+                      threadId: observedThreadId,
+                      cwd: saturnThreadCwd.get(observedThreadId),
+                      turnItem: nativeEvent.turnItem,
+                    });
+                    if (stuckDetection !== undefined) {
+                      saturnPendingRecovery.set(observedThreadId, stuckDetection.recoveryNote);
+                      yield* Effect.logWarning("Saturn detected stuck agent; queued recovery notice", {
+                        threadId: observedThreadId,
+                        driver: stuckDetection.driver,
+                        tool: stuckDetection.stuck.tool,
+                        turnIds: stuckDetection.stuck.turnIds,
+                        recoveryNote: stuckDetection.recoveryNote,
+                      });
+                    }
                   }
                 }),
               ),

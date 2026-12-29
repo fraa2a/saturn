@@ -1,15 +1,24 @@
-import type { AgentMeshRun, AgentMeshRunStatus } from "@t3tools/contracts/agentMesh";
+import type {
+  AgentMeshRun,
+  AgentMeshRunStatus,
+  AgentMeshSetRunStatusValue,
+} from "@t3tools/contracts/agentMesh";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
+  ActivityIcon,
   AlertTriangleIcon,
   BrainCircuitIcon,
   CheckIcon,
+  ClockIcon,
   CpuIcon,
+  FolderCogIcon,
   InboxIcon,
   PauseCircleIcon,
+  PlayIcon,
   RefreshCwIcon,
   SendIcon,
   SquareIcon,
+  UserCheckIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { isElectron } from "~/env";
@@ -17,10 +26,12 @@ import { useProjects } from "../../state/entities";
 import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useEnvironmentQuery } from "../../state/query";
 import {
+  agentMeshCheckWatchdogCommand,
   agentMeshInterruptWorkerCommand,
-  agentMeshResolveRunCommand,
+  agentMeshMarkRunDoneCommand,
   agentMeshRunDetailQuery,
   agentMeshRunsQuery,
+  agentMeshSetRunStatusCommand,
   agentMeshSteerWorkerCommand,
   approvalsListQuery,
 } from "../../state/saturn";
@@ -86,6 +97,17 @@ function statusBadgeVariant(
   }
 }
 
+function formatTimestamp(iso: string | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
 export function AgentMeshPage() {
   const search = useSearch({ from: "/_chat/agentmesh" });
   const navigate = useNavigate();
@@ -97,7 +119,7 @@ export function AgentMeshPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | AgentMeshRunStatus>("all");
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [steerDrafts, setSteerDrafts] = useState<Record<string, string>>({});
-  const [resolveNote, setResolveNote] = useState("");
+  const [statusReason, setStatusReason] = useState("");
   const [brainDialogOpen, setBrainDialogOpen] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
@@ -136,10 +158,18 @@ export function AgentMeshPage() {
 
   const steerWorker = useAtomCommand(agentMeshSteerWorkerCommand);
   const interruptWorker = useAtomCommand(agentMeshInterruptWorkerCommand);
-  const resolveRun = useAtomCommand(agentMeshResolveRunCommand);
+  const markRunDone = useAtomCommand(agentMeshMarkRunDoneCommand);
+  const setRunStatus = useAtomCommand(agentMeshSetRunStatusCommand);
+  const checkWatchdog = useAtomCommand(agentMeshCheckWatchdogCommand);
 
   const switchTab = (tab: "runs" | "approvals") => {
     void navigate({ to: "/agentmesh", search: tab === "approvals" ? { tab } : {}, replace: true });
+  };
+
+  const refreshAll = () => {
+    runsQuery.refresh();
+    detailQuery.refresh();
+    approvalsQuery.refresh();
   };
 
   const handleSteer = async (sessionId: string) => {
@@ -197,34 +227,89 @@ export function AgentMeshPage() {
     }
   };
 
-  const handleResolveRun = async (run: AgentMeshRun, status: "done" | "paused") => {
+  const handleMarkDone = async (run: AgentMeshRun) => {
     if (environmentId === null) return;
-    setBusyAction(`resolve:${run.runId}`);
+    setBusyAction(`done:${run.runId}`);
     try {
-      const trimmedNote = resolveNote.trim();
-      const result = await resolveRun({
+      const result = await markRunDone({
+        environmentId,
+        input: { runId: run.runId },
+      });
+      if (result._tag === "Success") {
+        toastManager.add({
+          type: result.value.ok ? "success" : "warning",
+          title: result.value.ok ? "Completion gate passed" : "Completion gate blocked",
+          description: result.value.output,
+        });
+        setStatusReason("");
+        refreshAll();
+      } else {
+        toastManager.add({
+          type: "error",
+          title: "Mark Done failed",
+          description: "Could not run the AgentMesh v2 completion gate.",
+        });
+      }
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleSetRunStatus = async (run: AgentMeshRun, status: AgentMeshSetRunStatusValue) => {
+    if (environmentId === null) return;
+    setBusyAction(`status:${run.runId}:${status}`);
+    try {
+      const trimmedReason = statusReason.trim();
+      const result = await setRunStatus({
         environmentId,
         input: {
           runId: run.runId,
           status,
-          ...(trimmedNote ? { note: trimmedNote } : {}),
+          ...(trimmedReason ? { reason: trimmedReason } : {}),
         },
       });
       if (result._tag === "Success") {
         toastManager.add({
-          type: "success",
-          title: status === "done" ? "Run marked done" : "Run paused",
+          type: result.value.ok ? "success" : "warning",
+          title:
+            status === "running"
+              ? "Run resumed"
+              : status === "waiting_user"
+                ? "Run set to waiting for user"
+                : "Run status updated",
           description: result.value.output,
         });
-        setResolveNote("");
-        runsQuery.refresh();
-        detailQuery.refresh();
-        approvalsQuery.refresh();
+        setStatusReason("");
+        refreshAll();
       } else {
         toastManager.add({
           type: "error",
-          title: "Run update failed",
+          title: "Status update failed",
           description: "Could not update AgentMesh run status.",
+        });
+      }
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleCheckWatchdog = async () => {
+    if (environmentId === null) return;
+    setBusyAction("watchdog");
+    try {
+      const result = await checkWatchdog({ environmentId, input: {} });
+      if (result._tag === "Success") {
+        toastManager.add({
+          type: result.value.ok ? "info" : "warning",
+          title: "Watchdog check complete",
+          description: result.value.output || "All tracked runs checked.",
+        });
+        refreshAll();
+      } else {
+        toastManager.add({
+          type: "error",
+          title: "Watchdog check failed",
+          description: "Could not run agentmesh watchdog check.",
         });
       }
     } finally {
@@ -236,6 +321,7 @@ export function AgentMeshPage() {
     detailQuery.data?.run ??
     filteredRuns.find((run) => run.runId === effectiveSelectedRunId) ??
     null;
+  const lastUpdatedLabel = formatTimestamp(runsQuery.data?.fetchedAt);
 
   return (
     <SidebarInset className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
@@ -243,7 +329,7 @@ export function AgentMeshPage() {
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex items-center gap-2">
             <CpuIcon className="size-4 text-muted-foreground" />
-            <h1 className="truncate text-sm font-semibold text-foreground">AgentMesh</h1>
+            <h1 className="truncate text-sm font-semibold text-foreground">AgentMesh v2</h1>
           </div>
           <div className="flex items-center gap-1 rounded-lg bg-muted/60 p-0.5">
             <Button
@@ -270,19 +356,33 @@ export function AgentMeshPage() {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={environmentId === null || busyAction === "watchdog"}
+            onClick={() => void handleCheckWatchdog()}
+          >
+            <ActivityIcon className="size-3.5" />
+            <span className="hidden md:inline">Check Watchdog</span>
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              void navigate({
+                to: "/settings/general",
+                hash: "second-brain",
+              })
+            }
+          >
+            <FolderCogIcon className="size-3.5" />
+            <span className="hidden lg:inline">Second Brain</span>
+          </Button>
           <Button size="sm" variant="outline" onClick={() => setBrainDialogOpen(true)}>
             <BrainCircuitIcon className="size-3.5" />
             <span className="hidden sm:inline">Business Brain</span>
           </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              runsQuery.refresh();
-              detailQuery.refresh();
-              approvalsQuery.refresh();
-            }}
-          >
+          <Button size="sm" variant="ghost" onClick={refreshAll}>
             <RefreshCwIcon className="size-3.5" />
           </Button>
         </div>
@@ -295,7 +395,7 @@ export function AgentMeshPage() {
           ) : environmentId === null ? (
             <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-sm text-muted-foreground">
               <CpuIcon className="size-8 opacity-40" />
-              <p>Connect to an environment to inspect AgentMesh runs.</p>
+              <p>Connect to an environment to inspect AgentMesh v2 runs.</p>
             </div>
           ) : runsQuery.isPending && runsQuery.data === null ? (
             <div className="flex items-center justify-center py-16">
@@ -312,17 +412,25 @@ export function AgentMeshPage() {
             </div>
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {STATUS_FILTERS.map((filter) => (
-                  <Button
-                    key={filter.value}
-                    size="xs"
-                    variant={statusFilter === filter.value ? "default" : "outline"}
-                    onClick={() => setStatusFilter(filter.value)}
-                  >
-                    {filter.label}
-                  </Button>
-                ))}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {STATUS_FILTERS.map((filter) => (
+                    <Button
+                      key={filter.value}
+                      size="xs"
+                      variant={statusFilter === filter.value ? "default" : "outline"}
+                      onClick={() => setStatusFilter(filter.value)}
+                    >
+                      {filter.label}
+                    </Button>
+                  ))}
+                </div>
+                {lastUpdatedLabel ? (
+                  <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                    <ClockIcon className="size-3" />
+                    <span>Updated {lastUpdatedLabel}</span>
+                  </span>
+                ) : null}
               </div>
 
               {filteredRuns.length === 0 ? (
@@ -330,7 +438,7 @@ export function AgentMeshPage() {
                   <CpuIcon className="size-7 text-muted-foreground/50" />
                   <p className="text-sm font-medium text-foreground">No matching runs</p>
                   <p className="text-xs text-muted-foreground">
-                    Start a run with AgentMesh or switch the status filter above.
+                    Start a run with AgentMesh v2 or switch the status filter above.
                   </p>
                 </div>
               ) : (
@@ -364,6 +472,11 @@ export function AgentMeshPage() {
                             <span className="font-mono">{run.runId}</span>
                             <span className="truncate">{run.orchestrator}</span>
                           </div>
+                          {run.note ? (
+                            <p className="line-clamp-1 text-[11px] text-muted-foreground/80">
+                              {run.note}
+                            </p>
+                          ) : null}
                         </button>
                       );
                     })}
@@ -383,6 +496,11 @@ export function AgentMeshPage() {
                             <span className="text-xs text-muted-foreground">
                               {selectedRun.project}
                             </span>
+                            {selectedRun.rawStatus !== selectedRun.status ? (
+                              <Badge variant="outline" size="sm">
+                                {selectedRun.rawStatus}
+                              </Badge>
+                            ) : null}
                           </div>
                           <h2 className="text-base font-semibold text-foreground">
                             {selectedRun.title}
@@ -391,38 +509,69 @@ export function AgentMeshPage() {
                             Orchestrator: {selectedRun.orchestrator} ({selectedRun.orchestratorState}
                             )
                           </p>
+                          {selectedRun.note ? (
+                            <p className="text-xs text-muted-foreground">
+                              Note: {selectedRun.note}
+                            </p>
+                          ) : null}
                         </div>
                       </div>
 
                       {selectedRun.status !== "done" ? (
-                        <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/30 p-3">
-                          <p className="text-xs font-medium text-foreground">Run Controls</p>
-                          <div className="flex flex-col gap-2 sm:flex-row">
-                            <Input
-                              value={resolveNote}
-                              placeholder="Optional resolution note..."
-                              onChange={(event) => setResolveNote(event.currentTarget.value)}
-                              className="flex-1"
-                            />
-                            <div className="flex items-center gap-1.5">
+                        <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-muted/30 p-3">
+                          <p className="text-xs font-medium text-foreground">
+                            AgentMesh v2 Run Controls
+                          </p>
+                          <Input
+                            value={statusReason}
+                            placeholder="Optional status reason (for Wait for User / Resume / Pause)..."
+                            onChange={(event) => setStatusReason(event.currentTarget.value)}
+                          />
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Button
+                              size="sm"
+                              disabled={busyAction === `done:${selectedRun.runId}`}
+                              onClick={() => void handleMarkDone(selectedRun)}
+                            >
+                              <CheckIcon className="size-3.5" />
+                              <span>Mark Done (Gate)</span>
+                            </Button>
+                            {selectedRun.status === "waiting_user" ||
+                            selectedRun.status === "paused" ||
+                            selectedRun.status === "waiting_quota" ? (
                               <Button
                                 size="sm"
-                                disabled={busyAction === `resolve:${selectedRun.runId}`}
-                                onClick={() => void handleResolveRun(selectedRun, "done")}
+                                variant="secondary"
+                                disabled={busyAction === `status:${selectedRun.runId}:running`}
+                                onClick={() => void handleSetRunStatus(selectedRun, "running")}
                               >
-                                <CheckIcon className="size-3.5" />
-                                <span>Mark Done</span>
+                                <PlayIcon className="size-3.5" />
+                                <span>Resume</span>
                               </Button>
+                            ) : (
                               <Button
                                 size="sm"
                                 variant="outline"
-                                disabled={busyAction === `resolve:${selectedRun.runId}`}
-                                onClick={() => void handleResolveRun(selectedRun, "paused")}
+                                disabled={busyAction === `status:${selectedRun.runId}:waiting_user`}
+                                onClick={() =>
+                                  void handleSetRunStatus(selectedRun, "waiting_user")
+                                }
+                              >
+                                <UserCheckIcon className="size-3.5" />
+                                <span>Wait for User</span>
+                              </Button>
+                            )}
+                            {selectedRun.status !== "paused" ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={busyAction === `status:${selectedRun.runId}:paused`}
+                                onClick={() => void handleSetRunStatus(selectedRun, "paused")}
                               >
                                 <PauseCircleIcon className="size-3.5" />
                                 <span>Pause</span>
                               </Button>
-                            </div>
+                            ) : null}
                           </div>
                         </div>
                       ) : null}
@@ -449,7 +598,7 @@ export function AgentMeshPage() {
                                   className="flex flex-col gap-2 rounded-lg border border-border p-3"
                                 >
                                   <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                       <span className="font-mono text-xs font-medium text-foreground">
                                         {worker.sessionId}
                                       </span>
@@ -459,6 +608,11 @@ export function AgentMeshPage() {
                                       <Badge variant="secondary" size="sm">
                                         {worker.status}
                                       </Badge>
+                                      {worker.taskId ? (
+                                        <Badge variant="outline" size="sm">
+                                          Task {worker.taskId}
+                                        </Badge>
+                                      ) : null}
                                     </div>
                                     <Button
                                       size="xs"

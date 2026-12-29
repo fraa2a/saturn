@@ -39,3 +39,8 @@ export {
   type ToolCallRecord,
   type ToolFailureInput,
 } from "./stuckAgent.ts";
+export {
+  UniversalTurnMonitor,
+  type UniversalStuckDetection,
+  type UniversalTurnItemObservation,
+} from "./universalTurnMonitor.ts";

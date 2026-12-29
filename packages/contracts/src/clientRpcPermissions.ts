@@ -121,9 +121,14 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.agentMeshSteerWorker]: AuthOrchestrationOperateScope,
   [WS_METHODS.agentMeshInterruptWorker]: AuthOrchestrationOperateScope,
   [WS_METHODS.agentMeshResolveRun]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentMeshMarkRunDone]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentMeshSetRunStatus]: AuthOrchestrationOperateScope,
+  [WS_METHODS.agentMeshCheckWatchdog]: AuthOrchestrationOperateScope,
   [WS_METHODS.approvalsResolve]: AuthOrchestrationOperateScope,
   [WS_METHODS.brainSyncWorkspaceInstructions]: AuthOrchestrationOperateScope,
   [WS_METHODS.brainSaveAsSkill]: AuthOrchestrationOperateScope,
+  [WS_METHODS.brainSetVaultPath]: AuthOrchestrationOperateScope,
+  [WS_METHODS.brainSync]: AuthOrchestrationOperateScope,
 } as const;
 export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 

@@ -5,6 +5,11 @@ export {
   filterClaudeResult,
   isMcpToolName,
 } from "./claude.ts";
+export {
+  getOutputFilterCliPath,
+  runOutputFilterCli,
+  type OutputFilterCliOptions,
+} from "./cli.ts";
 export { baseName, findProgram, findScriptProgram, splitCommand, type Program } from "./command.ts";
 export {
   filterDocument,
@@ -15,6 +20,7 @@ export {
 } from "./filter.ts";
 export { compactJson, type CompactJson, type JsonObject, type JsonValue } from "./json.ts";
 export { isLogFile, shortenLog, type ShortLog } from "./log.ts";
+export { compressMcpToolResult } from "./mcp.ts";
 export { writeOutputFile } from "./outputFiles.ts";
 export { isPage, readPage } from "./page.ts";
 export { KEEP_LINE, PROGRAM_RULES, type LineRule, type ProgramRule } from "./rules.ts";
