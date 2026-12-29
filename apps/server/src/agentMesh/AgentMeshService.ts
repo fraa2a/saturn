@@ -1,175 +1,140 @@
 import {
   AgentMeshError,
+  AgentMeshRunStatus,
+  AgentMeshWorkerStatus,
   type AgentMeshActionResult,
   type AgentMeshCheckWatchdogInput,
+  type AgentMeshGate,
   type AgentMeshGetRunDetailInput,
   type AgentMeshGetRunDetailResult,
   type AgentMeshInterruptWorkerInput,
   type AgentMeshListRunsInput,
   type AgentMeshListRunsResult,
   type AgentMeshMarkRunDoneInput,
-  type AgentMeshResolveRunInput,
   type AgentMeshRun,
-  type AgentMeshRunStatus,
   type AgentMeshSetRunStatusInput,
+  type AgentMeshStatus,
   type AgentMeshSteerWorkerInput,
   type AgentMeshWorker,
 } from "@t3tools/contracts/agentMesh";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Ref from "effect/Ref";
+import * as Schema from "effect/Schema";
 import * as ProcessRunner from "../processRunner.ts";
 
 const AGENTMESH_COMMAND = "agentmesh";
-const CLI_TIMEOUT = "15 seconds";
+const CLI_TIMEOUT = Duration.seconds(30);
+// The completion gate runs the project's build, its tests and a reviewer agent.
+const GATE_TIMEOUT = Duration.hours(4);
 
-function normalizeRunStatus(
-  rawStatus: string,
-  orchestratorState: string,
-  note?: string,
-): AgentMeshRunStatus {
-  const normalized = rawStatus.trim().toLowerCase();
-  const stateLower = orchestratorState.trim().toLowerCase();
-  const noteLower = (note ?? "").toLowerCase();
+const isRunStatus = Schema.is(AgentMeshRunStatus);
+const isWorkerStatus = Schema.is(AgentMeshWorkerStatus);
 
-  if (
-    normalized === "waiting_user" ||
-    normalized === "waiting-user" ||
-    normalized === "waiting" ||
-    normalized === "needs_user" ||
-    stateLower === "waiting_user" ||
-    noteLower.includes("waiting for user") ||
-    noteLower.includes("awaiting user")
-  ) {
-    return "waiting_user";
-  }
-  if (
-    normalized === "waiting_quota" ||
-    normalized === "waiting-quota" ||
-    normalized === "quota" ||
-    stateLower === "waiting_quota" ||
-    noteLower.includes("usage limit") ||
-    noteLower.includes("quota")
-  ) {
-    return "waiting_quota";
-  }
-  if (normalized === "review" || normalized === "in_review" || normalized === "in-review") {
-    return "in_review";
-  }
-  if (normalized === "running" || normalized === "active" || stateLower === "running") {
-    return "running";
-  }
-  if (normalized === "paused" || normalized === "pending") {
-    return "paused";
-  }
-  return "done";
-}
+// `agentmesh run list`: "<id> [<status>] <project>: <title> | <provider/model> [<session status>]"
+const RUN_LINE = /^(t-\S+) \[([^\]]+)\] ([^:]+): (.*) \| (?:no orchestrator|(.+) \[([^\]]+)\])\s*$/;
 
 export function parseAgentMeshRunsOutput(stdout: string): Array<AgentMeshRun> {
   const runs: Array<AgentMeshRun> = [];
-  const lines = stdout.split(/\r?\n/);
-
-  for (const rawLine of lines) {
-    if (!rawLine.trim()) continue;
-
-    // Indented continuation line attaches a note to the preceding run.
-    if (/^\s+/.test(rawLine) && runs.length > 0) {
-      const prev = runs[runs.length - 1]!;
-      const noteText = rawLine.trim();
-      const combinedNote = prev.note ? `${prev.note} | ${noteText}` : noteText;
-      runs[runs.length - 1] = {
-        ...prev,
-        note: combinedNote,
-        status: normalizeRunStatus(prev.rawStatus, prev.orchestratorState, combinedNote),
-      };
+  for (const line of stdout.split(/\r?\n/)) {
+    const match = RUN_LINE.exec(line);
+    if (match) {
+      const status = match[2]!;
+      runs.push({
+        runId: match[1]!,
+        status: isRunStatus(status) ? status : "pending",
+        project: match[3]!,
+        title: match[4]!,
+        orchestrator: match[5] ?? null,
+        orchestratorState: match[6] ?? null,
+      });
       continue;
     }
-
-    // Format: t-0af7f0 [paused] requiem: Title text | claude/model [idle]
-    const match = rawLine.match(
-      /^(\S+)\s+\[([^\]]+)\]\s+([^:]+):\s*(.+?)(?:\s+\|\s+(.+?)\s+\[([^\]]+)\])?\s*$/,
-    );
-    if (!match) continue;
-
-    const runId = match[1]!.trim();
-    const rawStatus = match[2]!.trim();
-    const project = match[3]!.trim();
-    const title = match[4]!.trim();
-    const orchestrator = (match[5] ?? "unknown").trim();
-    const orchestratorState = (match[6] ?? "idle").trim();
-
-    runs.push({
-      runId,
-      project,
-      title,
-      rawStatus,
-      status: normalizeRunStatus(rawStatus, orchestratorState),
-      orchestrator,
-      orchestratorState,
-    });
+    // Anything else under a run is its latest note, which may span lines.
+    const run = runs.at(-1);
+    const text = line.trim();
+    if (run && text) {
+      runs[runs.length - 1] = { ...run, note: run.note ? `${run.note}\n${text}` : text };
+    }
   }
-
   return runs;
 }
 
-export function parseAgentMeshWorkersOutput(stdout: string): Array<AgentMeshWorker> {
-  const workers: Array<AgentMeshWorker> = [];
-  const lines = stdout.split(/\r?\n/);
+const Text = Schema.optional(Schema.NullOr(Schema.String));
+const Count = Schema.optional(Schema.NullOr(Schema.Number));
+const decodeFeedLine = Schema.decodeUnknownOption(
+  Schema.fromJsonString(
+    Schema.Struct({
+      type: Schema.Literal("agents"),
+      agents: Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          provider: Schema.String,
+          role: Schema.String,
+          status: Schema.String,
+          title: Text,
+          model: Text,
+          branch: Text,
+          activity: Text,
+          error: Text,
+          context_tokens: Count,
+          context_window: Count,
+        }),
+      ),
+    }),
+  ),
+);
 
-  for (const rawLine of lines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) continue;
-
-    if (trimmed.startsWith("error:") && workers.length > 0) {
-      const prev = workers[workers.length - 1]!;
-      const errText = trimmed.slice("error:".length).trim();
-      workers[workers.length - 1] = {
-        ...prev,
-        error: prev.error ? `${prev.error}; ${errText}` : errText,
-      };
-      continue;
-    }
-
-    // Format: s-9c5424 claude/orchestrator [idle] task t-0b3ec5 context 106485 tok (22%)
-    const match = trimmed.match(
-      /^(\S+)\s+([^/\s]+)\/(\S+)\s+\[([^\]]+)\](?:\s+task\s+(\S+))?(?:\s+context\s+(.+))?$/,
-    );
-    if (!match) continue;
-
-    const sessionId = match[1]!;
-    const provider = match[2]!;
-    const role = match[3]!;
-    const status = match[4]!;
-    const taskId = match[5];
-    const contextSummary = match[6]?.trim();
-
-    workers.push({
-      sessionId,
-      provider,
-      role,
-      status,
-      ...(taskId !== undefined ? { taskId } : {}),
-      ...(contextSummary !== undefined && contextSummary.length > 0 ? { contextSummary } : {}),
+/** The workers in `agentmesh feed` output, or null when it has no agents message. */
+export function parseAgentMeshFeed(stdout: string): Array<AgentMeshWorker> | null {
+  for (const line of stdout.split(/\r?\n/)) {
+    const message = decodeFeedLine(line);
+    if (Option.isNone(message)) continue;
+    return message.value.agents.flatMap((agent): Array<AgentMeshWorker> => {
+      if (!isWorkerStatus(agent.status)) return [];
+      return [
+        {
+          sessionId: agent.id,
+          provider: agent.provider,
+          role: agent.role,
+          status: agent.status,
+          ...(agent.title ? { title: agent.title } : {}),
+          ...(agent.model ? { model: agent.model } : {}),
+          ...(agent.branch ? { branch: agent.branch } : {}),
+          ...(agent.activity ? { activity: agent.activity } : {}),
+          ...(agent.error ? { error: agent.error } : {}),
+          ...(agent.context_tokens ? { contextTokens: agent.context_tokens } : {}),
+          ...(agent.context_window ? { contextWindow: agent.context_window } : {}),
+        },
+      ];
     });
   }
-
-  return workers;
+  return null;
 }
 
-function unavailableReasonFromError(error: ProcessRunner.ProcessRunError): string {
-  if (error._tag === "ProcessSpawnError") {
-    return "AgentMesh CLI is not installed or not on PATH.";
-  }
-  if (error._tag === "ProcessTimeoutError") {
-    return "AgentMesh CLI timed out.";
-  }
+function describeRunError(error: ProcessRunner.ProcessRunError): string {
+  if (error._tag === "ProcessSpawnError") return "AgentMesh CLI is not installed or not on PATH.";
+  if (error._tag === "ProcessTimeoutError") return "AgentMesh CLI timed out.";
   return error.message;
+}
+
+function cliOutput(result: ProcessRunner.ProcessRunOutput): string {
+  const text = [result.stdout.trim(), result.stderr.trim()].filter(Boolean).join("\n");
+  // A crash prints a Python traceback, of which only the last line says why.
+  return text.includes("Traceback (most recent call last)")
+    ? text.slice(text.lastIndexOf("\n") + 1)
+    : text;
 }
 
 export class AgentMeshService extends Context.Service<
   AgentMeshService,
   {
+    /** Whether the AgentMesh CLI runs on this machine. Cached for a minute. */
+    readonly status: Effect.Effect<AgentMeshStatus>;
     readonly listRuns: (
       input: AgentMeshListRunsInput,
     ) => Effect.Effect<AgentMeshListRunsResult, AgentMeshError>;
@@ -182,12 +147,22 @@ export class AgentMeshService extends Context.Service<
     readonly interruptWorker: (
       input: AgentMeshInterruptWorkerInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
-    readonly resolveRun: (
-      input: AgentMeshResolveRunInput,
-    ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    /** Sends a message to the run's lead. Fails for a lead AgentMesh cannot resume. */
+    readonly steerOrchestrator: (input: {
+      readonly runId: string;
+      readonly message: string;
+    }) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    /**
+     * With `skipGate` closes the run at once. Otherwise starts the completion gate in the
+     * background and returns; the outcome shows as the run's `gate`.
+     */
     readonly markRunDone: (
       input: AgentMeshMarkRunDoneInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    readonly cancelRun: (input: {
+      readonly runId: string;
+      readonly note?: string | undefined;
+    }) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
     readonly setRunStatus: (
       input: AgentMeshSetRunStatusInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
@@ -195,194 +170,200 @@ export class AgentMeshService extends Context.Service<
       input: AgentMeshCheckWatchdogInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
   }
->()("saturn/agentMesh/AgentMeshService") {}
+>()("t3/agentMesh/AgentMeshService") {}
 
 export const make = Effect.gen(function* () {
   const runner = yield* ProcessRunner.ProcessRunner;
+  const scope = yield* Effect.scope;
+  const gates = yield* Ref.make<ReadonlyMap<string, AgentMeshGate>>(new Map());
 
-  const runCli = (args: ReadonlyArray<string>) =>
+  const runCli = (args: ReadonlyArray<string>, timeout = CLI_TIMEOUT) =>
     runner.run({
       command: AGENTMESH_COMMAND,
       args,
-      timeout: CLI_TIMEOUT,
+      // `feed` polls until stdin closes, and nothing here ever answers a prompt.
+      stdin: "",
+      timeout,
       outputMode: "truncate",
       maxOutputBytes: 2 * 1024 * 1024,
     });
 
+  /** Runs a command and fails with what the CLI printed when it exits non-zero. */
+  const runChecked = (args: ReadonlyArray<string>, label: string) =>
+    runCli(args).pipe(
+      Effect.mapError(
+        (cause) =>
+          new AgentMeshError({ message: `${label} failed: ${describeRunError(cause)}`, cause }),
+      ),
+      Effect.filterOrFail(
+        (result) => result.code === 0,
+        (result) =>
+          new AgentMeshError({
+            message: cliOutput(result) || `${label} failed with exit code ${result.code}.`,
+          }),
+      ),
+    );
+
+  const runAction = (args: ReadonlyArray<string>, label: string) =>
+    runChecked(args, label).pipe(
+      Effect.map((result): AgentMeshActionResult => ({
+        ok: true,
+        output: cliOutput(result) || `${label} completed.`,
+      })),
+    );
+
+  const installed = yield* Effect.cachedWithTTL(
+    runCli(["--version"]).pipe(
+      Effect.map((result) => result.code === 0),
+      Effect.orElseSucceed(() => false),
+    ),
+    "1 minute",
+  );
+  const status: AgentMeshService["Service"]["status"] = Effect.map(installed, (value) => ({
+    installed: value,
+  }));
+
   const listRuns: AgentMeshService["Service"]["listRuns"] = Effect.fn("AgentMeshService.listRuns")(
     function* (input) {
       const fetchedAt = DateTime.formatIso(yield* DateTime.now);
-      const args = input.includeDone ? ["run", "list", "--all"] : ["run", "list"];
-      const output = yield* runCli(args).pipe(
-        Effect.catch((error) =>
-          Effect.succeed({
-            unavailableReason: unavailableReasonFromError(error),
-          }),
-        ),
+      const result = yield* runChecked(
+        input.includeDone ? ["run", "list", "--all"] : ["run", "list"],
+        "Listing runs",
       );
-
-      if ("unavailableReason" in output) {
-        return {
-          available: false,
-          unavailableReason: output.unavailableReason,
-          runs: [],
-          fetchedAt,
-        } satisfies AgentMeshListRunsResult;
-      }
-
-      if (output.code !== 0) {
-        const stderr = output.stderr.trim() || output.stdout.trim();
-        return {
-          available: false,
-          unavailableReason: stderr || `agentmesh exited with code ${String(output.code)}.`,
-          runs: [],
-          fetchedAt,
-        } satisfies AgentMeshListRunsResult;
-      }
-
-      const parsed = parseAgentMeshRunsOutput(output.stdout);
-      const runs = input.includeDone ? parsed : parsed.filter((run) => run.status !== "done");
-      return {
-        available: true,
-        runs,
-        fetchedAt,
-      } satisfies AgentMeshListRunsResult;
+      const current = yield* Ref.get(gates);
+      const runs = parseAgentMeshRunsOutput(result.stdout).map((run) => {
+        const gate = current.get(run.runId);
+        return gate ? { ...run, gate } : run;
+      });
+      return { runs, fetchedAt };
     },
   );
 
   const getRunDetail: AgentMeshService["Service"]["getRunDetail"] = Effect.fn(
     "AgentMeshService.getRunDetail",
   )(function* (input) {
-    const [showResult, listResult, workersResult] = yield* Effect.all(
+    const [show, list, feed] = yield* Effect.all(
       [
-        runCli(["run", "show", input.runId]).pipe(
-          Effect.catch((error) =>
-            Effect.succeed({ unavailableReason: unavailableReasonFromError(error) }),
-          ),
-        ),
+        runChecked(["run", "show", input.runId], "Reading the run"),
         listRuns({ includeDone: true }),
-        runCli(["agent", "list"]).pipe(
-          Effect.catch(() =>
-            Effect.succeed({
-              stdout: "",
-              stderr: "",
-              code: 0,
-              timedOut: false,
-              stdoutTruncated: false,
-              stderrTruncated: false,
-              stdoutInvalidUtf8: false,
-              stderrInvalidUtf8: false,
-            }),
-          ),
-        ),
+        runChecked(["feed", "--run", input.runId], "Reading the workers"),
       ],
       { concurrency: "unbounded" },
     );
-
-    if ("unavailableReason" in showResult) {
-      return {
-        available: false,
-        unavailableReason: showResult.unavailableReason,
-        run: null,
-        summaryText: "",
-        workers: [],
-      } satisfies AgentMeshGetRunDetailResult;
+    const workers = parseAgentMeshFeed(feed.stdout);
+    if (workers === null) {
+      return yield* new AgentMeshError({ message: "AgentMesh reported no worker list." });
     }
-
-    const run = listResult.runs.find((candidate) => candidate.runId === input.runId) ?? null;
-    const allWorkers =
-      workersResult.code === 0 ? parseAgentMeshWorkersOutput(workersResult.stdout) : [];
-    const summaryText =
-      showResult.code === 0
-        ? showResult.stdout.trim()
-        : showResult.stderr.trim() || showResult.stdout.trim();
-    const workers = allWorkers.filter(
-      (worker) =>
-        worker.taskId === input.runId ||
-        (summaryText.length > 0 && summaryText.includes(worker.sessionId)),
-    );
-
     return {
-      available: true,
-      run,
-      summaryText,
+      run: list.runs.find((run) => run.runId === input.runId) ?? null,
+      report: show.stdout.trim(),
       workers,
-    } satisfies AgentMeshGetRunDetailResult;
+    };
   });
 
-  const runMutationCli = (args: ReadonlyArray<string>, actionLabel: string) =>
-    runCli(args).pipe(
-      Effect.mapError(
-        (cause) =>
-          new AgentMeshError({
-            message: `${actionLabel} failed: ${unavailableReasonFromError(cause)}`,
-            cause,
-          }),
-      ),
-      Effect.flatMap((result) => {
-        const combined = [result.stdout.trim(), result.stderr.trim()].filter(Boolean).join("\n");
-        if (result.code !== 0) {
-          return Effect.fail(
-            new AgentMeshError({
-              message:
-                combined || `${actionLabel} failed with exit code ${String(result.code)}.`,
-            }),
-          );
-        }
-        return Effect.succeed({
-          ok: true,
-          output: combined || `${actionLabel} completed.`,
-        } satisfies AgentMeshActionResult);
-      }),
-    );
-
   const steerWorker: AgentMeshService["Service"]["steerWorker"] = (input) =>
-    runMutationCli(
-      ["agent", "say", input.sessionId, input.message, "--as", "saturn"],
-      `Steer worker ${input.sessionId}`,
+    runAction(
+      // "--" keeps a message that starts with a dash from being read as an option.
+      ["agent", "say", "--as", "saturn", "--", input.sessionId, input.message],
+      `Steering ${input.sessionId}`,
     );
 
   const interruptWorker: AgentMeshService["Service"]["interruptWorker"] = (input) =>
-    runMutationCli(
-      ["agent", "interrupt", input.sessionId],
-      `Interrupt worker ${input.sessionId}`,
-    );
+    runAction(["agent", "interrupt", input.sessionId], `Interrupting ${input.sessionId}`);
 
-  const resolveRun: AgentMeshService["Service"]["resolveRun"] = (input) => {
-    const status = input.status ?? "done";
-    const args = ["run", "end", input.runId, "--status", status];
-    if (input.note !== undefined && input.note.trim().length > 0) {
-      args.push("--note", input.note.trim());
+  const steerOrchestrator: AgentMeshService["Service"]["steerOrchestrator"] = Effect.fn(
+    "AgentMeshService.steerOrchestrator",
+  )(function* (input) {
+    const result = yield* runChecked(["agent", "list"], "Finding the lead agent");
+    // `agent list` is oldest first: "<id> <provider>/<role> [<status>] task <task> ..."
+    const sessionId = result.stdout.split(/\r?\n/).reduce<string | null>((found, line) => {
+      const match = /^(\S+) \S+\/orchestrator \[[^\]]+\] task (\S+)/.exec(line);
+      return match && match[2] === input.runId ? match[1]! : found;
+    }, null);
+    if (sessionId === null) {
+      return yield* new AgentMeshError({ message: `Run ${input.runId} has no lead agent.` });
     }
-    return runMutationCli(args, `Resolve run ${input.runId}`);
-  };
+    return yield* steerWorker({ sessionId, message: input.message });
+  });
 
-  const markRunDone: AgentMeshService["Service"]["markRunDone"] = (input) => {
-    const args = ["run", "done", input.runId];
+  const setGate = (runId: string, gate: AgentMeshGate | null) =>
+    Ref.update(gates, (current) => {
+      const next = new Map(current);
+      if (gate === null) next.delete(runId);
+      else next.set(runId, gate);
+      return next;
+    });
+
+  const markRunDone: AgentMeshService["Service"]["markRunDone"] = Effect.fn(
+    "AgentMeshService.markRunDone",
+  )(function* (input) {
+    const { runId } = input;
+    const label = `Closing run ${runId}`;
     if (input.skipGate === true) {
-      args.push("--skip-gate");
+      const result = yield* runAction(["run", "done", runId, "--skip-gate"], label);
+      yield* setGate(runId, null);
+      return result;
     }
-    return runMutationCli(args, `Mark run ${input.runId} done`);
+    const startedAt = DateTime.formatIso(yield* DateTime.now);
+    const started = yield* Ref.modify(gates, (current) =>
+      current.get(runId)?.state === "running"
+        ? [false, current]
+        : [true, new Map(current).set(runId, { state: "running", output: "", startedAt })],
+    );
+    if (started) {
+      yield* runCli(["run", "done", runId], GATE_TIMEOUT).pipe(
+        Effect.match({
+          onFailure: (error): AgentMeshGate => ({
+            state: "failed",
+            output: describeRunError(error),
+            startedAt,
+          }),
+          onSuccess: (result): AgentMeshGate => ({
+            state: result.code === 0 ? "passed" : "failed",
+            output: cliOutput(result),
+            startedAt,
+          }),
+        }),
+        Effect.flatMap((gate) => setGate(runId, gate)),
+        Effect.forkIn(scope),
+      );
+    }
+    return {
+      ok: true,
+      output: started
+        ? "Running the completion checks."
+        : "The completion checks are already running.",
+    };
+  });
+
+  const cancelRun: AgentMeshService["Service"]["cancelRun"] = (input) => {
+    const note = input.note?.trim();
+    return runAction(
+      ["run", "end", input.runId, "--status", "cancelled", ...(note ? ["--note", note] : [])],
+      `Cancelling run ${input.runId}`,
+    );
   };
 
   const setRunStatus: AgentMeshService["Service"]["setRunStatus"] = (input) => {
-    const args = ["run", "status", input.runId, input.status];
-    if (input.reason !== undefined && input.reason.trim().length > 0) {
-      args.push("--reason", input.reason.trim());
-    }
-    return runMutationCli(args, `Set run ${input.runId} status to ${input.status}`);
+    const reason = input.reason?.trim();
+    return runAction(
+      ["run", "status", input.runId, input.status, ...(reason ? ["--reason", reason] : [])],
+      `Setting run ${input.runId} to ${input.status}`,
+    );
   };
 
   const checkWatchdog: AgentMeshService["Service"]["checkWatchdog"] = (_input) =>
-    runMutationCli(["watchdog", "check"], "Check watchdog");
+    runAction(["watchdog", "check"], "Checking for stalled agents");
 
   return AgentMeshService.of({
+    status,
     listRuns,
     getRunDetail,
     steerWorker,
     interruptWorker,
-    resolveRun,
+    steerOrchestrator,
     markRunDone,
+    cancelRun,
     setRunStatus,
     checkWatchdog,
   });

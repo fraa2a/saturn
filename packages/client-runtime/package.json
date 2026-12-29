@@ -143,6 +143,7 @@
     "./state/revisionedQuery": "./src/state/revisionedQuery.ts",
     "./state/auth": "./src/state/auth.ts",
     "./state/asset-image-cache-key": "./src/state/assetImageCacheKey.ts",
+    "./state/agent-mesh": "./src/state/agentMesh.ts",
     "./state/assets": "./src/state/assets.ts",
     "./state/attachments": "./src/state/attachments.ts",
     "./state/attachment-uploads": "./src/state/attachmentUploads.ts",

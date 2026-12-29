@@ -100,6 +100,6 @@ jobs:
             gh release create "$TAG" release-artifacts/* \
               --repo "${{ github.repository }}" \
               --title "Saturn ${VERSION}" \
-              --notes "Saturn ${VERSION} built on T3 Code with AgentMesh v2, Human-in-the-Loop approvals, and Business Brain setup." \
+              --notes "Saturn ${VERSION} built on T3 Code with AgentMesh and Second Brain." \
               --latest
           fi

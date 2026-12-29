@@ -30,7 +30,7 @@ import {
   usePrimaryEnvironmentId,
   usePullRequestsSupported,
 } from "../../state/environments";
-import { approvalsListQuery } from "../../state/saturn";
+import { approvalsListQuery, useAgentMeshInstalled } from "../../state/saturn";
 import { useEnvironmentQueryData } from "../../state/query";
 import {
   resolveEnvironmentIdentificationPillLabel,
@@ -208,7 +208,7 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
         src="/saturn-icon.svg"
         alt=""
         aria-hidden="true"
-        className="size-4 shrink-0 rounded-[4px]"
+        className="size-4 shrink-0 rounded-sm"
       />
       <span
         className={cn(
@@ -260,8 +260,9 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const hasAgentMesh = useAgentMeshInstalled() === true;
   const approvalsData = useEnvironmentQueryData(
-    primaryEnvironmentId === null
+    primaryEnvironmentId === null || !hasAgentMesh
       ? null
       : approvalsListQuery({ environmentId: primaryEnvironmentId, input: {} }),
   );
@@ -339,21 +340,23 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             label={gt`Settings`}
             onClick={handleSettingsClick}
           />
-          <SidebarUtilityItem
-            icon={
-              <>
-                <CpuIcon />
-                {pendingApprovalCount > 0 ? (
-                  <span
-                    aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
-                  />
-                ) : null}
-              </>
-            }
-            label={gt`AgentMesh`}
-            onClick={handleAgentMeshClick}
-          />
+          {hasAgentMesh ? (
+            <SidebarUtilityItem
+              icon={
+                <>
+                  <CpuIcon />
+                  {pendingApprovalCount > 0 ? (
+                    <span
+                      aria-hidden
+                      className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+                    />
+                  ) : null}
+                </>
+              }
+              label={gt`AgentMesh`}
+              onClick={handleAgentMeshClick}
+            />
+          ) : null}
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               icon={<PullRequestGlyph.pullRequest />}
