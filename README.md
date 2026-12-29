@@ -13,8 +13,7 @@ Saturn runs the coding agents on your machine (Claude Code, Codex, OpenCode, Gro
 - **AgentMesh v2**: Lead and parallelize work across multiple coding agents with tracked runs, isolated git worktree workers, shared plans, and completion gates.
 - **Second Brain**: Persistent cross-session memory that stores project maps, architecture decisions, lessons learned, and known commands so agents start with context instead of rediscovering the repository.
 - **Output Compression**: Compresses verbose command, test, and build output before it consumes context window budget while keeping actionable diagnostics intact.
-- **Human-in-the-Loop Approvals**: Pause sensitive shell commands, file edits, and agent actions for explicit approval from desktop, web, or phone.
-- **Business Brain**: Keeps product goals, operational playbooks, and business context accessible alongside your codebase for end-to-end engineering and business workflows.
+- **Approvals**: In Supervised mode agents wait for your approval before they act, from desktop, web, or phone. The AgentMesh page also collects AgentMesh runs waiting on you, workflow questions, and scheduled tasks drafted by agents.
 - **Multi-surface and remote ready**: One local or remote server shared across desktop, web, and mobile clients over LAN, Tailscale, or tunnel connections.
 - **Built-in Git workflows**: Isolated worktrees per thread, inline diff review, and one-click commit, push, and pull request flows.
 

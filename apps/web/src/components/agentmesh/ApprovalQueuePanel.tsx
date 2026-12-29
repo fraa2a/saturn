@@ -1,247 +1,260 @@
-import type { ApprovalDecisionAction, ApprovalItem } from "@t3tools/contracts/approvals";
+import type {
+  ApprovalItem,
+  ApprovalsListResult,
+  ApprovalsResolveInput,
+} from "@t3tools/contracts/approvals";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { CheckIcon, InboxIcon, RefreshCwIcon, SendIcon, XIcon } from "lucide-react";
+import { msg, useGT, useMessages } from "gt-react";
+import { AlertTriangleIcon, InboxIcon } from "lucide-react";
 import { useState } from "react";
-import { approvalsListQuery, approvalsResolveCommand } from "../../state/saturn";
-import { useEnvironmentQuery } from "../../state/query";
+
+import type { EnvironmentQueryView } from "../../state/query";
+import { approvalsResolveCommand } from "../../state/saturn";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Input } from "../ui/input";
+import { ScrollArea } from "../ui/scroll-area";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
+import {
+  ConfirmDialog,
+  type ConfirmRequest,
+  MarkRunDoneDialog,
+  MessageDialog,
+  type MessageRequest,
+} from "./AgentMeshDialogs";
+import { AgentMeshEmpty, useCommandFailureToast } from "./agentMeshShared";
 
-const EMPTY_INPUT = {};
+const SOURCE_LABELS = {
+  agentmesh: msg("AgentMesh run"),
+  workflow: msg("Workflow"),
+  scheduled_task: msg("Scheduled task draft"),
+} as const satisfies Record<ApprovalItem["source"], unknown>;
 
-function sourceLabel(source: ApprovalItem["source"]): string {
-  switch (source) {
-    case "agentmesh":
-      return "AgentMesh";
-    case "workflow":
-      return "Workflow";
-    case "scheduled_task":
-      return "Scheduled Task";
-  }
-}
-
-function sourceBadgeVariant(
-  source: ApprovalItem["source"],
-): "info" | "warning" | "secondary" {
-  switch (source) {
-    case "agentmesh":
-      return "info";
-    case "workflow":
-      return "warning";
-    case "scheduled_task":
-      return "secondary";
-  }
-}
-
-export function ApprovalQueuePanel(props: { readonly environmentId: EnvironmentId | null }) {
-  const { environmentId } = props;
-  const queryAtom =
-    environmentId === null ? null : approvalsListQuery({ environmentId, input: EMPTY_INPUT });
-  const { data, error, isPending, refresh } = useEnvironmentQuery(queryAtom);
+export function ApprovalQueuePanel({
+  environmentId,
+  approvals,
+  onChanged,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly approvals: EnvironmentQueryView<ApprovalsListResult>;
+  readonly onChanged: () => void;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const toastFailure = useCommandFailureToast();
   const resolveApproval = useAtomCommand(approvalsResolveCommand);
-  const [notesById, setNotesById] = useState<Record<string, string>>({});
+
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [message, setMessage] = useState<MessageRequest | null>(null);
+  const [messageOpen, setMessageOpen] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmRequest | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [doneRunId, setDoneRunId] = useState<string | null>(null);
+  const [doneOpen, setDoneOpen] = useState(false);
 
-  const handleDecision = async (item: ApprovalItem, action: ApprovalDecisionAction) => {
-    if (environmentId === null) return;
-    const note = notesById[item.id]?.trim();
-    if (action === "reply" && !note) {
-      toastManager.add({
-        type: "error",
-        title: "Reply text required",
-        description: "Enter a message before sending a reply.",
-      });
-      return;
-    }
+  if (approvals.data === null) {
+    return approvals.error === null ? (
+      <div className="flex flex-1 items-center justify-center">
+        <Spinner />
+      </div>
+    ) : (
+      <AgentMeshEmpty
+        icon={<AlertTriangleIcon />}
+        title={gt`Could not load approvals`}
+        description={approvals.error}
+      >
+        <Button variant="outline" size="sm" onClick={approvals.refresh}>{gt`Retry`}</Button>
+      </AgentMeshEmpty>
+    );
+  }
+  const items = approvals.data.items;
 
+  const resolve = async (item: ApprovalItem, answer: Partial<ApprovalsResolveInput>) => {
     setBusyId(item.id);
-    try {
-      const result = await resolveApproval({
-        environmentId,
-        input: {
-          source: item.source,
-          id: item.id,
-          action,
-          ...(note ? { message: note } : {}),
-          ...(item.runId !== undefined ? { runId: item.runId } : {}),
-          ...(item.questionName !== undefined ? { questionName: item.questionName } : {}),
-          ...(item.sessionId !== undefined ? { sessionId: item.sessionId } : {}),
-          ...(item.taskId !== undefined ? { taskId: item.taskId } : {}),
-        },
-      });
-      if (result._tag === "Success") {
-        toastManager.add({
-          type: "success",
-          title: "Approval updated",
-          description: result.value.output,
-        });
-        setNotesById((prev) => {
-          const next = { ...prev };
-          delete next[item.id];
-          return next;
-        });
-        refresh();
-      } else {
-        toastManager.add({
-          type: "error",
-          title: "Action failed",
-          description: "Could not resolve this approval item.",
-        });
-      }
-    } finally {
-      setBusyId(null);
+    const result = await resolveApproval({
+      environmentId,
+      input: {
+        source: item.source,
+        id: item.id,
+        action: "approve",
+        runId: item.runId,
+        questionName: item.questionName,
+        taskId: item.taskId,
+        ...answer,
+      },
+    });
+    setBusyId(null);
+    toastFailure(result, gt`Could not resolve the approval`);
+    onChanged();
+    if (result._tag !== "Success") return false;
+    toastManager.add({ type: "success", title: gt`Done`, description: result.value.output });
+    return true;
+  };
+
+  const ask = (request: MessageRequest) => {
+    setMessage(request);
+    setMessageOpen(true);
+  };
+  const confirm = (request: ConfirmRequest) => {
+    setConfirmation(request);
+    setConfirmOpen(true);
+  };
+
+  const reply = (item: ApprovalItem) =>
+    ask({
+      key: item.id,
+      title: gt`Reply`,
+      description: item.title,
+      label: gt`Your reply`,
+      submitLabel: gt`Send`,
+      submit: (text) => resolve(item, { action: "reply", message: text }),
+    });
+
+  const answer = (item: ApprovalItem, choice: string) =>
+    ask({
+      key: `${item.id}:${choice}`,
+      title: gt`Answer "${{ choice }}"`,
+      description: item.title,
+      label: gt`Reason (optional)`,
+      submitLabel: gt`Send answer`,
+      optional: true,
+      submit: (reason) => resolve(item, { choice, ...(reason ? { message: reason } : {}) }),
+    });
+
+  const actions = (item: ApprovalItem) => {
+    switch (item.source) {
+      case "agentmesh":
+        return (
+          <>
+            <Button
+              size="sm"
+              onClick={() => {
+                setDoneRunId(item.runId ?? null);
+                setDoneOpen(true);
+              }}
+            >
+              {item.gate ? gt`View checks` : gt`Approve`}
+            </Button>
+            {item.canReply ? (
+              <Button size="sm" variant="outline" onClick={() => reply(item)}>{gt`Reply`}</Button>
+            ) : null}
+            <Button
+              size="sm"
+              variant="destructive-outline"
+              onClick={() =>
+                confirm({
+                  title: gt`Cancel this run?`,
+                  description: item.title,
+                  confirmLabel: gt`Cancel run`,
+                  confirm: () => void resolve(item, { action: "reject" }),
+                })
+              }
+            >
+              {gt`Cancel run`}
+            </Button>
+          </>
+        );
+      case "workflow":
+        return item.choices ? (
+          item.choices.map((choice) => (
+            <Button key={choice} size="sm" variant="outline" onClick={() => answer(item, choice)}>
+              {choice}
+            </Button>
+          ))
+        ) : (
+          <>
+            <Button size="sm" onClick={() => void resolve(item, {})}>{gt`Approve`}</Button>
+            <Button size="sm" variant="outline" onClick={() => reply(item)}>{gt`Reply`}</Button>
+            <Button
+              size="sm"
+              variant="destructive-outline"
+              onClick={() => void resolve(item, { action: "reject" })}
+            >
+              {gt`Reject`}
+            </Button>
+          </>
+        );
+      case "scheduled_task":
+        return (
+          <>
+            <Button size="sm" onClick={() => void resolve(item, {})}>{gt`Turn on`}</Button>
+            <Button
+              size="sm"
+              variant="destructive-outline"
+              onClick={() =>
+                confirm({
+                  title: gt`Delete this draft?`,
+                  description: item.title,
+                  confirmLabel: gt`Delete`,
+                  confirm: () => void resolve(item, { action: "reject" }),
+                })
+              }
+            >
+              {gt`Delete`}
+            </Button>
+          </>
+        );
     }
   };
 
-  if (environmentId === null) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 py-16 text-center text-sm text-muted-foreground">
-        <InboxIcon className="size-8 opacity-40" />
-        <p>Connect to an environment to view pending approvals.</p>
-      </div>
-    );
-  }
-
-  const items = data?.items ?? [];
+  const doneItem = items.find((item) => item.source === "agentmesh" && item.runId === doneRunId);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <h2 className="text-sm font-medium text-foreground">Pending Approvals</h2>
-          <Badge variant={items.length > 0 ? "warning" : "secondary"} size="sm">
-            {items.length}
-          </Badge>
-        </div>
-        <Button size="sm" variant="outline" onClick={refresh} disabled={isPending}>
-          <RefreshCwIcon className="size-3.5" />
-          <span>Refresh</span>
-        </Button>
-      </div>
-
-      {error ? (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-          {error}
-        </div>
-      ) : null}
-
-      {isPending && data === null ? (
-        <div className="flex items-center justify-center py-16">
-          <Spinner />
-        </div>
-      ) : items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border py-14 text-center">
-          <InboxIcon className="size-8 text-muted-foreground/50" />
-          <p className="text-sm font-medium text-foreground">Inbox clear</p>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            AgentMesh runs waiting on you, open workflow questions, and draft scheduled tasks will
-            appear here.
-          </p>
-        </div>
+    <>
+      {items.length === 0 ? (
+        <AgentMeshEmpty
+          icon={<InboxIcon />}
+          title={gt`Nothing needs you`}
+          description={gt`Questions from runs and workflows, and task drafts from agents, show here.`}
+        />
       ) : (
-        <div className="grid gap-3">
-          {items.map((item) => {
-            const busy = busyId === item.id;
-            const note = notesById[item.id] ?? "";
-            return (
-              <div
-                key={item.id}
-                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant={sourceBadgeVariant(item.source)} size="sm">
-                        {sourceLabel(item.source)}
-                      </Badge>
-                      {item.project ? (
-                        <Badge variant="outline" size="sm">
-                          {item.project}
-                        </Badge>
-                      ) : null}
-                      {item.runId ? (
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {item.runId}
-                        </span>
-                      ) : null}
-                    </div>
-                    <h3 className="text-sm font-semibold text-foreground">{item.title}</h3>
-                  </div>
-                </div>
-
-                <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
-                  {item.summary}
-                </p>
-
-                {item.choices && item.choices.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5">
-                    {item.choices.map((choice) => (
-                      <Button
-                        key={choice}
-                        size="xs"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => {
-                          setNotesById((prev) => ({ ...prev, [item.id]: choice }));
-                        }}
-                      >
-                        {choice}
-                      </Button>
-                    ))}
-                  </div>
-                ) : null}
-
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <Input
-                    value={note}
-                    disabled={busy}
-                    placeholder="Optional note or reply..."
-                    onChange={(event) => {
-                      const value = event.currentTarget.value;
-                      setNotesById((prev) => ({ ...prev, [item.id]: value }));
-                    }}
-                    className="flex-1"
-                  />
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Button
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => void handleDecision(item, "approve")}
-                    >
-                      <CheckIcon className="size-3.5" />
-                      <span>Approve</span>
-                    </Button>
-                    {item.source !== "scheduled_task" ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={busy || note.trim().length === 0}
-                        onClick={() => void handleDecision(item, "reply")}
-                      >
-                        <SendIcon className="size-3.5" />
-                        <span>Reply</span>
-                      </Button>
+        <ScrollArea>
+          <ul className="mx-auto flex max-w-3xl flex-col gap-3 p-4 md:p-6">
+            {items.map((item) => (
+              <li key={item.id} className="flex flex-col gap-3 rounded-lg border p-4">
+                <div className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">{m(SOURCE_LABELS[item.source])}</Badge>
+                    {item.project ? (
+                      <span className="text-xs text-muted-foreground">{item.project}</span>
                     ) : null}
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void handleDecision(item, "reject")}
-                    >
-                      <XIcon className="size-3.5" />
-                      <span>Reject</span>
-                    </Button>
+                    {item.gate && item.gate.state !== "passed" ? (
+                      <Badge variant={item.gate.state === "failed" ? "error" : "info"}>
+                        {item.gate.state === "failed" ? gt`Checks failed` : gt`Checks running`}
+                      </Badge>
+                    ) : null}
                   </div>
+                  <h3 dir="auto" className="text-sm font-medium wrap-anywhere">
+                    {item.title}
+                  </h3>
+                  <p className="line-clamp-4 whitespace-pre-line text-sm text-muted-foreground wrap-anywhere">
+                    {item.summary}
+                  </p>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {actions(item)}
+                  {busyId === item.id ? <Spinner size="sm" /> : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </ScrollArea>
       )}
-    </div>
+      <MessageDialog request={message} open={messageOpen} onOpenChange={setMessageOpen} />
+      <ConfirmDialog request={confirmation} open={confirmOpen} onOpenChange={setConfirmOpen} />
+      {doneRunId === null ? null : (
+        <MarkRunDoneDialog
+          environmentId={environmentId}
+          runId={doneRunId}
+          // A run that left the queue was closed.
+          status={doneItem ? "waiting_user" : "done"}
+          gate={doneItem?.gate}
+          open={doneOpen}
+          onOpenChange={setDoneOpen}
+          onChanged={onChanged}
+        />
+      )}
+    </>
   );
 }

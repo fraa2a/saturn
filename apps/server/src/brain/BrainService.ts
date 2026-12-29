@@ -7,23 +7,22 @@ import {
   type BrainSetVaultPathInput,
   type BrainSetVaultPathResult,
   type BrainSyncInput,
-  type BrainSyncInstructionsInput,
-  type BrainSyncInstructionsResult,
   type BrainSyncResult,
 } from "@t3tools/contracts/brain";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Schema from "effect/Schema";
 import * as ProcessRunner from "../processRunner.ts";
 import { clearBrainContextCache } from "../saturn/experience/brainSync.ts";
 
 const AGENTMESH_COMMAND = "agentmesh";
 const CLI_TIMEOUT = "15 seconds";
-
-const INSTRUCTION_FILENAMES = ["CLAUDE.md", "AGENTS.md", "GEMINI.md"] as const;
 
 function sanitizeSlug(raw: string): string {
   return raw
@@ -32,15 +31,6 @@ function sanitizeSlug(raw: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 64);
-}
-
-function sanitizeDepartmentName(raw: string): string {
-  return raw
-    .trim()
-    .replace(/[\\/]+/g, "-")
-    .replace(/\.\./g, "")
-    .replace(/[^a-zA-Z0-9._ -]/g, "")
-    .trim();
 }
 
 function formatSkillMarkdown(input: {
@@ -54,102 +44,35 @@ function formatSkillMarkdown(input: {
   return `---\nname: ${safeName}\ndescription: ${safeDescription}\n---\n\n${body}\n`;
 }
 
-function parseBrainConfigOutput(configStdout: string, statusStdout: string): BrainGetConfigResult {
-  let vaultPath: string | null = null;
-  let gitSyncEnabled = false;
-  let gitStatus = "";
-  let queuedWrites = 0;
-  let conflicts = 0;
+const decodeConfigShow = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ brain: Schema.Struct({ vault_path: Schema.String }) })),
+);
 
-  const trimmedConfig = configStdout.trim();
-  if (trimmedConfig.startsWith("{")) {
-    try {
-      const parsed = JSON.parse(trimmedConfig) as Record<string, unknown>;
-      const brain =
-        typeof parsed.brain === "object" && parsed.brain !== null
-          ? (parsed.brain as Record<string, unknown>)
-          : undefined;
-      if (typeof brain?.vault_path === "string" && brain.vault_path.trim().length > 0) {
-        vaultPath = brain.vault_path.trim();
-      } else if (typeof parsed["brain.vault_path"] === "string") {
-        vaultPath = parsed["brain.vault_path"].trim() || null;
-      }
-      if (typeof brain?.git_sync === "boolean") {
-        gitSyncEnabled = brain.git_sync;
-      } else if (typeof parsed["brain.git_sync"] === "boolean") {
-        gitSyncEnabled = parsed["brain.git_sync"];
-      }
-    } catch {
-      // Fall through to line-based parsing.
-    }
-  }
-
-  for (const rawLine of configStdout.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const vaultMatch = line.match(/^(?:brain\.)?vault_path\s*[:=]\s*(.+)$/i);
-    if (vaultMatch && vaultPath === null) {
-      const candidate = vaultMatch[1]!.trim().replace(/^["']|["']$/g, "");
-      if (candidate && candidate !== "null" && candidate !== "none") {
-        vaultPath = candidate;
-      }
-    }
-    const gitSyncMatch = line.match(/^(?:brain\.)?git_sync(?:_enabled)?\s*[:=]\s*(.+)$/i);
-    if (gitSyncMatch) {
-      const val = gitSyncMatch[1]!.trim().toLowerCase().replace(/^["']|["']$/g, "");
-      gitSyncEnabled = val === "true" || val === "1" || val === "yes" || val === "on" || val === "enabled";
-    }
-  }
-
-  const statusLines: Array<string> = [];
-  for (const rawLine of statusStdout.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line) continue;
-    const vaultMatch = line.match(/^vault(?:\s+path)?\s*[:=]\s*(.+)$/i);
-    if (vaultMatch && vaultPath === null) {
-      const candidate = vaultMatch[1]!.trim().replace(/^["']|["']$/g, "");
-      if (candidate && candidate !== "null" && candidate !== "none") {
-        vaultPath = candidate;
-      }
-    }
-    const gitMatch = line.match(/^git(?:\s+status)?\s*[:=]\s*(.+)$/i);
-    if (gitMatch) {
-      gitStatus = gitMatch[1]!.trim();
-      if (/enabled|clean|synced|ahead|behind/i.test(gitStatus) && !/disabled|off/i.test(gitStatus)) {
-        gitSyncEnabled = true;
-      }
-    }
-    const queuedMatch = line.match(/queued(?:\s+writes?)?\s*[:=]?\s*(\d+)/i);
-    if (queuedMatch) {
-      queuedWrites = Number.parseInt(queuedMatch[1]!, 10) || 0;
-    }
-    const conflictMatch = line.match(/conflicts?\s*[:=]?\s*(\d+)/i);
-    if (conflictMatch) {
-      conflicts = Number.parseInt(conflictMatch[1]!, 10) || 0;
-    }
-    statusLines.push(line);
-  }
-
-  if (!gitStatus && statusLines.length > 0) {
-    gitStatus = statusLines.join(" | ").slice(0, 240);
-  }
-
+/** Reads `agentmesh config show` (JSON) and `agentmesh brain status` (one "key: value" per line). */
+export function parseBrainConfigOutput(
+  configStdout: string,
+  statusStdout: string,
+): BrainGetConfigResult {
+  const config = decodeConfigShow(configStdout);
+  const line = (pattern: RegExp) => pattern.exec(statusStdout)?.[1]?.trim();
+  const vaultPath = Option.isSome(config)
+    ? config.value.brain.vault_path
+    : line(/^vault: (.*) \((?:NOT )?available\)\r?$/m);
+  const gitSync = line(/^git sync: (.*)$/m) ?? "";
+  const pending = line(/^pending git sync: yes \((.*)\)\r?$/m);
   return {
     available: true,
-    vaultPath,
-    gitSyncEnabled,
-    gitStatus: gitStatus || "idle",
-    queuedWrites,
-    conflicts,
+    vaultPath: vaultPath || null,
+    gitSyncEnabled: gitSync.startsWith("enabled"),
+    gitStatus: pending ? `${gitSync}, pending: ${pending}` : gitSync,
+    queuedWrites: Number(line(/^queued writes: (\d+)/m) ?? 0),
+    conflicts: Number(line(/^conflicts: (\d+)/m) ?? 0),
   };
 }
 
 export class BrainService extends Context.Service<
   BrainService,
   {
-    readonly syncWorkspaceInstructions: (
-      input: BrainSyncInstructionsInput,
-    ) => Effect.Effect<BrainSyncInstructionsResult, BrainError>;
     readonly saveAsSkill: (
       input: BrainSaveSkillInput,
     ) => Effect.Effect<BrainSaveSkillResult, BrainError>;
@@ -161,7 +84,7 @@ export class BrainService extends Context.Service<
     ) => Effect.Effect<BrainSetVaultPathResult, BrainError>;
     readonly sync: (input: BrainSyncInput) => Effect.Effect<BrainSyncResult, BrainError>;
   }
->()("saturn/brain/BrainService") {}
+>()("t3/brain/BrainService") {}
 
 export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
@@ -192,7 +115,8 @@ export const make = Effect.gen(function* () {
           }),
       ),
     );
-    const tempPath = `${targetPath}.saturn-tmp-${process.pid}-${Date.now()}`;
+    const now = yield* Clock.currentTimeMillis;
+    const tempPath = `${targetPath}.saturn-tmp-${process.pid}-${now}`;
     yield* fileSystem.writeFileString(tempPath, content).pipe(
       Effect.mapError(
         (cause) =>
@@ -205,9 +129,9 @@ export const make = Effect.gen(function* () {
     yield* fileSystem.rename(tempPath, targetPath).pipe(
       Effect.catch(() =>
         // On Windows, renaming over an existing file can fail on some filesystems; fall back cleanly.
-        fileSystem.writeFileString(targetPath, content).pipe(
-          Effect.ensuring(fileSystem.remove(tempPath).pipe(Effect.ignore)),
-        ),
+        fileSystem
+          .writeFileString(targetPath, content)
+          .pipe(Effect.ensuring(fileSystem.remove(tempPath).pipe(Effect.ignore))),
       ),
       Effect.mapError(
         (cause) =>
@@ -219,110 +143,44 @@ export const make = Effect.gen(function* () {
     );
   });
 
-  const syncWorkspaceInstructions: BrainService["Service"]["syncWorkspaceInstructions"] =
-    Effect.fn("BrainService.syncWorkspaceInstructions")(function* (input) {
-      const workspaceRoot = path.resolve(input.workspaceRoot);
-      const stat = yield* fileSystem.stat(workspaceRoot).pipe(
-        Effect.mapError(
-          (cause) =>
-            new BrainError({
-              message: `Workspace root does not exist: ${workspaceRoot}`,
-              cause,
-            }),
-        ),
-      );
-      if (stat.type !== "Directory") {
+  const saveAsSkill: BrainService["Service"]["saveAsSkill"] = Effect.fn("BrainService.saveAsSkill")(
+    function* (input) {
+      const slug = sanitizeSlug(input.slug);
+      if (!slug) {
         return yield* new BrainError({
-          message: `Workspace root is not a directory: ${workspaceRoot}`,
+          message: "Skill slug must contain at least one letter or number.",
         });
       }
 
-      const normalizedContent = input.content.endsWith("\n")
-        ? input.content
-        : `${input.content}\n`;
-
-      const writtenFiles: Array<string> = [];
-      for (const fileName of INSTRUCTION_FILENAMES) {
-        const filePath = path.join(workspaceRoot, fileName);
-        yield* writeAtomic(filePath, normalizedContent);
-        writtenFiles.push(filePath);
-      }
-
-      const createdDepartments: Array<string> = [];
-      const seenDepartments = new Set<string>();
-      for (const rawDepartment of input.departments ?? []) {
-        const deptName = sanitizeDepartmentName(rawDepartment);
-        if (!deptName || seenDepartments.has(deptName.toLowerCase())) continue;
-        seenDepartments.add(deptName.toLowerCase());
-
-        const deptDir = path.join(workspaceRoot, deptName);
-        const relative = path.relative(workspaceRoot, deptDir);
-        if (relative.startsWith("..") || path.isAbsolute(relative)) continue;
-
-        yield* fileSystem.makeDirectory(deptDir, { recursive: true }).pipe(
-          Effect.mapError(
-            (cause) =>
-              new BrainError({
-                message: `Failed to create department folder ${deptName}.`,
-                cause,
-              }),
-          ),
-        );
-
-        const readmePath = path.join(deptDir, "README.md");
-        const exists = yield* fileSystem.exists(readmePath).pipe(Effect.orElseSucceed(() => false));
-        if (!exists) {
-          const starter = `# ${deptName}\n\nDepartment notes, workflows, and decisions for ${deptName}.\n`;
-          yield* writeAtomic(readmePath, starter);
+      let baseRoot: string;
+      if (input.scope === "global") {
+        baseRoot = homeDirectory;
+      } else {
+        if (!input.workspaceRoot) {
+          return yield* new BrainError({
+            message: "Workspace root is required when saving a workspace-scoped skill.",
+          });
         }
-        createdDepartments.push(deptDir);
+        baseRoot = path.resolve(input.workspaceRoot);
       }
+
+      const skillDir = path.join(baseRoot, ".agents", "skills", slug);
+      const skillPath = path.join(skillDir, "SKILL.md");
+      const markdown = formatSkillMarkdown({
+        name: input.name,
+        description: input.description,
+        instructions: input.instructions,
+      });
+
+      yield* writeAtomic(skillPath, markdown);
 
       return {
-        workspaceRoot,
-        writtenFiles,
-        createdDepartments,
-      } satisfies BrainSyncInstructionsResult;
-    });
-
-  const saveAsSkill: BrainService["Service"]["saveAsSkill"] = Effect.fn(
-    "BrainService.saveAsSkill",
-  )(function* (input) {
-    const slug = sanitizeSlug(input.slug);
-    if (!slug) {
-      return yield* new BrainError({
-        message: "Skill slug must contain at least one letter or number.",
-      });
-    }
-
-    let baseRoot: string;
-    if (input.scope === "global") {
-      baseRoot = homeDirectory;
-    } else {
-      if (!input.workspaceRoot) {
-        return yield* new BrainError({
-          message: "Workspace root is required when saving a workspace-scoped skill.",
-        });
-      }
-      baseRoot = path.resolve(input.workspaceRoot);
-    }
-
-    const skillDir = path.join(baseRoot, ".agents", "skills", slug);
-    const skillPath = path.join(skillDir, "SKILL.md");
-    const markdown = formatSkillMarkdown({
-      name: input.name,
-      description: input.description,
-      instructions: input.instructions,
-    });
-
-    yield* writeAtomic(skillPath, markdown);
-
-    return {
-      path: skillPath,
-      slug,
-      scope: input.scope,
-    } satisfies BrainSaveSkillResult;
-  });
+        path: skillPath,
+        slug,
+        scope: input.scope,
+      } satisfies BrainSaveSkillResult;
+    },
+  );
 
   const getConfig: BrainService["Service"]["getConfig"] = Effect.fn("BrainService.getConfig")(
     function* (_input) {
@@ -355,8 +213,10 @@ export const make = Effect.gen(function* () {
         !("unavailable" in statusResult) && statusResult.code === 0 ? statusResult.stdout : "";
 
       if (
-        (!("unavailable" in configResult) && configResult.code !== 0) &&
-        (!("unavailable" in statusResult) && statusResult.code !== 0)
+        !("unavailable" in configResult) &&
+        configResult.code !== 0 &&
+        !("unavailable" in statusResult) &&
+        statusResult.code !== 0
       ) {
         const stderr = statusResult.stderr.trim() || configResult.stderr.trim();
         return {
@@ -424,7 +284,6 @@ export const make = Effect.gen(function* () {
   });
 
   return BrainService.of({
-    syncWorkspaceInstructions,
     saveAsSkill,
     getConfig,
     setVaultPath,

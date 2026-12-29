@@ -1,10 +1,4 @@
-import {
-  AlertTriangleIcon,
-  FolderIcon,
-  GitBranchIcon,
-  RefreshCwIcon,
-  SaveIcon,
-} from "lucide-react";
+import { AlertTriangleIcon, GitBranchIcon, RefreshCwIcon, SaveIcon } from "lucide-react";
 import { useState } from "react";
 import { useGT } from "gt-react";
 
@@ -14,6 +8,7 @@ import {
   brainConfigQuery,
   brainSetVaultPathCommand,
   brainSyncCommand,
+  useAgentMeshInstalled,
 } from "../../state/saturn";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Badge } from "../ui/badge";
@@ -28,8 +23,9 @@ const EMPTY_BRAIN_CONFIG_INPUT = {};
 export function SecondBrainSettingsSection() {
   const gt = useGT();
   const environmentId = usePrimaryEnvironmentId();
+  const installed = useAgentMeshInstalled();
   const configAtom =
-    environmentId === null
+    environmentId === null || installed !== true
       ? null
       : brainConfigQuery({ environmentId, input: EMPTY_BRAIN_CONFIG_INPUT });
   const configQuery = useEnvironmentQuery(configAtom);
@@ -49,58 +45,54 @@ export function SecondBrainSettingsSection() {
   const handleSaveVaultPath = async () => {
     if (environmentId === null || trimmedInput.length === 0) return;
     setSaving(true);
-    try {
-      const result = await setVaultPath({
-        environmentId,
-        input: { vaultPath: trimmedInput },
+    const result = await setVaultPath({
+      environmentId,
+      input: { vaultPath: trimmedInput },
+    });
+    setSaving(false);
+    if (result._tag !== "Success") {
+      toastManager.add({
+        type: "error",
+        title: gt`Could not update Second Brain directory`,
+        description: gt`Check that the path is valid and accessible on the host.`,
       });
-      if (result._tag === "Success") {
-        toastManager.add({
-          type: result.value.ok ? "success" : "error",
-          title: result.value.ok
-            ? gt`Second Brain directory updated`
-            : gt`Could not update Second Brain directory`,
-          description: result.value.message || result.value.vaultPath,
-        });
-        if (result.value.ok) {
-          setDraftPath(null);
-          configQuery.refresh();
-        }
-      } else {
-        toastManager.add({
-          type: "error",
-          title: gt`Could not update Second Brain directory`,
-          description: gt`Check that the path is valid and accessible on the host.`,
-        });
-      }
-    } finally {
-      setSaving(false);
+      return;
+    }
+    toastManager.add({
+      type: result.value.ok ? "success" : "error",
+      title: result.value.ok
+        ? gt`Second Brain directory updated`
+        : gt`Could not update Second Brain directory`,
+      description: result.value.message || result.value.vaultPath,
+    });
+    if (result.value.ok) {
+      setDraftPath(null);
+      configQuery.refresh();
     }
   };
 
   const handleSyncNow = async () => {
     if (environmentId === null) return;
     setSyncing(true);
-    try {
-      const result = await syncBrain({ environmentId, input: {} });
-      if (result._tag === "Success") {
-        toastManager.add({
-          type: result.value.ok ? "success" : "warning",
-          title: result.value.ok ? gt`Second Brain synced` : gt`Sync finished with warnings`,
-          description: result.value.output || gt`Completed sync check.`,
-        });
-        configQuery.refresh();
-      } else {
-        toastManager.add({
-          type: "error",
-          title: gt`Second Brain sync failed`,
-          description: gt`Could not run agentmesh brain sync.`,
-        });
-      }
-    } finally {
-      setSyncing(false);
+    const result = await syncBrain({ environmentId, input: {} });
+    setSyncing(false);
+    if (result._tag !== "Success") {
+      toastManager.add({
+        type: "error",
+        title: gt`Second Brain sync failed`,
+        description: gt`Could not run agentmesh brain sync.`,
+      });
+      return;
     }
+    toastManager.add({
+      type: result.value.ok ? "success" : "warning",
+      title: result.value.ok ? gt`Second Brain synced` : gt`Sync finished with warnings`,
+      description: result.value.output || gt`Completed sync check.`,
+    });
+    configQuery.refresh();
   };
+
+  if (installed !== true) return null;
 
   return (
     <SettingsSection
@@ -122,7 +114,7 @@ export function SecondBrainSettingsSection() {
       ) : config !== null && !config.available ? (
         <SettingsRow
           title={gt`Second Brain unavailable`}
-          description={gt`Install the agentmesh CLI on the host to manage your Second Brain vault.`}
+          description={gt`The agentmesh CLI on the host did not answer.`}
           control={
             <Button size="sm" variant="outline" onClick={() => configQuery.refresh()}>
               <RefreshCwIcon className="size-3.5" />
@@ -138,22 +130,19 @@ export function SecondBrainSettingsSection() {
             description={gt`Local folder where shared Second Brain notes, decisions, and memory live.`}
             status={
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <div className="relative flex flex-1 items-center">
-                  <FolderIcon className="pointer-events-none absolute left-2.5 size-3.5 text-muted-foreground" />
-                  <Input
-                    value={inputValue}
-                    onChange={(event) => setDraftPath(event.currentTarget.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && hasUnsavedChange && !saving) {
-                        event.preventDefault();
-                        void handleSaveVaultPath();
-                      }
-                    }}
-                    placeholder={gt`e.g. C:\\Users\\you\\SecondBrain or ~/second-brain`}
-                    aria-label={gt`Second Brain directory path`}
-                    className="pl-8 font-mono text-xs"
-                  />
-                </div>
+                <Input
+                  value={inputValue}
+                  onChange={(event) => setDraftPath(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && hasUnsavedChange && !saving) {
+                      event.preventDefault();
+                      void handleSaveVaultPath();
+                    }
+                  }}
+                  placeholder={gt`e.g. C:\\Users\\you\\SecondBrain or ~/second-brain`}
+                  aria-label={gt`Second Brain directory path`}
+                  className="flex-1"
+                />
                 <Button
                   size="sm"
                   disabled={saving || !hasUnsavedChange}
@@ -205,11 +194,7 @@ export function SecondBrainSettingsSection() {
                 disabled={syncing || environmentId === null}
                 onClick={() => void handleSyncNow()}
               >
-                {syncing ? (
-                  <Spinner size="sm" />
-                ) : (
-                  <RefreshCwIcon className="size-3.5" />
-                )}
+                {syncing ? <Spinner size="sm" /> : <RefreshCwIcon className="size-3.5" />}
                 <span>{gt`Sync Now`}</span>
               </Button>
             }
