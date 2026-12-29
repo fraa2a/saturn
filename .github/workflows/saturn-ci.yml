@@ -69,7 +69,16 @@ jobs:
           --filter '!@t3tools/mobile'
           --filter '!@t3tools/mobile-nitro'
           --filter '!@t3tools/marketing'
+          --filter '!@t3tools/client-runtime'
           test
+
+      # The routing benchmark has a wall-clock limit that it misses while other suites share the runner.
+      - name: Client runtime tests
+        if: ${{ !cancelled() }}
+        working-directory: packages/client-runtime
+        run: |
+          vp test run src stories
+          vp test run benchmarks
 
       # The `test` task of the web app also runs the browser suite.
       - name: Web unit tests
