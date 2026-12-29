@@ -232,7 +232,7 @@ export function ProviderInstanceDetail({
   }) => ReactNode;
   /** Moves Codex between its ChatGPT connection and the CLI's sign-in; null where neither applies. */
   readonly codexCliSwitch: { readonly notice: ReactNode; readonly switchBack: ReactNode };
-  /** Replaces the launch fields where T3 Code manages the runtime itself. */
+  /** Replaces the launch fields where Saturn manages the runtime itself. */
   readonly managedRuntime: ReactNode;
   readonly acpProjects?: typeof NO_PROJECTS | undefined;
   readonly hiddenModels: ReadonlyArray<string>;
@@ -565,7 +565,7 @@ export function ProviderInstanceDetail({
                   <InlineCodeText>{problem}</InlineCodeText>
                 </p>
               ) : null}
-              {/* Shown where T3 Code can't run it, or its own try did not work. */}
+              {/* Shown where Saturn can't run it, or its own try did not work. */}
               {advisory.updateCommand && (!canRunUpdate || problem) ? (
                 <ManualCommand command={advisory.updateCommand} name={name} />
               ) : null}
@@ -665,7 +665,7 @@ export function ProviderInstanceDetail({
                     <code className="text-foreground">
                       <Var>{String(instance.driver)}</Var>
                     </code>
-                    , which this version of T3 Code doesn't include. Its settings are kept.
+                    , which this version of Saturn doesn't include. Its settings are kept.
                   </T>
                 )
               }

@@ -618,7 +618,7 @@ function ManagedCodexSetup({
     !handoff && auth?.phase === "waiting" && url ? (
       <div className="flex w-full flex-col items-start gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
-          <T>If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.</T>
+          <T>If sign-in doesn't return to Saturn, paste the URL from the final localhost page.</T>
         </p>
         <form
           className="flex w-full flex-col gap-2 sm:flex-row sm:items-center"
@@ -918,7 +918,7 @@ export function CodexManagedRuntimeFields({
     <>
       <ManagedPathRow
         title={gt`Command`}
-        description={gt`The copy of Codex that T3 Code installed.`}
+        description={gt`The copy of Codex that Saturn installed.`}
         path={installation.data?.executablePath}
         missing={installation.error ? gt`Could not read runtime path` : gt`Not installed`}
       />
@@ -940,7 +940,7 @@ export function CodexManagedRuntimeFields({
   );
 }
 
-/** A path T3 Code picks, shown to be read and copied, not edited. */
+/** A path Saturn picks, shown to be read and copied, not edited. */
 function ManagedPathRow({
   title,
   description,

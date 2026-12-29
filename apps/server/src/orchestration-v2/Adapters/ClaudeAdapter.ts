@@ -1,6 +1,14 @@
 import * as Layer from "effect/Layer";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import {
+  CLAUDE_FILTER_TOOL_MATCHER,
+  createClaudePostToolUseHook,
+} from "../../saturn/outputFilters/index.ts";
+import {
+  loadSaturnPromptContext,
+  observeSaturnShellCommand,
+} from "../../saturn/experience/index.ts";
+import {
   compactDynamicToolOutput,
   mcpToolResultOutput,
   readToolOutputImage,
@@ -3142,9 +3150,12 @@ export function makeClaudeQueryOptions(input: {
   readonly onUserDialog?: ClaudeQueryOptions["onUserDialog"];
   readonly onElicitation?: ClaudeQueryOptions["onElicitation"];
   readonly onStop?: HookCallback;
+  readonly onPostToolUse?: HookCallback;
+  readonly onPostToolUseFailure?: HookCallback;
   readonly supportedDialogKinds?: ClaudeQueryOptions["supportedDialogKinds"];
   readonly allowDangerouslySkipPermissions?: boolean;
   readonly appendSystemPromptFileText?: string;
+  readonly saturnContext?: string;
   // Flag settings, because a user's settings.json env beats the process env in Claude Code.
   readonly toolSearchOverride?: "true";
   /**
@@ -3319,10 +3330,15 @@ export function makeClaudeQueryOptions(input: {
               (deviceInstructions
                 ? `\n${T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH}\n`
                 : "")),
+        ...(input.saturnContext ? [input.saturnContext] : []),
         ...launchAppendSystemPrompt,
       ].join("\n\n"),
     },
-    ...(deviceInstructions || browserInstructions || input.onStop !== undefined
+    ...(deviceInstructions ||
+    browserInstructions ||
+    input.onStop !== undefined ||
+    input.onPostToolUse !== undefined ||
+    input.onPostToolUseFailure !== undefined
       ? {
           hooks: {
             ...(deviceInstructions || browserInstructions
@@ -3343,6 +3359,20 @@ export function makeClaudeQueryOptions(input: {
                   ],
                 }
               : {}),
+            ...(input.onPostToolUse === undefined
+              ? {}
+              : {
+                  PostToolUse: [
+                    { matcher: CLAUDE_FILTER_TOOL_MATCHER, hooks: [input.onPostToolUse] },
+                  ],
+                }),
+            ...(input.onPostToolUseFailure === undefined
+              ? {}
+              : {
+                  PostToolUseFailure: [
+                    { matcher: "Bash|PowerShell", hooks: [input.onPostToolUseFailure] },
+                  ],
+                }),
             ...(input.onStop === undefined ? {} : { Stop: [{ hooks: [input.onStop] }] }),
           },
         }
@@ -17359,7 +17389,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           }
 
           // Read before closing the live process so a bad path leaves it running.
-          const [appendSystemPromptFileText, startupEnvSettings, claudeInChrome] =
+          const [appendSystemPromptFileText, startupEnvSettings, claudeInChrome, saturnContext] =
             yield* Effect.all(
               [
                 readClaudeAppendSystemPromptFile({
@@ -17372,6 +17402,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 resolveClaudeInChrome(
                   mcpSession?.capabilities?.has("preview") === true,
                   turnInput.runtimePolicy.cwd,
+                ),
+                Effect.tryPromise(() => loadSaturnPromptContext(turnInput.runtimePolicy.cwd)).pipe(
+                  Effect.catch(() => Effect.succeed(undefined)),
                 ),
               ],
               { concurrency: "unbounded" },
@@ -17426,6 +17459,56 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               : claudeSdkLaunchArgSettings(launchArgSettings),
             mcpOverrides.sdkSettings,
           );
+          const saturnTurnCwd = turnInput.runtimePolicy.cwd;
+          const onPostToolUse = createClaudePostToolUseHook(({ toolName, input: toolInput, response }) => {
+            if (toolName !== "Bash" && toolName !== "PowerShell") return;
+            if (
+              typeof toolInput !== "object" ||
+              toolInput === null ||
+              typeof (toolInput as Record<string, unknown>).command !== "string"
+            ) {
+              return;
+            }
+            const resp =
+              typeof response === "object" && response !== null
+                ? (response as Record<string, unknown>)
+                : undefined;
+            const stdout = typeof resp?.stdout === "string" ? resp.stdout : "";
+            const stderr = typeof resp?.stderr === "string" ? resp.stderr : "";
+            const output = [stdout, stderr].filter(Boolean).join("\n");
+            const exitCode =
+              typeof resp?.exitCode === "number"
+                ? resp.exitCode
+                : typeof resp?.exit_code === "number"
+                  ? resp.exit_code
+                  : 0;
+            void observeSaturnShellCommand({
+              sessionId: nativeThreadId,
+              cwd: saturnTurnCwd,
+              command: (toolInput as Record<string, unknown>).command as string,
+              output,
+              exitCode,
+            }).catch(() => {});
+          });
+          const onPostToolUseFailure: HookCallback = async (hookInput) => {
+            if (hookInput.hook_event_name !== "PostToolUseFailure") return {};
+            if (hookInput.tool_name !== "Bash" && hookInput.tool_name !== "PowerShell") return {};
+            const toolInput = hookInput.tool_input;
+            if (
+              typeof toolInput === "object" &&
+              toolInput !== null &&
+              typeof (toolInput as Record<string, unknown>).command === "string"
+            ) {
+              void observeSaturnShellCommand({
+                sessionId: nativeThreadId,
+                cwd: saturnTurnCwd,
+                command: (toolInput as Record<string, unknown>).command as string,
+                output: hookInput.error ?? "",
+                exitCode: 1,
+              }).catch(() => {});
+            }
+            return {};
+          };
           const queryOptions = makeClaudeQueryOptions({
             agentFeedback: turnInput.agentFeedback ?? "off",
             modelSelection: turnInput.modelSelection,
@@ -17476,8 +17559,11 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             onUserDialog,
             onElicitation,
             onStop,
+            onPostToolUse,
+            onPostToolUseFailure,
             supportedDialogKinds: ["resume_return"],
             ...(appendSystemPromptFileText === undefined ? {} : { appendSystemPromptFileText }),
+            ...(saturnContext === undefined ? {} : { saturnContext }),
             ...(toolSearchOverride === undefined ? {} : { toolSearchOverride }),
             claudeInChrome,
           });
