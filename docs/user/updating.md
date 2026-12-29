@@ -77,7 +77,7 @@ Use these steps when a restart is not enough or the running launcher could not b
 
 First, identify the Saturn home directory (`<Saturn home>`) and database path for the service:
 
-- The default Saturn home is `~/.saturn` on Linux/macOS and `%USERPROFILE%\.t3` on Windows (`$HOME\.t3` in PowerShell).
+- The default Saturn home is `~/.saturn` on Linux/macOS and `%USERPROFILE%\.saturn` on Windows (`$HOME\.saturn` in PowerShell).
 - If the service uses a custom home, run `saturn service status` or inspect the installed service definition:
   - **Linux**: Check `T3CODE_HOME` in `systemctl --user cat t3code.service` (`~/.config/systemd/user/t3code.service`).
   - **macOS**: Check `T3CODE_HOME` in `~/Library/LaunchAgents/com.t3tools.t3code.service.plist`.
@@ -101,20 +101,20 @@ Then follow these steps in order:
      ```sh
      mkdir -m 700 ~/saturn-backup && cp ~/.saturn/userdata/statev2.sqlite* ~/saturn-backup/
      ```
-   - **Windows (PowerShell)** (replace `$HOME\.t3` with your `<Saturn home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
+   - **Windows (PowerShell)** (replace `$HOME\.saturn` with your `<Saturn home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```powershell
      New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-     Copy-Item "$HOME\.t3\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+     Copy-Item "$HOME\.saturn\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
      ```
    Use a new backup directory name if `t3-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
 5. **Run the update in a fresh terminal outside Saturn** (a fresh PowerShell window on Windows):
    - **Linux / macOS**:
      ```sh
-     saturn update --yes --base-dir ~/.t3
+     saturn update --yes --base-dir ~/.saturn
      ```
    - **Windows (PowerShell)**:
      ```powershell
-     saturn update --yes --base-dir "$HOME\.t3"
+     saturn update --yes --base-dir "$HOME\.saturn"
      ```
-   Replace `~/.saturn` / `$HOME\.t3` with your `<Saturn home>` so an outside shell's `T3CODE_HOME` cannot redirect the update. Pass `--channel nightly` if this host tracks Nightly, or pass an exact release (`saturn update <version> --yes --base-dir <Saturn home>`).
+   Replace `~/.saturn` / `$HOME\.saturn` with your `<Saturn home>` so an outside shell's `T3CODE_HOME` cannot redirect the update. Pass `--channel nightly` if this host tracks Nightly, or pass an exact release (`saturn update <version> --yes --base-dir <Saturn home>`).
 6. **Check and repair the service**: With the updated `saturn` CLI and the same `--base-dir`, check `saturn service status --base-dir <Saturn home>`. If the service is stopped, disabled, or missing (including on Windows after disabling the Task Scheduler task), run `saturn service install --base-dir <Saturn home>`. Once the service is running again, you can reconnect the Saturn SSH environments from step 1.
