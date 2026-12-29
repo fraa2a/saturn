@@ -18,10 +18,8 @@ export function resolveSidebarStageBackdropVariant(
   if (mode === "nightly-artwork") return "nightly";
   if (mode === "dev-artwork") return "dev";
   if (mode !== "artwork") return null;
-  const normalized = stageLabel.trim().toLowerCase();
-  if (normalized === "nightly") return "nightly";
-  if (normalized === "dev") return "dev";
-  return null;
+  // Every release channel shows the night sky; only development builds show the blueprint.
+  return stageLabel.trim().toLowerCase() === "dev" ? "dev" : "nightly";
 }
 
 export function resolveEnvironmentIdentificationPillLabel(
@@ -69,7 +67,52 @@ function StageBackdropArt({ variant }: { variant: SidebarStageBackdropVariant })
 }
 
 export function StageBackdropButtonArt({ variant }: { variant: SidebarStageBackdropVariant }) {
-  return variant === "nightly" ? <NightlySkyArt compact /> : <DevBlueprintArt compact />;
+  return variant === "nightly" ? <NightlyButtonArt /> : <DevBlueprintArt compact />;
+}
+
+// The banner's stars are under a pixel wide at button size, so the button draws its own.
+// The middle stays clear for the glyph.
+const NIGHTLY_BUTTON_STARS = [
+  { cx: 6, cy: 9, r: 0.9, opacity: 0.95 },
+  { cx: 13, cy: 4, r: 0.6, opacity: 0.7 },
+  { cx: 22, cy: 5.5, r: 0.5, opacity: 0.6 },
+  { cx: 27.5, cy: 17, r: 0.7, opacity: 0.8 },
+  { cx: 5, cy: 20.5, r: 0.55, opacity: 0.65 },
+  { cx: 11, cy: 27, r: 0.85, opacity: 0.9 },
+  { cx: 21, cy: 28, r: 0.55, opacity: 0.65 },
+];
+
+function NightlyButtonArt() {
+  const skyId = `${useId().replaceAll(":", "")}-stage-night-button`;
+
+  return (
+    <svg
+      data-stage-art="nightly"
+      className="h-full w-full"
+      viewBox="0 0 32 32"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <linearGradient id={skyId} x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+        <stop style={{ stopColor: "var(--stage-night-bottom)" }} />
+        <stop offset="0.55" style={{ stopColor: "var(--stage-night-top)" }} />
+        <stop offset="1" style={{ stopColor: "var(--stage-night-glow-highlight)" }} />
+      </linearGradient>
+      <rect width="32" height="32" fill={`url(#${skyId})`} />
+      <g style={{ fill: "var(--stage-night-line)" }}>
+        {NIGHTLY_BUTTON_STARS.map((star) => (
+          <circle
+            key={`${star.cx}-${star.cy}`}
+            cx={star.cx}
+            cy={star.cy}
+            r={star.r}
+            fillOpacity={star.opacity}
+          />
+        ))}
+        <path d="M24.5 7Q25 9.5 27.5 10Q25 10.5 24.5 13Q24 10.5 21.5 10Q24 9.5 24.5 7Z" />
+        <path d="M8 13Q8.3 14.7 10 15Q8.3 15.3 8 17Q7.7 15.3 6 15Q7.7 14.7 8 13Z" />
+      </g>
+    </svg>
+  );
 }
 
 const NIGHTLY_STARS: ReadonlyArray<{
@@ -100,15 +143,14 @@ const NIGHTLY_STARS: ReadonlyArray<{
 const NIGHTLY_SPARKLES: ReadonlyArray<{ x: number; y: number }> = [
   { x: 70, y: 28 },
   { x: 160, y: 36 },
-  { x: 246, y: 26 },
+  { x: 196, y: 20 },
 ];
 
-function NightlySkyArt({ compact = false }: { compact?: boolean }) {
+function NightlySkyArt() {
   const idPrefix = useId().replaceAll(":", "");
   const skyId = `${idPrefix}-stage-night-sky`;
   const glowId = `${idPrefix}-stage-night-glow`;
-  const cloudId = `${idPrefix}-stage-night-cloud`;
-  const softId = `${idPrefix}-stage-night-soft`;
+  const planetId = `${idPrefix}-stage-night-planet`;
   const starsId = `${idPrefix}-stage-night-stars`;
   const glowsId = `${idPrefix}-stage-night-glows`;
 
@@ -118,7 +160,7 @@ function NightlySkyArt({ compact = false }: { compact?: boolean }) {
       className="h-full w-full"
       fill="none"
       preserveAspectRatio="xMinYMin slice"
-      viewBox={compact ? "96 0 8192 96" : STAGE_BACKDROP_VIEW_BOX}
+      viewBox={STAGE_BACKDROP_VIEW_BOX}
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
@@ -151,18 +193,18 @@ function NightlySkyArt({ compact = false }: { compact?: boolean }) {
           />
           <stop offset="1" style={{ stopColor: "var(--stage-night-bottom)" }} stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={cloudId} x1="0" y1="60" x2="288" y2="96" gradientUnits="userSpaceOnUse">
-          <stop style={{ stopColor: "var(--stage-night-highlight)" }} stopOpacity="0.5" />
-          <stop
-            offset="0.52"
-            style={{ stopColor: "var(--stage-night-secondary)" }}
-            stopOpacity="0.62"
-          />
-          <stop offset="1" style={{ stopColor: "var(--stage-night-tertiary)" }} stopOpacity="0.5" />
+        <linearGradient
+          id={planetId}
+          x1="224"
+          y1="20"
+          x2="242"
+          y2="46"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop style={{ stopColor: "var(--stage-night-highlight)" }} />
+          <stop offset="0.55" style={{ stopColor: "var(--stage-night-secondary)" }} />
+          <stop offset="1" style={{ stopColor: "var(--stage-night-bottom)" }} />
         </linearGradient>
-        <filter id={softId} x="-24" y="-24" width="336" height="144" filterUnits="userSpaceOnUse">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
         <pattern id={starsId} width="288" height="96" patternUnits="userSpaceOnUse">
           <g style={{ fill: "var(--stage-night-line)" }}>
             {NIGHTLY_STARS.map((star) => (
@@ -198,17 +240,28 @@ function NightlySkyArt({ compact = false }: { compact?: boolean }) {
       <rect width="100%" height="96" fill={`url(#${glowsId})`} />
       <rect width="100%" height="96" fill={`url(#${starsId})`} />
 
-      <g filter={`url(#${softId})`}>
+      <g transform="translate(232 32) rotate(-18)" opacity="0.6">
+        {/* Far side of the ring, then the planet, then the near side over it. */}
         <path
-          d="M-12 88C-12 74 0 63 14 63C18 50 30 41 44 41C58 41 70 49 74 62C79 57 86 54 94 54C110 54 123 66 124 82C132 83 138 88 141 96H-12V88Z"
-          fill={`url(#${cloudId})`}
+          d="M-23 0A23 6 0 0 1 23 0"
+          style={{ stroke: "var(--stage-night-line)" }}
+          strokeOpacity="0.45"
+          strokeWidth="0.8"
         />
-      </g>
-      <g filter={`url(#${softId})`}>
+        {/* Counter-rotated so the gradient keeps its own coordinates. */}
+        <circle
+          cx="232"
+          cy="32"
+          r="12"
+          transform="rotate(18) translate(-232 -32)"
+          fill={`url(#${planetId})`}
+        />
         <path
-          d="M150 96C151 84 161 75 173 75C176 64 186 57 198 57C210 57 220 64 223 75C231 75 238 80 241 87C250 87 257 91 260 96H150Z"
-          fill={`url(#${cloudId})`}
-          fillOpacity="0.8"
+          d="M-23 0A23 6 0 0 0 23 0"
+          style={{ stroke: "var(--stage-night-line)" }}
+          strokeLinecap="round"
+          strokeOpacity="0.85"
+          strokeWidth="1"
         />
       </g>
     </svg>

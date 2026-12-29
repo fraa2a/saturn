@@ -293,7 +293,7 @@ const browserSetupCommand = Command.make("setup", { baseDir: baseDirFlag }).pipe
           );
         }
         yield* Console.log(
-          "Installed the browser's fonts. Restart the T3 server if browser tabs were already open.",
+          "Installed the browser's fonts. Restart the Saturn server if browser tabs were already open.",
         );
       }
 
@@ -325,7 +325,7 @@ export const openBrowserUrl = Effect.fn("cli.browser.open")(function* <E1, R1, E
     const opened = yield* Effect.exit(input.openInThread(ThreadId.make(threadId), input.url));
     if (Exit.isSuccess(opened) && opened.value === "app") {
       return yield* Console.error(
-        `Opened in T3 Code's browser. If the page does not load, use this URL: ${input.url}`,
+        `Opened in Saturn's browser. If the page does not load, use this URL: ${input.url}`,
       );
     }
   }
