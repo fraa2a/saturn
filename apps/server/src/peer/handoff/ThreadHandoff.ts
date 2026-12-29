@@ -149,7 +149,7 @@ const MAX_SUBAGENT_REPORTS_CHARS = 150_000;
 const MAX_SUBAGENT_LISTING_CHARS = 190_000;
 
 const CONTEXT_LEFT_NOTICE =
-  " Context attached to earlier messages, such as review comments and terminal excerpts, did not arrive because T3 Code on this machine is older. Ask the user for it if you need it.";
+  " Context attached to earlier messages, such as review comments and terminal excerpts, did not arrive because Saturn on this machine is older. Ask the user for it if you need it.";
 
 /** A branch name there for a subagent's work, distinct per move and per subagent checkout. */
 const movedBranch = (handoffId: string, index: number, from: string | null) => {

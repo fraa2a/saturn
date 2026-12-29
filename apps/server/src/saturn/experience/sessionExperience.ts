@@ -53,7 +53,7 @@ function resolveRepositoryCached(cwd: string): Promise<string | undefined> {
 }
 
 const AGENTMESH_INSTRUCTION =
-  "AgentMesh is installed: start its workers, reviewers and goal checks with `agentmesh` as usual. Here they run as Saturn subagents; never launch claude, codex or agy yourself for them.";
+  "AgentMesh is installed. Inside an AgentMesh run, start workers with `agentmesh agent start`, not `delegate_task` or a native subagent: they run as Saturn subagents. Outside a run, delegate as usual. Never launch claude, codex or agy by hand.";
 
 function truncateUtf8Bytes(text: string, maxBytes: number): string {
   if (Buffer.byteLength(text, "utf8") <= maxBytes) return text;
