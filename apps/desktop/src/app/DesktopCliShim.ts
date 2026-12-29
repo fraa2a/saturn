@@ -10,7 +10,7 @@ import { makeComponentLogger } from "./DesktopObservability.ts";
 // AppImage mounts change each run; the launcher must mount the image itself.
 const { logInfo, logWarning } = makeComponentLogger("desktop-cli-shim");
 
-export const MARKER = "Written by T3 Code: runs the desktop app's bundled saturn CLI.";
+export const MARKER = "Written by Saturn: runs the desktop app's bundled saturn CLI.";
 
 const SERVER_ENTRY = "apps/server/dist/bin.mjs";
 

@@ -3129,7 +3129,7 @@ const make = Effect.gen(function* () {
         return yield* failure(
           "invalid_request",
           parent === undefined
-            ? "bindToCurrentThread needs an agent running inside a T3 thread."
+            ? "bindToCurrentThread needs an agent running inside a Saturn thread."
             : "bindToCurrentThread binds to this thread, which belongs to a different project.",
         );
       }
@@ -3233,7 +3233,7 @@ const make = Effect.gen(function* () {
           return yield* failure(
             "invalid_request",
             parent === undefined
-              ? "bindToCurrentThread needs an agent running inside a T3 thread."
+              ? "bindToCurrentThread needs an agent running inside a Saturn thread."
               : "bindToCurrentThread binds to this thread, which belongs to a different project.",
           );
         }
@@ -4459,7 +4459,7 @@ const make = Effect.gen(function* () {
               "target_required",
               scope.client?.linked === true
                 ? "Pass projectId, or allProjects: true for every project, explicitly for calls to a linked environment."
-                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a T3 thread.",
+                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a Saturn thread.",
             ),
           );
       if (!input.allProjects && input.projectId !== undefined) {

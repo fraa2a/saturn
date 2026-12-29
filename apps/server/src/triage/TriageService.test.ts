@@ -20,13 +20,16 @@ import { pickSourceRef } from "./TriageService.ts";
 const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/main";
 
 it("clones the server's release tag, peeling annotated tags to their commit", () => {
-  assert.deepEqual(pickSourceRef(`${MAIN}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
-    ref: "v0.1.1",
+  assert.deepEqual(pickSourceRef(`${MAIN}\n7027b1f\trefs/tags/saturn-v0.1.1\n`, "0.1.1"), {
+    ref: "saturn-v0.1.1",
     commit: "7027b1f",
   });
   assert.deepEqual(
-    pickSourceRef(`${MAIN}\n1111111\trefs/tags/v0.1.1\n2222222\trefs/tags/v0.1.1^{}\n`, "0.1.1"),
-    { ref: "v0.1.1", commit: "2222222" },
+    pickSourceRef(
+      `${MAIN}\n1111111\trefs/tags/saturn-v0.1.1\n2222222\trefs/tags/saturn-v0.1.1^{}\n`,
+      "0.1.1",
+    ),
+    { ref: "saturn-v0.1.1", commit: "2222222" },
   );
 });
 
@@ -46,7 +49,7 @@ const makeTriage = (
   ) => Effect.Effect<string, GitCommandError> = (command) =>
     Effect.succeed(
       command === "ls-remote"
-        ? `${RELEASE_COMMIT}\trefs/tags/v${packageJson.version}\n`
+        ? `${RELEASE_COMMIT}\trefs/tags/saturn-v${packageJson.version}\n`
         : command === "rev-parse"
           ? `${RELEASE_COMMIT}\n`
           : "",
@@ -151,7 +154,7 @@ it.effect("opens triage without waiting to check or remove clones of earlier bui
         ? Deferred.await(staleCheckDone).pipe(Effect.as(""))
         : Effect.succeed(
             command === "ls-remote"
-              ? `${RELEASE_COMMIT}\trefs/tags/v${packageJson.version}\n`
+              ? `${RELEASE_COMMIT}\trefs/tags/saturn-v${packageJson.version}\n`
               : command === "rev-parse"
                 ? `${RELEASE_COMMIT}\n`
                 : "",
@@ -263,7 +266,7 @@ it.effect("keeps clones of earlier builds that hold local work", () =>
         ? git.execute(input).pipe(Effect.map((result) => result.stdout))
         : Effect.succeed(
             command === "ls-remote"
-              ? `${RELEASE_COMMIT}\trefs/tags/v${packageJson.version}\n`
+              ? `${RELEASE_COMMIT}\trefs/tags/saturn-v${packageJson.version}\n`
               : `${RELEASE_COMMIT}\n`,
           ),
     );
