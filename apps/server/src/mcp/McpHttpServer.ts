@@ -1522,9 +1522,10 @@ const withSaturnMcpOutputFilter = Effect.fn("McpHttpServer.withSaturnMcpOutputFi
         ...options,
         handle: Effect.fnUntraced(function* (payload) {
           const result = yield* options.handle(payload);
-          return yield* Effect.tryPromise(() => compressMcpToolResult(result)).pipe(
-            Effect.catch(() => Effect.succeed(result)),
-          );
+          // A linked environment parses the text as JSON; only agents read the compressed form.
+          const invocation = yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext);
+          if (Option.getOrUndefined(invocation)?.client?.linked === true) return result;
+          return yield* Effect.promise(() => compressMcpToolResult(result).catch(() => result));
         }),
       });
     }),
@@ -1650,7 +1651,10 @@ export const toolkitRegistration = <Tools extends Record<string, Tool.Any>, EX, 
         withSaturnMcpOutputFilter(
           withToolSpans(
             withClientInput(
-              withAdvertisedSchemas(toolkit, McpServer.registerToolkit(decodeAsAdvertised(toolkit))),
+              withAdvertisedSchemas(
+                toolkit,
+                McpServer.registerToolkit(decodeAsAdvertised(toolkit)),
+              ),
             ),
           ),
         ),
@@ -1683,9 +1687,7 @@ const imageToolRegistration = <Tools extends Record<string, Tool.Any>, A, E, R, 
 ) =>
   Layer.effectDiscard(
     withToolAnalytics(withToolResultCapture(withSaturnMcpOutputFilter(withToolSpans(register)))),
-  ).pipe(
-    Layer.provide(McpToolAccess.HandlersLayer.layer(handlers)),
-  );
+  ).pipe(Layer.provide(McpToolAccess.HandlersLayer.layer(handlers)));
 
 export const layerHtmlToolkit = Layer.mergeAll(
   servedToolkitRegistration(HtmlRenderToolkit, HtmlHandlers.layerRender),

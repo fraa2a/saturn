@@ -723,7 +723,10 @@ it.effect("keeps the snapshot text under the agent's output ceiling", () =>
       expect(Buffer.byteLength(body, "utf8")).toBeLessThanOrEqual(
         McpHttpServer.MAX_SNAPSHOT_TEXT_BYTES,
       );
-      const parsed = decodeJsonText(body) as {
+      // Agents read the text in the output filter's compact form, so the data is checked on the result.
+      expect(body).toContain("entry 60");
+      expect(body).not.toContain("nodeId");
+      const parsed = snapshot.structuredContent as {
         readonly accessibilityTree?: unknown;
         readonly visibleText: string;
         readonly consoleEntries: ReadonlyArray<{ readonly text: string }>;
@@ -734,8 +737,7 @@ it.effect("keeps the snapshot text under the agent's output ceiling", () =>
       expect(parsed.consoleEntries[0]?.text).toBe("entry 60");
       expect(notice?.type === "text" ? notice.text : "").toContain("accessibilityTree");
       expect(notice?.type === "text" ? notice.text : "").toContain("60 older console entries");
-      expect(snapshot.structuredContent).toEqual({
-        ...parsed,
+      expect(snapshot.structuredContent).toMatchObject({
         omitted: expect.arrayContaining(["60 older console entries"]),
       });
     }),

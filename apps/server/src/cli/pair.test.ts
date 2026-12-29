@@ -571,7 +571,7 @@ describe("saturn pair", () => {
           if (Exit.isFailure(exit)) {
             assert.include(
               String(Cause.squash(exit.cause)),
-              `t3@0.0.45 pair --base-dir ${baseDir}`,
+              `https://github.com/fraa2a/saturn/releases/download/saturn-v0.0.45/saturn.tgz pair --base-dir ${baseDir}`,
             );
           }
         }),

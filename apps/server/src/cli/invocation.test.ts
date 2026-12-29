@@ -38,11 +38,13 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
     Effect.gen(function* () {
       const npx = "/home/theo/.npm/_npx/abc/node_modules/@fraa2a/saturn/dist/bin.mjs";
       expect(yield* rootCommand({ node: "/usr/bin/node", entry: npx })).toBe(
-        "sudo npx saturn browser setup",
+        "sudo npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz browser setup",
       );
       expect(
         yield* rootCommand({ node: "/home/theo/.nvm/versions/node/v24/bin/node", entry: npx }),
-      ).toBe('sudo env "PATH=$PATH" npx saturn browser setup');
+      ).toBe(
+        'sudo env "PATH=$PATH" npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz browser setup',
+      );
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
@@ -177,7 +179,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         yield* fs.writeFileString(entry, "");
         yield* fs.writeFileString(
           path.join(path.dirname(entry), "../package.json"),
-          `{"name":"@fraa2a/saturn","version":"${packageJson.version}","bin":{"t3":"./bin/saturn.mjs"}}`,
+          `{"name":"@fraa2a/saturn","version":"${packageJson.version}","bin":{"saturn":"./bin/saturn.mjs"}}`,
         );
         const launchedBy = entry.endsWith("saturn.mjs");
         const installation = yield* resolveServerInstallation.pipe(
@@ -208,7 +210,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         path.join(packageRoot, "package.json"),
-        '{"name":"@fraa2a/saturn","version":"0.0.45","bin":{"t3":"./dist/bin.mjs"}}',
+        '{"name":"@fraa2a/saturn","version":"0.0.45","bin":{"saturn":"./dist/bin.mjs"}}',
       );
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.Arguments, ["node", entry]),
