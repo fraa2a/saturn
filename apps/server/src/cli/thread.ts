@@ -11,7 +11,10 @@ import {
 } from "@t3tools/contracts/baseSchemas";
 import { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
+  OrchestratorMcpCapabilitiesResult,
+  OrchestratorMcpDelegateTaskResult,
   OrchestratorMcpFailure,
+  OrchestratorMcpTaskCancelResult,
   OrchestratorMcpThreadListResult,
   OrchestratorMcpThreadPullRequest,
   OrchestratorMcpThreadReadResult,
@@ -47,6 +50,7 @@ import * as ServerConfig from "../config.ts";
 import { mcpToolSession, type McpToolSession } from "../mcp/AcpMcpStdioBridge.ts";
 import { isNativeMaintenanceCommand } from "../orchestration-v2/CommandPolicy.ts";
 import { expandHomePath } from "../os-jank.ts";
+import * as PortScanner from "../preview/PortScanner.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { readLiveServerRuntimeState } from "../serverRuntimeState.ts";
 import { unsetInheritedRepositoryEnv } from "../vcs/VcsProcess.ts";
@@ -1371,6 +1375,10 @@ const threadSendCommand = Command.make("send", {
     ),
     Flag.withDefault(false),
   ),
+  steer: Flag.Boolean("steer").pipe(
+    Flag.withDescription("Deliver it to the turn that is running, where the provider allows it."),
+    Flag.withDefault(false),
+  ),
   outputSchema: outputSchemaFlag,
   wait: waitFlag,
   json: jsonFlag,
@@ -1410,7 +1418,7 @@ const threadSendCommand = Command.make("send", {
             {
               threadId,
               message,
-              mode: "queue",
+              mode: flags.steer ? "steer" : "queue",
               ...(flags.fresh ? { freshContext: true } : {}),
               ...output,
             },
@@ -1588,6 +1596,200 @@ const makeSettlementCommand = (action: "settle" | "unsettle") =>
     ),
   );
 
+const parentFlag = Flag.String("parent").pipe(
+  Flag.withDescription("Thread that owns the task. Defaults to $T3CODE_THREAD_ID."),
+  Flag.optional,
+);
+const taskArgument = Argument.String("task").pipe(Argument.withDescription("Task id."));
+
+const resolveParentThread = Effect.fn("cli.thread.resolveParent")(function* (
+  flag: Option.Option<string>,
+) {
+  const env = yield* HostProcess.Environment;
+  const value = Option.getOrElse(flag, () => env[PortScanner.AGENT_THREAD_ENV]?.trim() ?? "");
+  if (value.length === 0) {
+    return yield* new ThreadUsageError({
+      detail: `Pass --parent: ${PortScanner.AGENT_THREAD_ENV} is not set.`,
+    });
+  }
+  return yield* decodeThreadId(value);
+});
+
+const printTask = (task: OrchestratorMcpDelegateTaskResult, json: boolean) =>
+  json
+    ? printJson(task)
+    : Console.log(
+        [`${task.taskId}  ${task.status}  ${task.childThreadId ?? ""}`, task.summary ?? ""]
+          .join("\n")
+          .trimEnd(),
+      );
+
+const threadCapabilitiesCommand = Command.make("capabilities", {
+  ...projectLocationFlags,
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription("List the providers and models a delegated task can use."),
+  Command.withHandler((flags) =>
+    withThreadTools(
+      flags,
+      Effect.fn("cli.thread.capabilities")(function* (tools) {
+        const result = yield* tools.call(
+          "orchestrator_capabilities",
+          {},
+          OrchestratorMcpCapabilitiesResult,
+        );
+        return yield* flags.json
+          ? printJson(result)
+          : Console.log(
+              result.providers
+                .map((provider) => `${provider.providerInstanceId}  ${provider.driverKind}`)
+                .join("\n"),
+            );
+      }),
+    ).pipe(reportThreadErrors),
+  ),
+);
+
+const threadDelegateCommand = Command.make("delegate", {
+  ...projectLocationFlags,
+  parent: parentFlag,
+  promptFile: Flag.String("prompt-file").pipe(
+    Flag.withDescription("File holding the task, or - to read it from stdin."),
+  ),
+  title: Flag.String("title").pipe(Flag.withDescription("Task title."), Flag.optional),
+  provider: providerFlag,
+  model: Flag.String("model").pipe(Flag.withDescription("Model slug."), Flag.optional),
+  option: modelOptionFlag,
+  worktree: Flag.String("worktree").pipe(
+    Flag.withDescription("An existing git worktree of the thread's repository for the child."),
+    Flag.optional,
+  ),
+  runtimeMode: Flag.Literals("runtime-mode", [
+    "approval-required",
+    "auto-accept-edits",
+    "auto",
+    "full-access",
+  ]).pipe(Flag.withDescription("Narrower than the thread's mode, or the same."), Flag.optional),
+  noWake: Flag.Boolean("no-wake").pipe(
+    Flag.withDescription("Do not wake the thread when the task finishes."),
+    Flag.withDefault(false),
+  ),
+  requestId: Flag.String("request-id").pipe(
+    Flag.withDescription("Repeat it on a retry to get the same task."),
+    Flag.optional,
+  ),
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription(
+    "Start a delegated child task for a thread, as its delegate_task tool would.",
+  ),
+  Command.withHandler((flags) =>
+    Effect.gen(function* () {
+      const parentThreadId = yield* resolveParentThread(flags.parent);
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const task =
+        flags.promptFile === "-"
+          ? yield* readMessageArgument("-")
+          : yield* fs.readFileString(flags.promptFile).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new ThreadUsageError({ detail: `Cannot read ${flags.promptFile}.`, cause }),
+              ),
+              Effect.flatMap(readMessageArgument),
+            );
+      // --model alone keeps the thread's provider, and --provider alone its default model.
+      const selection = flags.option.length > 0 ? yield* launchModelSelection(flags) : undefined;
+      const target = {
+        ...(Option.isSome(flags.provider) ? { providerInstanceId: flags.provider.value } : {}),
+        ...(Option.isSome(flags.model) ? { model: flags.model.value } : {}),
+        ...(selection?.options === undefined ? {} : { options: selection.options }),
+      };
+      yield* withThreadTools(
+        flags,
+        Effect.fn("cli.thread.delegate")(function* (tools) {
+          const result = yield* tools.call(
+            "t3_host_delegate_task",
+            {
+              parentThreadId,
+              task,
+              ...(Object.keys(target).length === 0 ? {} : { target }),
+              ...(Option.isSome(flags.title) ? { title: flags.title.value } : {}),
+              ...(Option.isSome(flags.worktree)
+                ? { worktreePath: path.resolve(flags.worktree.value) }
+                : {}),
+              ...(Option.isSome(flags.runtimeMode) ? { runtimeMode: flags.runtimeMode.value } : {}),
+              ...(flags.noWake ? { wake: false } : {}),
+              ...(Option.isSome(flags.requestId) ? { clientRequestId: flags.requestId.value } : {}),
+            },
+            OrchestratorMcpDelegateTaskResult,
+          );
+          yield* printTask(result, flags.json);
+        }),
+      );
+    }).pipe(reportThreadErrors),
+  ),
+);
+
+const threadTaskCommand = Command.make("task", {
+  ...projectLocationFlags,
+  task: taskArgument,
+  parent: parentFlag,
+  ack: Flag.Boolean("ack").pipe(
+    Flag.withDescription("The thread has the result: do not wake it for this task."),
+    Flag.withDefault(false),
+  ),
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription("Read a delegated task of a thread."),
+  Command.withHandler((flags) =>
+    Effect.gen(function* () {
+      const parentThreadId = yield* resolveParentThread(flags.parent);
+      yield* withThreadTools(
+        flags,
+        Effect.fn("cli.thread.task")(function* (tools) {
+          const result = yield* tools.call(
+            "t3_host_task_status",
+            { parentThreadId, taskId: flags.task, ...(flags.ack ? { acknowledge: true } : {}) },
+            OrchestratorMcpDelegateTaskResult,
+          );
+          yield* printTask(result, flags.json);
+        }),
+      );
+    }).pipe(reportThreadErrors),
+  ),
+);
+
+const threadCancelCommand = Command.make("cancel", {
+  ...projectLocationFlags,
+  task: taskArgument,
+  parent: parentFlag,
+  reason: Flag.String("reason").pipe(Flag.withDescription("Why it stops."), Flag.optional),
+  json: jsonFlag,
+}).pipe(
+  Command.withDescription("Stop a delegated task of a thread and its delegates."),
+  Command.withHandler((flags) =>
+    Effect.gen(function* () {
+      const parentThreadId = yield* resolveParentThread(flags.parent);
+      yield* withThreadTools(
+        flags,
+        Effect.fn("cli.thread.cancel")(function* (tools) {
+          const result = yield* tools.call(
+            "t3_host_task_cancel",
+            {
+              parentThreadId,
+              taskId: flags.task,
+              ...(Option.isSome(flags.reason) ? { reason: flags.reason.value } : {}),
+            },
+            OrchestratorMcpTaskCancelResult,
+          );
+          yield* flags.json ? printJson(result) : Console.log(`${result.taskId}  ${result.status}`);
+        }),
+      );
+    }).pipe(reportThreadErrors),
+  ),
+);
+
 export const threadCommand = Command.make("thread").pipe(
   Command.withDescription("Start, message, and read threads on the running server."),
   Command.withSubcommands([
@@ -1598,5 +1800,9 @@ export const threadCommand = Command.make("thread").pipe(
     threadConfigureCommand,
     makeSettlementCommand("settle"),
     makeSettlementCommand("unsettle"),
+    threadCapabilitiesCommand,
+    threadDelegateCommand,
+    threadTaskCommand,
+    threadCancelCommand,
   ]),
 );

@@ -332,6 +332,33 @@ const handlers = {
         return yield* service.forceStopThread(scope, input);
       }),
   ),
+  t3_host_delegate_task: McpToolAccess.writesThreads(
+    (input) => [input.parentThreadId],
+    (input) =>
+      Effect.gen(function* () {
+        const scope = yield* McpInvocationContext.McpInvocationContext;
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        return yield* service.hostDelegateTask(scope, input);
+      }),
+  ),
+  t3_host_task_status: McpToolAccess.writesThreads(
+    (input) => [input.parentThreadId],
+    (input) =>
+      Effect.gen(function* () {
+        const scope = yield* McpInvocationContext.McpInvocationContext;
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        return yield* service.hostTaskStatus(scope, input);
+      }),
+  ),
+  t3_host_task_cancel: McpToolAccess.writesThreads(
+    (input) => [input.parentThreadId],
+    (input) =>
+      Effect.gen(function* () {
+        const scope = yield* McpInvocationContext.McpInvocationContext;
+        const service = yield* OrchestratorMcpService.OrchestratorMcpService;
+        return yield* service.hostCancelTask(scope, input);
+      }),
+  ),
 } satisfies McpToolAccess.Handlers<typeof OrchestratorToolkit.tools>;
 
 export const layer = McpToolAccess.toLayer(OrchestratorToolkit, handlers);

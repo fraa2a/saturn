@@ -434,6 +434,12 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Ask", "Asking", "Asked", "to move this thread to another environment"],
     "thread-update",
   ),
+  t3_host_delegate_task: tool(
+    ["Delegate", "Delegating", "Delegated", "a task for a thread"],
+    "delegate",
+  ),
+  t3_host_task_status: tool(["Check", "Checking", "Checked", "a thread's task"], "task-status"),
+  t3_host_task_cancel: tool(["Cancel", "Canceling", "Canceled", "a thread's task"], "task-cancel"),
   t3_environment_links: tool(
     ["List", "Listing", "Listed", "linked environments"],
     "environment-links",

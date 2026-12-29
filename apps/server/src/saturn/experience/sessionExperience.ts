@@ -1,5 +1,6 @@
 import {
   getBrainContextSummary,
+  isAgentMeshInstalled,
   refreshBrainMapInBackground,
   retireFactInBrain,
   syncConfirmedFactsToBrain,
@@ -13,11 +14,7 @@ import {
   type FactFile,
 } from "./facts.ts";
 import { isGitCommitCommand, observe } from "./observe.ts";
-import {
-  findRepository,
-  RepositoryStore,
-  type RepositoryStoreOptions,
-} from "./repositoryStore.ts";
+import { findRepository, RepositoryStore, type RepositoryStoreOptions } from "./repositoryStore.ts";
 
 const MAX_COMBINED_CONTEXT_BYTES = 3_600;
 
@@ -55,6 +52,9 @@ function resolveRepositoryCached(cwd: string): Promise<string | undefined> {
   return pending;
 }
 
+const AGENTMESH_INSTRUCTION =
+  "AgentMesh is installed: start its workers, reviewers and goal checks with `agentmesh` as usual. Here they run as Saturn subagents; never launch claude, codex or agy yourself for them.";
+
 function truncateUtf8Bytes(text: string, maxBytes: number): string {
   if (Buffer.byteLength(text, "utf8") <= maxBytes) return text;
   const suffix = "\n[truncated]";
@@ -76,9 +76,12 @@ export async function loadSaturnPromptContext(
   },
 ): Promise<string | undefined> {
   if (!cwd) return undefined;
-  const [repository, brainSummary] = await Promise.all([
+  const [repository, brainSummary, agentMesh] = await Promise.all([
     resolveRepositoryCached(cwd),
-    options?.includeBrainContext === false ? Promise.resolve(undefined) : getBrainContextSummary(cwd),
+    options?.includeBrainContext === false
+      ? Promise.resolve(undefined)
+      : getBrainContextSummary(cwd),
+    isAgentMeshInstalled(cwd),
   ]);
 
   let factsSection: string | undefined;
@@ -92,6 +95,7 @@ export async function loadSaturnPromptContext(
   }
 
   const sections = [
+    agentMesh ? AGENTMESH_INSTRUCTION : undefined,
     factsSection,
     brainSummary ? `Second Brain context for this repository:\n${brainSummary}` : undefined,
   ].filter((section): section is string => Boolean(section && section.trim().length > 0));
