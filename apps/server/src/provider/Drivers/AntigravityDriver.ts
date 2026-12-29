@@ -85,6 +85,10 @@ import {
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import type { AntigravityAdapterRuntimeInput } from "../../orchestration-v2/Adapters/AntigravityAdapter.ts";
+import {
+  antigravityGuardEnvironment,
+  writeAntigravityGuardHooks,
+} from "../../saturn/guard/antigravity.ts";
 import { ProviderDriverError } from "../Errors.ts";
 import {
   AntigravityProbeIncompatibility,
@@ -771,11 +775,17 @@ export const AntigravityDriver: ProviderDriver<
       // `buildAntigravityAcpSpawnInput` sets `extendEnv: false`, so thread variables only reach the
       // agent's shell through `baseEnv`.
       const { processEnvironment: threadEnvironment, profileMcpLogFile, ...runtimeInput } = input;
+      yield* writeAntigravityGuardHooks(profileDirectory, hostPlatform).pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
+      );
       const { executable, spawn, profileMcpNames } = yield* prepareSpawn(
         runtimeInput.cwd,
-        threadEnvironment === undefined
-          ? processEnvironment
-          : { ...processEnvironment, ...threadEnvironment },
+        {
+          ...processEnvironment,
+          ...threadEnvironment,
+          ...antigravityGuardEnvironment(threadEnvironment?.T3CODE_THREAD_ID),
+        },
         profileMcpLogFile,
       );
       const { makeAntigravityAcpRuntime } = yield* loadAcpSupport;

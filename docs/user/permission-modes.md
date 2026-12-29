@@ -13,6 +13,16 @@ Configure the default for new threads in **Settings → Threads → New threads 
 
 Permission modes never stop an agent from asking clarifying questions. Subagent approval requests appear in the parent conversation with the subagent's name so you can approve without switching threads.
 
+## The guard
+
+Saturn checks what Claude, Codex and Antigravity agents are about to run, in every permission mode including **Full access**. It is always on.
+
+Some actions are refused: recursive deletes outside the project and the temporary folder, disk and partition operations, force pushes to `main` or `master`, and reading or changing credential files. A delegated task with its own checkout also writes only there, and a delegated task held to **Supervised** under a less restricted parent changes nothing.
+
+Others are held until the agent says why: discarding uncommitted changes, recursive deletes inside the project, pushes, pull requests, merges into `main` or `master`, deleting branches or worktrees, `git reset --hard` and `git clean`, global package installs, changes to agent or git configuration, and database migrations. The agent gets the reason and a token, records why with `echo saturn-guard-ack <token> "<why>"`, and retries the same action, which then runs once. The token lasts 10 minutes. You see the reason in the thread, and your permission mode still applies to the retry.
+
+The guard reads commands as text, so it catches mistakes rather than a determined workaround: a script that deletes files is not read. In Codex it runs as a hook, so it does not run if hooks are turned off in your Codex configuration. Other providers are not covered.
+
 ## Remembering Saturn tool approvals
 
 When Codex asks to run a built-in Saturn tool, such as starting a delegate, choose **Always allow in this project** to remember your approval for that tool and Codex instance. New threads in the same project use the saved approval.
