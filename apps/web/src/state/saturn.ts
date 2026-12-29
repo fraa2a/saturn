@@ -34,6 +34,21 @@ export const agentMeshResolveRunCommand = createEnvironmentRpcCommand(connection
   tag: WS_METHODS.agentMeshResolveRun,
 });
 
+export const agentMeshMarkRunDoneCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "saturn.agentMesh.markRunDone",
+  tag: WS_METHODS.agentMeshMarkRunDone,
+});
+
+export const agentMeshSetRunStatusCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "saturn.agentMesh.setRunStatus",
+  tag: WS_METHODS.agentMeshSetRunStatus,
+});
+
+export const agentMeshCheckWatchdogCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "saturn.agentMesh.checkWatchdog",
+  tag: WS_METHODS.agentMeshCheckWatchdog,
+});
+
 export const approvalsListQuery = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
   label: "saturn.approvals.list",
   tag: WS_METHODS.approvalsList,
@@ -44,6 +59,23 @@ export const approvalsListQuery = createEnvironmentRpcQueryAtomFamily(connection
 export const approvalsResolveCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "saturn.approvals.resolve",
   tag: WS_METHODS.approvalsResolve,
+});
+
+export const brainConfigQuery = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
+  label: "saturn.brain.getConfig",
+  tag: WS_METHODS.brainGetConfig,
+  staleTimeMs: 5_000,
+  refreshIntervalMs: 15_000,
+});
+
+export const brainSetVaultPathCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "saturn.brain.setVaultPath",
+  tag: WS_METHODS.brainSetVaultPath,
+});
+
+export const brainSyncCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "saturn.brain.sync",
+  tag: WS_METHODS.brainSync,
 });
 
 export const brainSyncInstructionsCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {

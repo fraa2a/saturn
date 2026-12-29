@@ -304,10 +304,16 @@ const RPC_AGGREGATES = {
   [WS_METHODS.agentMeshSteerWorker]: "agentMesh",
   [WS_METHODS.agentMeshInterruptWorker]: "agentMesh",
   [WS_METHODS.agentMeshResolveRun]: "agentMesh",
+  [WS_METHODS.agentMeshMarkRunDone]: "agentMesh",
+  [WS_METHODS.agentMeshSetRunStatus]: "agentMesh",
+  [WS_METHODS.agentMeshCheckWatchdog]: "agentMesh",
   [WS_METHODS.approvalsList]: "approvals",
   [WS_METHODS.approvalsResolve]: "approvals",
   [WS_METHODS.brainSyncWorkspaceInstructions]: "brain",
   [WS_METHODS.brainSaveAsSkill]: "brain",
+  [WS_METHODS.brainGetConfig]: "brain",
+  [WS_METHODS.brainSetVaultPath]: "brain",
+  [WS_METHODS.brainSync]: "brain",
 } as const satisfies Readonly<Record<WsRpcMethod, string>>;
 
 /** Every RPC method name. A method tag outside this set is not a name from the code. */

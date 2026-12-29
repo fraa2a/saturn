@@ -35,6 +35,40 @@ export const BrainSaveSkillResult = Schema.Struct({
 });
 export type BrainSaveSkillResult = typeof BrainSaveSkillResult.Type;
 
+export const BrainGetConfigInput = Schema.Struct({});
+export type BrainGetConfigInput = typeof BrainGetConfigInput.Type;
+
+export const BrainGetConfigResult = Schema.Struct({
+  available: Schema.Boolean,
+  vaultPath: Schema.NullOr(Schema.String),
+  gitSyncEnabled: Schema.Boolean,
+  gitStatus: Schema.String,
+  queuedWrites: Schema.Number,
+  conflicts: Schema.Number,
+});
+export type BrainGetConfigResult = typeof BrainGetConfigResult.Type;
+
+export const BrainSetVaultPathInput = Schema.Struct({
+  vaultPath: TrimmedNonEmptyString,
+});
+export type BrainSetVaultPathInput = typeof BrainSetVaultPathInput.Type;
+
+export const BrainSetVaultPathResult = Schema.Struct({
+  ok: Schema.Boolean,
+  vaultPath: Schema.String,
+  message: Schema.String,
+});
+export type BrainSetVaultPathResult = typeof BrainSetVaultPathResult.Type;
+
+export const BrainSyncInput = Schema.Struct({});
+export type BrainSyncInput = typeof BrainSyncInput.Type;
+
+export const BrainSyncResult = Schema.Struct({
+  ok: Schema.Boolean,
+  output: Schema.String,
+});
+export type BrainSyncResult = typeof BrainSyncResult.Type;
+
 export class BrainError extends Schema.TaggedError<BrainError>()("BrainError", {
   message: Schema.String,
   cause: Schema.optional(Schema.Defect()),

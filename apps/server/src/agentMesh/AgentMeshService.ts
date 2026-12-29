@@ -1,14 +1,17 @@
 import {
   AgentMeshError,
   type AgentMeshActionResult,
+  type AgentMeshCheckWatchdogInput,
   type AgentMeshGetRunDetailInput,
   type AgentMeshGetRunDetailResult,
   type AgentMeshInterruptWorkerInput,
   type AgentMeshListRunsInput,
   type AgentMeshListRunsResult,
+  type AgentMeshMarkRunDoneInput,
   type AgentMeshResolveRunInput,
   type AgentMeshRun,
   type AgentMeshRunStatus,
+  type AgentMeshSetRunStatusInput,
   type AgentMeshSteerWorkerInput,
   type AgentMeshWorker,
 } from "@t3tools/contracts/agentMesh";
@@ -17,22 +20,6 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ProcessRunner from "../processRunner.ts";
-import {
-  normalizeAgentStatusKind,
-  RunWatcher,
-  summarizeBackgroundWorkers,
-  type AgentMeshTrackedAgent,
-  type BackgroundWorkerSummary,
-  type EndedAgent,
-  type RunWatcherOptions,
-} from "./AgentMeshTracker.ts";
-
-export * from "./AgentMeshTracker.ts";
-
-export interface AgentMeshBackgroundStatus extends BackgroundWorkerSummary {
-  readonly available: boolean;
-  readonly unavailableReason?: string;
-}
 
 const AGENTMESH_COMMAND = "agentmesh";
 const CLI_TIMEOUT = "15 seconds";
@@ -198,11 +185,15 @@ export class AgentMeshService extends Context.Service<
     readonly resolveRun: (
       input: AgentMeshResolveRunInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
-    readonly getBackgroundStatus: () => Effect.Effect<AgentMeshBackgroundStatus, AgentMeshError>;
-    readonly createRunWatcher: (
-      onWake: (ended: ReadonlyArray<EndedAgent>) => void,
-      options?: RunWatcherOptions,
-    ) => RunWatcher;
+    readonly markRunDone: (
+      input: AgentMeshMarkRunDoneInput,
+    ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    readonly setRunStatus: (
+      input: AgentMeshSetRunStatusInput,
+    ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    readonly checkWatchdog: (
+      input: AgentMeshCheckWatchdogInput,
+    ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
   }
 >()("saturn/agentMesh/AgentMeshService") {}
 
@@ -366,57 +357,24 @@ export const make = Effect.gen(function* () {
     return runMutationCli(args, `Resolve run ${input.runId}`);
   };
 
-  const getBackgroundStatus: AgentMeshService["Service"]["getBackgroundStatus"] = Effect.fn(
-    "AgentMeshService.getBackgroundStatus",
-  )(function* () {
-    const workersResult = yield* runCli(["agent", "list"]).pipe(
-      Effect.catch((error) =>
-        Effect.succeed({ unavailableReason: unavailableReasonFromError(error) }),
-      ),
-    );
-    if ("unavailableReason" in workersResult) {
-      return {
-        available: false,
-        unavailableReason: workersResult.unavailableReason,
-        activeCount: 0,
-        runningCount: 0,
-        waitingCount: 0,
-        busiest: null,
-        summaryLine: null,
-      } satisfies AgentMeshBackgroundStatus;
+  const markRunDone: AgentMeshService["Service"]["markRunDone"] = (input) => {
+    const args = ["run", "done", input.runId];
+    if (input.skipGate === true) {
+      args.push("--skip-gate");
     }
-    if (workersResult.code !== 0) {
-      const stderr = workersResult.stderr.trim() || workersResult.stdout.trim();
-      return {
-        available: false,
-        unavailableReason:
-          stderr || `agentmesh exited with code ${String(workersResult.code)}.`,
-        activeCount: 0,
-        runningCount: 0,
-        waitingCount: 0,
-        busiest: null,
-        summaryLine: null,
-      } satisfies AgentMeshBackgroundStatus;
-    }
-    const workers = parseAgentMeshWorkersOutput(workersResult.stdout);
-    const tracked: Array<AgentMeshTrackedAgent> = workers.map((worker) => ({
-      id: worker.sessionId,
-      run: worker.taskId ?? null,
-      title: null,
-      role: worker.role,
-      status: normalizeAgentStatusKind(worker.status),
-      updatedAt: null,
-      endedAt: null,
-      activity: worker.contextSummary ?? null,
-    }));
-    return {
-      available: true,
-      ...summarizeBackgroundWorkers(tracked),
-    } satisfies AgentMeshBackgroundStatus;
-  });
+    return runMutationCli(args, `Mark run ${input.runId} done`);
+  };
 
-  const createRunWatcher: AgentMeshService["Service"]["createRunWatcher"] = (onWake, options) =>
-    new RunWatcher(onWake, options);
+  const setRunStatus: AgentMeshService["Service"]["setRunStatus"] = (input) => {
+    const args = ["run", "status", input.runId, input.status];
+    if (input.reason !== undefined && input.reason.trim().length > 0) {
+      args.push("--reason", input.reason.trim());
+    }
+    return runMutationCli(args, `Set run ${input.runId} status to ${input.status}`);
+  };
+
+  const checkWatchdog: AgentMeshService["Service"]["checkWatchdog"] = (_input) =>
+    runMutationCli(["watchdog", "check"], "Check watchdog");
 
   return AgentMeshService.of({
     listRuns,
@@ -424,8 +382,9 @@ export const make = Effect.gen(function* () {
     steerWorker,
     interruptWorker,
     resolveRun,
-    getBackgroundStatus,
-    createRunWatcher,
+    markRunDone,
+    setRunStatus,
+    checkWatchdog,
   });
 });
 

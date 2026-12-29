@@ -87,6 +87,30 @@ export const AgentMeshResolveRunInput = Schema.Struct({
 });
 export type AgentMeshResolveRunInput = typeof AgentMeshResolveRunInput.Type;
 
+export const AgentMeshMarkRunDoneInput = Schema.Struct({
+  runId: TrimmedNonEmptyString,
+  skipGate: Schema.optional(Schema.Boolean),
+});
+export type AgentMeshMarkRunDoneInput = typeof AgentMeshMarkRunDoneInput.Type;
+
+export const AgentMeshSetRunStatusValue = Schema.Literals([
+  "running",
+  "waiting_user",
+  "waiting_quota",
+  "paused",
+]);
+export type AgentMeshSetRunStatusValue = typeof AgentMeshSetRunStatusValue.Type;
+
+export const AgentMeshSetRunStatusInput = Schema.Struct({
+  runId: TrimmedNonEmptyString,
+  status: AgentMeshSetRunStatusValue,
+  reason: Schema.optional(Schema.String),
+});
+export type AgentMeshSetRunStatusInput = typeof AgentMeshSetRunStatusInput.Type;
+
+export const AgentMeshCheckWatchdogInput = Schema.Struct({});
+export type AgentMeshCheckWatchdogInput = typeof AgentMeshCheckWatchdogInput.Type;
+
 export const AgentMeshActionResult = Schema.Struct({
   ok: Schema.Boolean,
   output: Schema.String,

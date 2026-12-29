@@ -209,7 +209,6 @@ function TelemetryChangeDialog({
 export function TelemetrySettings() {
   const gt = useGT();
   const m = useMessages();
-  const setting = useSearchableSetting();
   const failedNames = useFailedNames();
   const loaded = useLocalTelemetryTier();
   // Settings that cannot be read send nothing. The control shows Off and stays usable, so the
@@ -250,7 +249,8 @@ export function TelemetrySettings() {
 
   return (
     <SettingsRow
-      {...setting("telemetry")}
+      id="telemetry"
+      title={gt`Telemetry`}
       description={
         <>
           {lock !== null

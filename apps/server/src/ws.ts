@@ -4149,11 +4149,17 @@ const layerWsRpc = (
           [WS_METHODS.agentMeshSteerWorker]: (input) => agentMesh.steerWorker(input),
           [WS_METHODS.agentMeshInterruptWorker]: (input) => agentMesh.interruptWorker(input),
           [WS_METHODS.agentMeshResolveRun]: (input) => agentMesh.resolveRun(input),
+          [WS_METHODS.agentMeshMarkRunDone]: (input) => agentMesh.markRunDone(input),
+          [WS_METHODS.agentMeshSetRunStatus]: (input) => agentMesh.setRunStatus(input),
+          [WS_METHODS.agentMeshCheckWatchdog]: (input) => agentMesh.checkWatchdog(input),
           [WS_METHODS.approvalsList]: (_input) => approvalQueue.list,
           [WS_METHODS.approvalsResolve]: (input) => approvalQueue.resolve(input),
           [WS_METHODS.brainSyncWorkspaceInstructions]: (input) =>
             brainService.syncWorkspaceInstructions(input),
           [WS_METHODS.brainSaveAsSkill]: (input) => brainService.saveAsSkill(input),
+          [WS_METHODS.brainGetConfig]: (input) => brainService.getConfig(input),
+          [WS_METHODS.brainSetVaultPath]: (input) => brainService.setVaultPath(input),
+          [WS_METHODS.brainSync]: (input) => brainService.sync(input),
           [WS_METHODS.scheduledTasksListWebhookDeliveries]: (input) =>
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.listWebhookDeliveries(input)),
