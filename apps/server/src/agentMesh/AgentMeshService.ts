@@ -17,6 +17,22 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ProcessRunner from "../processRunner.ts";
+import {
+  normalizeAgentStatusKind,
+  RunWatcher,
+  summarizeBackgroundWorkers,
+  type AgentMeshTrackedAgent,
+  type BackgroundWorkerSummary,
+  type EndedAgent,
+  type RunWatcherOptions,
+} from "./AgentMeshTracker.ts";
+
+export * from "./AgentMeshTracker.ts";
+
+export interface AgentMeshBackgroundStatus extends BackgroundWorkerSummary {
+  readonly available: boolean;
+  readonly unavailableReason?: string;
+}
 
 const AGENTMESH_COMMAND = "agentmesh";
 const CLI_TIMEOUT = "15 seconds";
@@ -182,6 +198,11 @@ export class AgentMeshService extends Context.Service<
     readonly resolveRun: (
       input: AgentMeshResolveRunInput,
     ) => Effect.Effect<AgentMeshActionResult, AgentMeshError>;
+    readonly getBackgroundStatus: () => Effect.Effect<AgentMeshBackgroundStatus, AgentMeshError>;
+    readonly createRunWatcher: (
+      onWake: (ended: ReadonlyArray<EndedAgent>) => void,
+      options?: RunWatcherOptions,
+    ) => RunWatcher;
   }
 >()("saturn/agentMesh/AgentMeshService") {}
 
@@ -345,12 +366,66 @@ export const make = Effect.gen(function* () {
     return runMutationCli(args, `Resolve run ${input.runId}`);
   };
 
+  const getBackgroundStatus: AgentMeshService["Service"]["getBackgroundStatus"] = Effect.fn(
+    "AgentMeshService.getBackgroundStatus",
+  )(function* () {
+    const workersResult = yield* runCli(["agent", "list"]).pipe(
+      Effect.catch((error) =>
+        Effect.succeed({ unavailableReason: unavailableReasonFromError(error) }),
+      ),
+    );
+    if ("unavailableReason" in workersResult) {
+      return {
+        available: false,
+        unavailableReason: workersResult.unavailableReason,
+        activeCount: 0,
+        runningCount: 0,
+        waitingCount: 0,
+        busiest: null,
+        summaryLine: null,
+      } satisfies AgentMeshBackgroundStatus;
+    }
+    if (workersResult.code !== 0) {
+      const stderr = workersResult.stderr.trim() || workersResult.stdout.trim();
+      return {
+        available: false,
+        unavailableReason:
+          stderr || `agentmesh exited with code ${String(workersResult.code)}.`,
+        activeCount: 0,
+        runningCount: 0,
+        waitingCount: 0,
+        busiest: null,
+        summaryLine: null,
+      } satisfies AgentMeshBackgroundStatus;
+    }
+    const workers = parseAgentMeshWorkersOutput(workersResult.stdout);
+    const tracked: Array<AgentMeshTrackedAgent> = workers.map((worker) => ({
+      id: worker.sessionId,
+      run: worker.taskId ?? null,
+      title: null,
+      role: worker.role,
+      status: normalizeAgentStatusKind(worker.status),
+      updatedAt: null,
+      endedAt: null,
+      activity: worker.contextSummary ?? null,
+    }));
+    return {
+      available: true,
+      ...summarizeBackgroundWorkers(tracked),
+    } satisfies AgentMeshBackgroundStatus;
+  });
+
+  const createRunWatcher: AgentMeshService["Service"]["createRunWatcher"] = (onWake, options) =>
+    new RunWatcher(onWake, options);
+
   return AgentMeshService.of({
     listRuns,
     getRunDetail,
     steerWorker,
     interruptWorker,
     resolveRun,
+    getBackgroundStatus,
+    createRunWatcher,
   });
 });
 

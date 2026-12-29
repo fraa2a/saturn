@@ -210,7 +210,7 @@ function CodexAccountChoice({
       <AlertDescription>
         <p className="text-muted-foreground">
           <T>
-            With a ChatGPT account, T3 Code installs its own copy of Codex and signs it in with your
+            With a ChatGPT account, Saturn installs its own copy of Codex and signs it in with your
             browser.
           </T>
         </p>

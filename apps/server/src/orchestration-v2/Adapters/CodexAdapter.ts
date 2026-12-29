@@ -177,6 +177,10 @@ import {
 } from "../../provider/CodexAudio.ts";
 import { buildCodexAdditionalContext } from "../../provider/CodexDeveloperInstructions.ts";
 import {
+  loadSaturnPromptContext,
+  observeSaturnShellCommand,
+} from "../../saturn/experience/index.ts";
+import {
   describeMcpElicitation,
   persistableCodexMcpTool,
   toMcpElicitationResponse,
@@ -1083,12 +1087,20 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
       workspaceInstructions === ""
         ? undefined
         : { t3_code_workspace: { kind: "application" as const, value: workspaceInstructions } };
+    const saturnContextText = yield* Effect.tryPromise(() =>
+      loadSaturnPromptContext(input.runtimePolicy.cwd),
+    ).pipe(Effect.catch(() => Effect.succeed(undefined)));
+    const saturnExperienceContext =
+      saturnContextText === undefined
+        ? undefined
+        : { saturn_experience: { kind: "application" as const, value: saturnContextText } };
     const additionalContext =
       t3Context === undefined &&
       workspaceContext === undefined &&
+      saturnExperienceContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...t3Context, ...workspaceContext, ...appContext };
+        : { ...t3Context, ...workspaceContext, ...saturnExperienceContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -7279,6 +7291,15 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               );
               const artifacts = yield* buildCommandExecutionArtifacts(context, payload.item);
               const item = payload.item;
+              if (typeof item.exitCode === "number" && typeof item.command === "string") {
+                void observeSaturnShellCommand({
+                  sessionId: context.providerThread.id,
+                  cwd: item.cwd,
+                  command: item.command,
+                  output: item.aggregatedOutput ?? "",
+                  exitCode: item.exitCode,
+                }).catch(() => {});
+              }
               // Untracking can let an update close this dispatch fiber. Hand the wake to
               // the server queue before accepting an interruption.
               yield* Effect.gen(function* () {

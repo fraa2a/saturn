@@ -37,6 +37,18 @@ export interface CodexRuntimeInfo {
   readonly model: string;
   readonly modelName?: string | undefined;
   readonly reasoningEffort?: string | undefined;
+  readonly saturnContext?: string | undefined;
+}
+
+function clampToMaxBytes(value: string, maxBytes: number): string {
+  if (Buffer.byteLength(value, "utf8") <= maxBytes) return value;
+  const suffix = "\n[truncated]";
+  const budget = Math.max(0, maxBytes - Buffer.byteLength(suffix, "utf8"));
+  let end = value.length;
+  while (end > 0 && Buffer.byteLength(value.slice(0, end), "utf8") > budget) {
+    end = Math.floor(end * 0.9);
+  }
+  return `${value.slice(0, end).trimEnd()}${suffix}`;
 }
 
 /** Keep this outside collaboration mode; model-catalog mode text overrides client developer_instructions. */
@@ -46,6 +58,9 @@ export function buildCodexAdditionalContext(
 ): Record<string, V2AdditionalContextEntry> {
   const availability = normalizeAvailability(toolsAvailable);
   const tools = toolInstructions(availability);
+  const saturnExperience = runtime.saturnContext?.trim()
+    ? clampToMaxBytes(runtime.saturnContext.trim(), CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES)
+    : "";
   // Split values to fit per-entry caps; number keys because Codex emits them in key order.
   return {
     ...Object.fromEntries(
@@ -62,5 +77,8 @@ export function buildCodexAdditionalContext(
       value: buildRuntimeInstructions({ harness: "Codex", ...runtime }),
     },
     ...(tools ? { t3_code_tools: { kind: "application", value: tools } } : {}),
+    ...(saturnExperience
+      ? { saturn_experience: { kind: "application", value: saturnExperience } }
+      : {}),
   };
 }
