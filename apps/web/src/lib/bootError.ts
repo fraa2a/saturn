@@ -1,7 +1,8 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
-import { cliLauncherTarballUrl } from "@t3tools/shared/cliRelease";
 
-const FALLBACK_TRIAGE_COMMAND = `npx ${cliLauncherTarballUrl()} triage`;
+// Literals only: this runs in the bootstrap chunk, before any package is loaded.
+const FALLBACK_TRIAGE_COMMAND =
+  "npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz triage";
 const DOWNLOAD_URL = "https://github.com/fraa2a/saturn/releases/latest";
 const ISSUE_URL = "https://github.com/fraa2a/saturn/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
