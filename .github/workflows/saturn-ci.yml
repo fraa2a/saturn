@@ -1,0 +1,34 @@
+name: Saturn CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saturn-ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  required-checks:
+    name: Required checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --frozen-lockfile --ignore-scripts --filter !./apps/mobile --filter !./apps/mobile-nitro --filter !./apps/marketing
+
+      - name: Typecheck contracts and web
+        shell: bash
+        run: |
+          vp exec effect-tsgo tsc --noEmit -p packages/contracts/tsconfig.json
+          vp exec effect-tsgo tsc --noEmit -p apps/web/tsconfig.json

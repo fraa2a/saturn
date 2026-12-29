@@ -1,0 +1,105 @@
+name: Saturn Release
+
+on:
+  push:
+    tags:
+      - "saturn-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without prefix (for example 2.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            VERSION="${{ inputs.version }}"
+            TAG="saturn-v${VERSION}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#saturn-v}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --frozen-lockfile --ignore-scripts --filter !./apps/mobile --filter !./apps/mobile-nitro --filter !./apps/marketing
+
+      - name: Ensure Electron runtime
+        shell: bash
+        run: vp run --filter @t3tools/desktop ensure:electron
+
+      - name: Build Windows NSIS installer
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: >-
+          vp exec node scripts/build-desktop-artifact.ts
+          --platform win
+          --target nsis
+          --arch x64
+          --build-version "${{ steps.meta.outputs.version }}"
+          --output-dir release-artifacts
+          --verbose
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: saturn-windows-x64
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: saturn-windows-x64
+          path: release-artifacts
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          cd release-artifacts
+          sha256sum * > SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build-windows.outputs.tag }}
+          VERSION: ${{ needs.build-windows.outputs.version }}
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --repo "${{ github.repository }}" \
+              --title "Saturn ${VERSION}" \
+              --notes "Saturn ${VERSION} built on T3 Code with AgentMesh v2, Human-in-the-Loop approvals, and Business Brain setup." \
+              --latest
+          fi
