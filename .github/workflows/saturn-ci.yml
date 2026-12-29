@@ -25,7 +25,7 @@ jobs:
       - name: Setup Vite+ and dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --frozen-lockfile --ignore-scripts --filter @t3tools/monorepo --filter ./scripts... --filter ./apps/server... --filter ./apps/web... --filter ./apps/desktop... --filter ./packages/contracts --filter ./packages/shared --filter ./packages/client-runtime
+          install-args: --frozen-lockfile --ignore-scripts --filter !./apps/mobile --filter !./apps/mobile-nitro --filter !./apps/marketing
 
       - name: Typecheck contracts and web
         shell: bash
