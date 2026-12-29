@@ -122,7 +122,7 @@ describe("t3 CLI", () => {
     NodeFS.writeFileSync(
       unitPath,
       renderBootServiceUnit({
-        program: ["/usr/bin/t3", "__service-launcher"],
+        program: ["/usr/bin/saturn", "__service-launcher"],
         baseDir,
         logPath: NodePath.join(dir, "boot-service.log"),
         unitPath,

@@ -17,6 +17,24 @@ Saturn runs the coding agents on your machine (Claude Code, Codex, OpenCode, Gro
 - **Multi-surface and remote ready**: One local or remote server shared across desktop, web, and mobile clients over LAN, Tailscale, or tunnel connections.
 - **Built-in Git workflows**: Isolated worktrees per thread, inline diff review, and one-click commit, push, and pull request flows.
 
+## Install
+
+Desktop app for Windows: download the installer from [releases](https://github.com/fraa2a/saturn/releases/latest).
+
+Command line, Linux and Apple silicon Macs:
+
+```sh
+curl -fsSL https://github.com/fraa2a/saturn/releases/latest/download/install.sh | sh
+```
+
+Command line, Windows (PowerShell):
+
+```powershell
+irm https://github.com/fraa2a/saturn/releases/latest/download/install.ps1 | iex
+```
+
+Run `saturn` to start and `saturn update` to update. See [Install Saturn](./docs/user/install.md) for the other options.
+
 ## Development
 
 Build and run from source:

@@ -272,8 +272,8 @@ describe("DesktopLifecycle", () => {
         Effect.provideService(HostProcess.Arguments, [
           "/opt/Saturn/t3code",
           "--no-sandbox",
-          "T3CODE://pair?token=spent",
-          "t3code://new?prompt=hello",
+          "SATURN://pair?token=spent",
+          "saturn://new?prompt=hello",
         ]),
       );
 

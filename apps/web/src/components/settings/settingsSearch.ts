@@ -655,7 +655,7 @@ const SETTINGS_ROWS = [
     title: msg("Guest links"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+    searchTerms: [msg("beta share guest invite link teammate watch saturn connect tunnel")],
   },
   {
     id: "shared-threads",
@@ -1209,7 +1209,7 @@ const SETTINGS_ROWS = [
   },
   {
     id: "cli-command",
-    title: msg("t3 command"),
+    title: msg("saturn command"),
     to: "/settings/about",
     searchTerms: [msg("cli terminal shell path install command line")],
     desktopOnly: true,
@@ -1714,7 +1714,7 @@ const SETTINGS_ROWS = [
     to: "/settings/access",
     targetId: "access-settings",
     searchTerms: [
-      msg("t3 connect devices approve deny trust revoke pairing code security account"),
+      msg("saturn connect devices approve deny trust revoke pairing code security account"),
     ],
     cloudOnly: true,
     managedTunnelOnly: true,
@@ -1725,7 +1725,7 @@ const SETTINGS_ROWS = [
     title: msg("Hold webhooks while offline"),
     to: "/settings/access",
     targetId: "access-settings",
-    searchTerms: [msg("webhook automations offline queue mailbox t3 connect")],
+    searchTerms: [msg("webhook automations offline queue mailbox saturn connect")],
     cloudOnly: true,
     managedTunnelOnly: true,
   },
@@ -1769,7 +1769,7 @@ const SETTINGS_ROWS = [
     id: "remote-environments",
     title: msg("Environments"),
     to: "/settings/connections",
-    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved t3 connect")],
+    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved saturn connect")],
   },
   {
     id: "load-balancing",

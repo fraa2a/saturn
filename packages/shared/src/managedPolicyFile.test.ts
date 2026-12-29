@@ -464,7 +464,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("resolveRemotePol
         unenforceable,
       );
       assert.deepEqual(yield* resolve(undefined, true, false), unenforceable);
-      // `t3 policy check` on a draft leaves the installed policy's copy alone.
+      // `saturn policy check` on a draft leaves the installed policy's copy alone.
       const draft: ManagedPolicyDocument = { ...strict, limits: { telemetry: true } };
       assert.deepEqual(yield* resolve(yield* sign(admin, draft), false, true, false), draft);
       for (const body of unusable) {
@@ -474,7 +474,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("resolveRemotePol
       }
       assert.deepEqual(yield* resolve(yield* sign(next, draft), true), draft);
 
-      const t3Home = path.join(home, ".t3");
+      const t3Home = path.join(home, ".saturn");
       for (const name of yield* fs.readDirectory(t3Home)) {
         yield* fs.writeFileString(path.join(t3Home, name), yield* sign(user));
       }

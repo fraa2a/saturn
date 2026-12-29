@@ -11,10 +11,10 @@ Open the command palette (`Cmd/Ctrl+K`) and run **Triage an issue**. A no-projec
 If the app won't start or in-app triage fails, run:
 
 ```sh
-npx t3 triage
+npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz triage
 # Or choose a specific CLI agent and model:
-npx t3 triage --agent codex --model <model-id>
-npx t3 triage --agent antigravity
+npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz triage --agent codex --model <model-id>
+npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz triage --agent antigravity
 ```
 
 Supports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; T3's managed ACP runtime does not include the standalone terminal CLI).

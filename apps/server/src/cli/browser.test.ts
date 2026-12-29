@@ -148,7 +148,7 @@ it.effect.each([
     written: PreviewBrowserHost.APPARMOR_PROFILE,
     said: "Wrote and loaded",
   },
-])("t3 browser setup as root $label", (input) =>
+])("saturn browser setup as root $label", (input) =>
   Effect.gen(function* () {
     const result = yield* runSetupAsRoot({ profile: input.profile });
     expect(result.loads).toEqual([LOAD]);
@@ -158,7 +158,7 @@ it.effect.each([
   }),
 );
 
-it.effect("t3 browser setup asks apt once, only about libraries with a t64 alternative", () =>
+it.effect("saturn browser setup asks apt once, only about libraries with a t64 alternative", () =>
   Effect.gen(function* () {
     const result = yield* runSetupAsRoot({
       profile: PreviewBrowserHost.APPARMOR_PROFILE,
@@ -229,7 +229,7 @@ it.effect.each([
     hostFails: true,
     expected: { thread: [OAUTH_URL], host: [OAUTH_URL], printed: [nowhere(OAUTH_URL)] },
   },
-])("t3 browser open $label", (input) =>
+])("saturn browser open $label", (input) =>
   Effect.gen(function* () {
     const thread: Array<string> = [];
     const host: Array<string> = [];

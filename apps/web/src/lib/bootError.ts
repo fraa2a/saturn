@@ -1,6 +1,7 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
+import { cliLauncherTarballUrl } from "@t3tools/shared/cliRelease";
 
-const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
+const FALLBACK_TRIAGE_COMMAND = `npx ${cliLauncherTarballUrl()} triage`;
 const DOWNLOAD_URL = "https://github.com/fraa2a/saturn/releases/latest";
 const ISSUE_URL = "https://github.com/fraa2a/saturn/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
@@ -31,7 +32,7 @@ export async function resolveTriageCommand(bridge: DesktopBridge | undefined) {
     if (state?.launcherPath) {
       // In WSL-only mode onPath describes the distro, not the host shell this command is pasted into.
       return state.onPath && state.wslDistro === undefined
-        ? "t3 triage"
+        ? "saturn triage"
         : `${launcherCommand(state.launcherPath)} triage`;
     }
   } catch (error) {

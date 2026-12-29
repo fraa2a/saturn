@@ -143,7 +143,7 @@ export const feedbackCommand = Command.make("feedback", {
   ),
   subject: Flag.String("subject").pipe(
     Flag.withDescription(
-      "The Saturn tool name, t3 command such as `t3 thread send`, or `general`.",
+      "The Saturn tool name, saturn command such as `saturn thread send`, or `general`.",
     ),
   ),
   expected: Flag.String("expected").pipe(Flag.withDescription("What you expected.")),

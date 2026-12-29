@@ -110,14 +110,14 @@ export function classifyReachability(
     fix: string,
     hint: string | null = null,
   ): Unreachable => ({ status: "unreachable", checkedAt, cause, reason, hint, fix });
-  const restart = "Restart Saturn. If it stays, run `t3 connect` again.";
+  const restart = "Restart Saturn. If it stays, run `saturn connect` again.";
 
   if (!facts.managedTunnelConfigured) {
-    // A running server reads the link `t3 connect` stores only at startup.
+    // A running server reads the link `saturn connect` stores only at startup.
     return fail(
       "not_linked",
       "The server has not set up a T3 Connect tunnel.",
-      "Run `t3 connect`, then restart Saturn so it applies the link.",
+      "Run `saturn connect`, then restart Saturn so it applies the link.",
     );
   }
   if (connector === null) {
@@ -196,7 +196,7 @@ export function classifyReachability(
     return fail(
       "dns_failed",
       "The T3 Connect address no longer points to this machine's tunnel (Cloudflare error 1016). T3 Connect may have removed this environment.",
-      "Link this environment again. Turn T3 Connect off and on in Settings > Sharing & access, or run `t3 connect link` and then restart Saturn.",
+      "Link this environment again. Turn T3 Connect off and on in Settings > Sharing & access, or run `saturn connect link` and then restart Saturn.",
     );
   }
   if (status !== null) {

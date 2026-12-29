@@ -195,7 +195,7 @@ function HostRequestWatcher({ accountId }: { readonly accountId: string }) {
   );
 }
 
-/** Machines asking to join this account through `t3 connect --for`. Hidden when there are none. */
+/** Machines asking to join this account through `saturn connect --for`. Hidden when there are none. */
 export function T3ConnectHostRequests() {
   const m = useMessages();
   const now = Date.parse(`${useNowMinute()}:00.000Z`);

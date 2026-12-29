@@ -4,7 +4,7 @@ import { cn } from "~/lib/utils";
 
 import { CommandBlock } from "./CommandBlock";
 
-/** Setup steps for another computer: install Saturn, which adds `t3`, then run `command`. */
+/** Setup steps for another computer: install Saturn, which adds `saturn`, then run `command`. */
 export function InstallT3Commands({
   command,
   className,
@@ -31,8 +31,8 @@ export function InstallT3Commands({
       <CommandBlock command={command} />
       <p className="text-xs text-muted-foreground">
         <T>
-          Saturn adds the <code className="font-mono">t3</code> command. If it is not found, add it
-          from Saturn's Settings.
+          Saturn adds the <code className="font-mono">saturn</code> command. If it is not found, add
+          it from Saturn's Settings.
         </T>
       </p>
     </div>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// GitHub archives avoid npm scanning delays; output <output-dir>/t3/ and publishable t3.tgz.
+// Output <output-dir>/saturn/, saturn.tgz and saturn-package.json, all attached to the GitHub Release.
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
@@ -15,11 +15,14 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
+import { CLI_RELEASE_MANIFEST_FILE } from "@t3tools/shared/cliRelease";
 import serverPackageJson from "../apps/server/package.json" with { type: "json" };
 
 import { windowsSystemTar } from "./lib/windows-tar.ts";
 
-export const NPM_LAUNCHER_PACKAGE_NAME = "t3";
+/** Scoped so no stranger can publish over it: `npm update --global` looks installs up by name. */
+export const NPM_LAUNCHER_PACKAGE_NAME = "@fraa2a/saturn";
+const ARTIFACT_NAME = "saturn";
 
 const encodePackageJson = Schema.encodeEffect(fromJsonStringPretty(Schema.Unknown));
 
@@ -38,10 +41,10 @@ export function npmLauncherPackageManifest(version: string, databaseMigration: n
     name: NPM_LAUNCHER_PACKAGE_NAME,
     version,
     description:
-      "T3 Code CLI. Downloads the self-contained executable for this platform from the GitHub Release.",
+      "Saturn CLI. Downloads the self-contained executable for this platform from the GitHub Release.",
     license: serverPackageJson.license,
     repository: serverPackageJson.repository,
-    bin: { t3: "./bin/t3.mjs" },
+    bin: { saturn: "./bin/saturn.mjs" },
     files: ["bin", "dist"],
     engines: { node: ">=20.11" },
     t3code: { databaseMigration },
@@ -79,22 +82,21 @@ export const buildNpmLauncher = Effect.fn("buildNpmLauncher")(function* (input: 
   const stageDir = path.join(scratch, "package");
   yield* fs.makeDirectory(path.join(stageDir, "bin"), { recursive: true });
   yield* fs.makeDirectory(path.join(stageDir, "dist"));
-  yield* fs.writeFileString(
-    path.join(stageDir, "package.json"),
-    `${yield* encodePackageJson(
-      npmLauncherPackageManifest(input.version, yield* latestServerMigrationId()),
-    )}\n`,
-  );
-  yield* fs.copyFile(path.join(sourceDir, "t3.mjs"), path.join(stageDir, "bin/t3.mjs"));
-  yield* fs.chmod(path.join(stageDir, "bin/t3.mjs"), 0o755);
+  const manifest = `${yield* encodePackageJson(
+    npmLauncherPackageManifest(input.version, yield* latestServerMigrationId()),
+  )}\n`;
+  yield* fs.writeFileString(path.join(stageDir, "package.json"), manifest);
+  yield* fs.writeFileString(path.join(input.outputDir, CLI_RELEASE_MANIFEST_FILE), manifest);
+  yield* fs.copyFile(path.join(sourceDir, "saturn.mjs"), path.join(stageDir, "bin/saturn.mjs"));
+  yield* fs.chmod(path.join(stageDir, "bin/saturn.mjs"), 0o755);
   yield* fs.copyFile(path.join(sourceDir, "bin.mjs"), path.join(stageDir, "dist/bin.mjs"));
   const readme = yield* path.fromFileUrl(new URL("../apps/server/README.md", import.meta.url));
   if (yield* fs.exists(readme)) {
     yield* fs.copyFile(readme, path.join(stageDir, "README.md"));
   }
 
-  const packageDir = path.join(input.outputDir, NPM_LAUNCHER_PACKAGE_NAME);
-  const tarball = path.join(input.outputDir, `${NPM_LAUNCHER_PACKAGE_NAME}.tgz`);
+  const packageDir = path.join(input.outputDir, ARTIFACT_NAME);
+  const tarball = path.join(input.outputDir, `${ARTIFACT_NAME}.tgz`);
   yield* fs.remove(tarball, { force: true });
   const tar = (yield* HostProcess.Platform) === "win32" ? windowsSystemTar() : "tar";
   // npm tarballs root everything under `package/`.
@@ -123,7 +125,7 @@ const command = Command.make(
     outputDir: Flag.String("output-dir").pipe(Flag.withDefault("npm-packages")),
   },
   buildNpmLauncher,
-).pipe(Command.withDescription("Build the t3 npm launcher package."));
+).pipe(Command.withDescription("Build the Saturn npm launcher package."));
 
 if (import.meta.main) {
   Command.run(command, { version: "0.0.0" }).pipe(

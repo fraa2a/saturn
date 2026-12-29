@@ -31,16 +31,16 @@
   "06e5e2a4155c5544": "Saturn will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "d798591393a13268": "Falling back to the Windows backend so Saturn can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "54044827cc4efed7": "Another Saturn server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Saturn home to each command. Then reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "7f2d1fbcdbbd5ca2": [
-    "Another Saturn server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+  "1cf0b3f97cb99add": "Another Saturn server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `saturn update`. If the older launcher cannot update, run `saturn service uninstall` and optionally reinstall with `saturn service install` from a current CLI. Use `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` if `saturn` is missing or outdated, and pass `--base-dir` with the service's Saturn home to each command. Then reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "c2375c6887a1ebd2": [
+    "Another Saturn server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `saturn update`. If the older launcher cannot update, run `saturn service uninstall` and optionally reinstall with `saturn service install` from a current CLI. Use `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` if `saturn` is missing or outdated, and pass `",
     ["flag"],
     "` to each command. Then reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "d316fa6efa581d40": ["The Saturn background service is using this Saturn home (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stop it with `", ["command"], "` and reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server."],
   "c1620393926197ee": ["The Saturn background service is using this Saturn home (PID ", ["pid"], ", port ", ["port"], "). Stop it with `", ["command"], "` and reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server."],
-  "51410303a188ec95": [
-    "Another Saturn server (for example `t3 serve`, or one started over SSH) is using this Saturn home (PID ",
+  "d54bd19e7020cd9f": [
+    "Another Saturn server (for example `saturn serve`, or one started over SSH) is using this Saturn home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -48,8 +48,8 @@
     ["version"],
     "). If a Saturn app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Saturn. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "342286dcea6f5b9d": [
-    "Another Saturn server (for example `t3 serve`, or one started over SSH) is using this Saturn home (PID ",
+  "4ea1117fdcb8b7d8": [
+    "Another Saturn server (for example `saturn serve`, or one started over SSH) is using this Saturn home (PID ",
     ["pid"],
     ", port ",
     ["port"],

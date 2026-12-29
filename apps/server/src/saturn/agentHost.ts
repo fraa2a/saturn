@@ -7,7 +7,7 @@ const encodeArgv = Schema.encodeSync(Schema.fromJsonString(Schema.Array(Schema.S
 
 /**
  * Marks every process this server starts, so a tool in an agent's shell (AgentMesh) delegates
- * through this install. `t3` on PATH may belong to another app. Run the argv with
+ * through this install. `saturn` on PATH may belong to another app. Run the argv with
  * `ELECTRON_RUN_AS_NODE=1`, and pass the home as `--base-dir`.
  */
 export const publishAgentHostEnvironment = Effect.fn("saturn.publishAgentHostEnvironment")(

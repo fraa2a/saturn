@@ -78,13 +78,13 @@ function recoveryHint(error: RelayProtectedError): string {
     case "RelayEnvironmentLinkLimitExceededError":
       return "Unlink an unused environment in T3 Connect, then restart Saturn on this machine.";
     case "RelayAuthInvalidError":
-      return "Run `t3 connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `t3 connect logout`, then run `t3 connect` again. Restart Saturn after signing in.";
+      return "Run `saturn connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `saturn connect logout`, then run `saturn connect` again. Restart Saturn after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
       if (error.reason === "environment_key_mismatch") {
-        return "T3 Connect already has this environment linked with a different key. Unlink it in T3 Connect, run `t3 connect link`, then restart Saturn on this machine.";
+        return "T3 Connect already has this environment linked with a different key. Unlink it in T3 Connect, run `saturn connect link`, then restart Saturn on this machine.";
       }
       if (error.reason === "link_removed") {
-        return "This machine is no longer on the signed-in T3 Connect account. To add it back, run `t3 connect link`, then restart Saturn.";
+        return "This machine is no longer on the signed-in T3 Connect account. To add it back, run `saturn connect link`, then restart Saturn.";
       }
       return "Check this machine's date and time, update Saturn, then restart it.";
     case "RelayEnvironmentLinkProofExpiredError":

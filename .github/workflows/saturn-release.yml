@@ -15,23 +15,21 @@ permissions:
   contents: write
 
 jobs:
-  build-windows:
-    name: Build Windows installer
-    runs-on: windows-latest
-    timeout-minutes: 45
+  meta:
+    name: Resolve release metadata
+    runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.meta.outputs.version }}
       tag: ${{ steps.meta.outputs.tag }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
       - name: Resolve release metadata
         id: meta
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            VERSION="${{ inputs.version }}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            VERSION="${INPUT_VERSION}"
             TAG="saturn-v${VERSION}"
           else
             TAG="${GITHUB_REF_NAME}"
@@ -39,6 +37,15 @@ jobs:
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    name: Build Windows installer
+    needs: meta
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Setup Vite+ and dependencies
         uses: ./.github/actions/setup-ci-deps
@@ -58,48 +65,149 @@ jobs:
           --platform win
           --target nsis
           --arch x64
-          --build-version "${{ steps.meta.outputs.version }}"
+          --build-version "${{ needs.meta.outputs.version }}"
           --output-dir release-artifacts
           --verbose
 
-      - name: Upload Windows artifacts
+      - name: Upload Windows installer
         uses: actions/upload-artifact@v4
         with:
-          name: saturn-windows-x64
+          name: saturn-desktop-windows-x64
           path: release-artifacts/*
+          if-no-files-found: error
+
+  # The CLI archives `saturn update`, SSH hosts, the install scripts, and the npm launcher download.
+  build-cli:
+    name: Build CLI ${{ matrix.key }}
+    needs: meta
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: darwin-arm64
+            runner: macos-latest
+            platform: mac
+            arch: arm64
+          - key: linux-x64
+            runner: ubuntu-24.04
+            platform: linux
+            arch: x64
+          - key: linux-arm64
+            runner: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+          - key: win32-x64
+            runner: windows-latest
+            platform: win
+            arch: x64
+          - key: win32-arm64
+            runner: windows-11-arm
+            platform: win
+            arch: arm64
+    env:
+      VERSION: ${{ needs.meta.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --frozen-lockfile --filter=t3... --filter=@t3tools/web... --filter=@t3tools/scripts...
+
+      - name: Install patchelf
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: command -v patchelf || { sudo apt-get update && sudo apt-get install -y patchelf; }
+
+      - name: Set the release version
+        shell: bash
+        run: node scripts/update-release-package-versions.ts "$VERSION"
+
+      - name: Build server and web client
+        shell: bash
+        run: |
+          vp run --filter t3 build
+          node scripts/apply-web-brand-assets.ts production apps/server/dist/client
+
+      - name: Build resource monitor
+        shell: bash
+        run: |
+          cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml
+          binary=t3-resource-monitor
+          if [[ "$RUNNER_OS" == Windows ]]; then binary="$binary.exe"; fi
+          mkdir -p "resource-monitor-dist/${{ matrix.key }}"
+          cp "native/resource-monitor/target/release/$binary" "resource-monitor-dist/${{ matrix.key }}/"
+
+      - name: Build executable
+        shell: bash
+        run: node apps/server/scripts/cli.ts build-exe --verbose
+
+      - name: Build CLI archive
+        shell: bash
+        run: >-
+          node scripts/build-cli-archive.ts
+          --platform "${{ matrix.platform }}"
+          --arch "${{ matrix.arch }}"
+          --version "$VERSION"
+          --resource-monitor-dir resource-monitor-dist
+          --output-dir release-cli
+
+      - name: Smoke-test CLI archive
+        shell: bash
+        run: node scripts/smoke-cli-archive.ts --archive release-cli/* --expect-version "$VERSION"
+
+      - name: Build npm launcher and copy installers
+        if: matrix.key == 'linux-x64'
+        shell: bash
+        run: |
+          node scripts/build-npm-launcher.ts --version "$VERSION" --output-dir launcher
+          cp launcher/saturn.tgz launcher/saturn-package.json scripts/install.sh scripts/install.ps1 release-cli/
+
+      - name: Upload CLI archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: saturn-cli-${{ matrix.key }}
+          path: release-cli/*
           if-no-files-found: error
 
   publish-release:
     name: Publish GitHub Release
-    needs: build-windows
+    needs: [meta, build-windows, build-cli]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Download Windows artifacts
+      - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
-          name: saturn-windows-x64
+          pattern: saturn-*
+          merge-multiple: true
           path: release-artifacts
 
       - name: Generate SHA256SUMS
         shell: bash
         run: |
           cd release-artifacts
-          sha256sum * > SHA256SUMS.txt
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
 
       - name: Create or update GitHub Release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.build-windows.outputs.tag }}
-          VERSION: ${{ needs.build-windows.outputs.version }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VERSION: ${{ needs.meta.outputs.version }}
         run: |
           if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release upload "$TAG" release-artifacts/* --clobber --repo "${{ github.repository }}"
           else
+            # Only plain stable releases are marked latest: the installers and launcher URL read it.
+            if [[ "$VERSION" == *-* ]]; then kind=--prerelease; else kind=--latest; fi
             gh release create "$TAG" release-artifacts/* \
               --repo "${{ github.repository }}" \
               --title "Saturn ${VERSION}" \
               --notes "Saturn ${VERSION} built on T3 Code with AgentMesh and Second Brain." \
-              --latest
+              "$kind"
           fi

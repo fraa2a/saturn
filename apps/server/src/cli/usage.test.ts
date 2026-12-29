@@ -344,7 +344,7 @@ const decodeCost = Schema.decodeUnknownEffect(
 
 const testLayer = Layer.mergeAll(NodeServices.layer, TestConsole.layer);
 
-describe("t3 usage", () => {
+describe("saturn usage", () => {
   it.effect("preserves domain errors and immediate RPC failure causes", () =>
     Effect.gen(function* () {
       for (const mode of ["empty", "failure"] as const) {

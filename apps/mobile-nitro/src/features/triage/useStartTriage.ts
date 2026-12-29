@@ -6,6 +6,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { AuthClientPresentationMetadata } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { cliLauncherTarballUrl } from "@t3tools/shared/cliRelease";
 import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 
@@ -19,7 +20,7 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment } from "../../state/server.ts";
 import { copyText, showAlert } from "../../ui/uikit.ts";
 
-const CLI_COMMAND = "npx t3 triage";
+const CLI_COMMAND = `npx ${cliLauncherTarballUrl()} triage`;
 
 function nitroClientMetadata(): AuthClientPresentationMetadata {
   const build = t3Platform().getAppBuild();

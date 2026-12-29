@@ -20,28 +20,48 @@ See the [development runbook](https://github.com/fraa2a/saturn/blob/main/docs/op
 
 ## Command line
 
-The desktop app includes the `t3` command.
+The desktop app includes the `saturn` command. On a machine without the desktop app, install it from [Saturn's releases](https://github.com/fraa2a/saturn/releases/latest).
 
-| Task                          | Command                                                                 |
-| ----------------------------- | ----------------------------------------------------------------------- |
-| Start server and open web app | `t3` (or `t3 ./my-project`)                                             |
-| Start server without browser  | `t3 serve`                                                              |
-| Set up remote access          | `t3 up` ([Remote access](./remote-access.md))                           |
-| Run in the background         | `t3 service install` ([Background service](./background-service.md))    |
-| Reclaim database space        | `t3 doctor` ([Details](./background-service.md#reclaim-database-space)) |
-| Uninstall                     | `t3 uninstall`                                                          |
+Linux and Apple silicon Macs:
 
-If `t3` reports a server is already running, connect with `t3 pair` or pass a separate `--base-dir`. Run `t3 --help` for all commands.
+```sh
+curl -fsSL https://github.com/fraa2a/saturn/releases/latest/download/install.sh | sh
+```
 
-### The `t3` command
+Windows (PowerShell):
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+```powershell
+irm https://github.com/fraa2a/saturn/releases/latest/download/install.ps1 | iex
+```
 
-- **Open a folder in the running desktop app**: Run `t3 app` (or `t3 app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+Or run it once with Node.js, without installing:
+
+```sh
+npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz
+```
+
+Update an installed command with `saturn update`. See [Updating](./updating.md).
+
+| Task                          | Command                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| Start server and open web app | `saturn` (or `saturn ./my-project`)                                         |
+| Start server without browser  | `saturn serve`                                                              |
+| Set up remote access          | `saturn up` ([Remote access](./remote-access.md))                           |
+| Run in the background         | `saturn service install` ([Background service](./background-service.md))    |
+| Reclaim database space        | `saturn doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Uninstall                     | `saturn uninstall`                                                          |
+
+If `saturn` reports a server is already running, connect with `saturn pair` or pass a separate `--base-dir`. Run `saturn --help` for all commands.
+
+### The `saturn` command
+
+The desktop app bundles `saturn` and sets it up on first launch (manage anytime under **Settings → About → saturn command**). Use **Add to PATH** if needed, then open a new terminal.
+
+- **Open a folder in the running desktop app**: Run `saturn app` (or `saturn app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Saturn manages its own server runtime inside WSL automatically. With **WSL only** on, the `t3` command installs inside that distro, where it uses the same server and data as the app.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Saturn manages its own server runtime inside WSL automatically. With **WSL only** on, the `saturn` command installs inside that distro, where it uses the same server and data as the app.
 
 ## Phone
 
@@ -74,7 +94,7 @@ Open **Settings → Providers**, select the environment, and enable the provider
 If a working CLI times out during Saturn's readiness check, increase its probe deadline (in milliseconds) in the server's environment (or systemd override / `service.env`) and restart:
 
 ```bash
-T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 t3 serve
+T3CODE_CODEX_PROBE_TIMEOUT_MS=60000 T3CODE_CLAUDE_PROBE_TIMEOUT_MS=60000 saturn serve
 ```
 
 | Provider       | Environment variable                   |

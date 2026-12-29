@@ -31,16 +31,16 @@
   "06e5e2a4155c5544": "이번 실행에서는 Saturn가 Windows 백엔드를 사용하고, 다음에 앱을 시작할 때 WSL을 다시 시도합니다.",
   "1d2cdba7f33a334f": "WSL 백엔드를 시작할 수 없습니다",
   "d798591393a13268": "Saturn를 열 수 있도록 Windows 백엔드로 전환합니다. WSL 배포판을 고친 후 설정 > 공유 및 액세스에서 WSL 백엔드를 다시 켜세요.",
-  "54044827cc4efed7": "백그라운드 서비스 같은 다른 Saturn 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `t3 update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `t3 service uninstall`을 실행하고, 필요하면 최신 CLI에서 `t3 service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `npx t3@latest`를 사용하고, 각 명령에 서비스의 Saturn 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
-  "7f2d1fbcdbbd5ca2": [
-    "백그라운드 서비스 같은 다른 Saturn 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `t3 update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `t3 service uninstall`을 실행하고, 필요하면 최신 CLI에서 `t3 service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `npx t3@latest`를 사용하고, 각 명령에 `",
+  "1cf0b3f97cb99add": "백그라운드 서비스 같은 다른 Saturn 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `saturn update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `saturn service uninstall`을 실행하고, 필요하면 최신 CLI에서 `saturn service install`로 다시 설치하세요. `saturn`이 없거나 오래되었으면 `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`를 사용하고, 각 명령에 서비스의 Saturn 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
+  "c2375c6887a1ebd2": [
+    "백그라운드 서비스 같은 다른 Saturn 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `saturn update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `saturn service uninstall`을 실행하고, 필요하면 최신 CLI에서 `saturn service install`로 다시 설치하세요. `saturn`이 없거나 오래되었으면 `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`를 사용하고, 각 명령에 `",
     ["flag"],
     "`을 전달하세요. 그런 다음 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "d316fa6efa581d40": ["Saturn 백그라운드 서비스가 이 Saturn 홈을 사용 중입니다(PID ", ["pid"], ", 포트 ", ["port"], ", 버전 ", ["version"], "). `", ["command"], "`로 중지한 후 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."],
   "c1620393926197ee": ["Saturn 백그라운드 서비스가 이 Saturn 홈을 사용 중입니다(PID ", ["pid"], ", 포트 ", ["port"], "). `", ["command"], "`로 중지한 후 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."],
-  "51410303a188ec95": [
-    "다른 Saturn 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 Saturn 홈을 사용 중입니다(PID ",
+  "d54bd19e7020cd9f": [
+    "다른 Saturn 서버(예: `saturn serve` 또는 SSH로 시작한 서버)가 이 Saturn 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
@@ -48,8 +48,8 @@
     ["version"],
     "). 다른 머신의 Saturn 앱이 SSH로 시작했다면 그 앱이 서버를 다시 시작합니다. 그 앱에서 해당 SSH 환경을 제거하거나 연결을 끊거나, 앱을 종료하세요. 그런 다음 서버를 중지하고 Saturn를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
-  "342286dcea6f5b9d": [
-    "다른 Saturn 서버(예: `t3 serve` 또는 SSH로 시작한 서버)가 이 Saturn 홈을 사용 중입니다(PID ",
+  "4ea1117fdcb8b7d8": [
+    "다른 Saturn 서버(예: `saturn serve` 또는 SSH로 시작한 서버)가 이 Saturn 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],

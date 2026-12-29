@@ -67,7 +67,7 @@ export function UpdateTrackSwitchDialog({
             {AsyncResult.isFailure(release)
               ? npmReleaseFailureMessage(release.cause, m)
               : AsyncResult.isSuccess(release)
-                ? gt`Could not find the latest ${{ label }} release in this environment's npm registry.`
+                ? gt`Could not find the latest ${{ label }} release.`
                 : gt`Checking releases…`}
           </AlertDialogDescription>
         </AlertDialogHeader>
