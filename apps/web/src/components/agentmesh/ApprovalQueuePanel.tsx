@@ -1,3 +1,4 @@
+import { approvalResolveInput } from "@t3tools/client-runtime/state/agent-mesh";
 import type {
   ApprovalItem,
   ApprovalsListResult,
@@ -74,15 +75,7 @@ export function ApprovalQueuePanel({
     setBusyId(item.id);
     const result = await resolveApproval({
       environmentId,
-      input: {
-        source: item.source,
-        id: item.id,
-        action: "approve",
-        runId: item.runId,
-        questionName: item.questionName,
-        taskId: item.taskId,
-        ...answer,
-      },
+      input: approvalResolveInput(item, answer),
     });
     setBusyId(null);
     toastFailure(result, gt`Could not resolve the approval`);

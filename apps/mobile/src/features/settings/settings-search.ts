@@ -149,6 +149,11 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`gateway`,
     msg({ context: "settings search keyword" })`connector`,
   ],
+  SettingsAgentMesh: [
+    msg({ context: "settings search keyword" })`agents`,
+    msg({ context: "settings search keyword" })`approvals`,
+    msg("Second Brain"),
+  ],
   SettingsScheduledTasks: [
     msg({ context: "settings search keyword" })`automations`,
     msg({ context: "settings search keyword" })`schedule`,

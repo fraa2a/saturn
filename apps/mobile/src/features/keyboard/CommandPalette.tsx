@@ -73,6 +73,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { serverEnvironment } from "../../state/server";
 import { useWorkspaceEnvironments } from "../../state/workspace";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
+import { useAgentMeshEnvironments } from "../../state/agentMesh";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { ThreadSearchMatchExcerpt } from "../threads/thread-search-match";
 import { useStartTriage } from "../triage/useStartTriage";
@@ -309,6 +310,7 @@ export function CommandPalette(props: {
   // Without providers, so a provider status push leaves the palette alone.
   const serverConfigs = useAtomValue(environmentPresentations.serverConfigsAtom);
   const startTriage = useStartTriage();
+  const agentMeshInstalled = useAgentMeshEnvironments().environments.length > 0;
   const draftEnvironmentId = useActiveNewTaskEnvironmentId();
   const triageEnvironmentId = pickTriageEnvironment({
     // The route names the machine even before the thread shell loads.
@@ -394,6 +396,17 @@ export function CommandPalette(props: {
         searchTerms: ["schedule", "automations", "recurring"],
         run: () => openSettings(navigation, "SettingsScheduledTasks"),
       },
+      ...(agentMeshInstalled
+        ? [
+            {
+              key: "agentMesh",
+              kind: "action" as const,
+              title: "AgentMesh",
+              searchTerms: ["agents", "runs", "approvals", "second brain"],
+              run: () => openSettings(navigation, "SettingsAgentMesh"),
+            },
+          ]
+        : []),
       {
         key: "tools",
         kind: "action",
@@ -618,6 +631,7 @@ export function CommandPalette(props: {
     startTriage,
     threads,
     triageEnvironmentId,
+    agentMeshInstalled,
     gt,
   ]);
   const rankedMessageKeys = useMemo(() => {

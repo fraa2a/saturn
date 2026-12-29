@@ -7,7 +7,7 @@ Saturn is a GUI for coding agents: a Node WebSocket server wraps provider CLIs a
 - Text that people or models read says Saturn. Internal identifiers keep their T3 names (the `t3` package, `@t3tools/*`, `T3CODE_*` variables, `t3_*` tools), because code, saved data and changes taken from upstream depend on them.
 - Issues, pull requests and patches stay in `fraa2a/saturn`, and downloads and updates come from its releases. Pointing them at `pingdotgg/t3code` would ship or install T3 Code instead.
 - Saturn and T3 Code install side by side. Keep app ids, install folders, commands and data folders distinct, or installing one removes the other.
-- Web and desktop are what this fork changes and checks. The mobile apps and the marketing site are left as they are for now, and CI does not type check or test them.
+- Web, desktop and `apps/mobile` (shipped as an unsigned iOS IPA) are what this fork changes. `apps/mobile-nitro` and the marketing site are left as they are, and CI does not type check or test any mobile app or the site.
 
 ## Ways to damage the machine you work on
 

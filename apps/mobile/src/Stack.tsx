@@ -168,6 +168,10 @@ import { SettingsProjectGroupingRouteScreen } from "./features/settings/Settings
 import { SettingsProjectOverviewRouteScreen } from "./features/settings/SettingsProjectOverviewRouteScreen";
 import { UsageLimitAccountScreen } from "./features/usage/UsageLimitsPooled";
 import { UsageRouteScreen } from "./features/usage/UsageRouteScreen";
+import { AgentMeshDoneSheet } from "./features/agent-mesh/AgentMeshDoneSheet";
+import { AgentMeshRouteScreen } from "./features/agent-mesh/AgentMeshRouteScreen";
+import { AgentMeshRunRouteScreen } from "./features/agent-mesh/AgentMeshRunRouteScreen";
+import { SecondBrainRouteScreen } from "./features/agent-mesh/SecondBrainRouteScreen";
 import { WorkflowRunRouteScreen } from "./features/workflows/WorkflowRunRouteScreen";
 import { WorkflowStepSheet } from "./features/workflows/WorkflowStepSheet";
 import { SettingsAboutRouteScreen } from "./features/settings/SettingsAboutRouteScreen";
@@ -237,6 +241,10 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   SettingsFollowUp: msg({ context: "noun, settings page title" })`Chat`,
   SettingsScheduledTasks: msg("Scheduled tasks"),
   SettingsTools: msg("Tools"),
+  SettingsAgentMesh: "AgentMesh",
+  SettingsAgentMeshRun: msg({ context: "noun, page title for one workflow run" })`Run`,
+  SettingsSecondBrain: msg("Second Brain"),
+  AgentMeshDone: msg("Mark run done"),
   SettingsToolsServer: msg("MCP server"),
   SettingsScheduledTaskNew: msg("New scheduled task"),
   SettingsScheduledTaskEdit: msg("Edit scheduled task"),
@@ -478,6 +486,20 @@ const SETTINGS_SCREENS = {
   }),
   SettingsToolsServer: createNativeStackScreen({
     screen: SettingsToolsServerRouteScreen,
+    options: settingsPage(),
+  }),
+  SettingsAgentMesh: createNativeStackScreen({
+    screen: AgentMeshRouteScreen,
+    linking: "settings/agentmesh",
+    options: settingsPage(),
+  }),
+  SettingsAgentMeshRun: createNativeStackScreen({
+    screen: AgentMeshRunRouteScreen,
+    linking: "settings/agentmesh/:environmentId/:runId",
+    options: settingsPage(),
+  }),
+  SettingsSecondBrain: createNativeStackScreen({
+    screen: SecondBrainRouteScreen,
     options: settingsPage(),
   }),
   SettingsScheduledTasks: createNativeStackScreen({
@@ -902,6 +924,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: WorkflowRunRouteScreen,
       linking: { path: "workflows/:environmentId/:runId" },
       options: pageRoute(),
+    }),
+    AgentMeshDone: createNativeStackScreen({
+      screen: AgentMeshDoneSheet,
+      options: sheetRoute({ detent: 0.6, androidMaxDetent: 0.95 }),
     }),
     WorkflowStep: createNativeStackScreen({
       screen: WorkflowStepSheet,

@@ -1,0 +1,75 @@
+name: Saturn iOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "saturn-ios-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Unsigned IPA
+    # The native modules need the iOS 27.1 SDK, which only this image ships.
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      APP_VARIANT: production
+      # Drops what needs a paid Apple account: widgets, share extension, push, Sign in with Apple.
+      T3CODE_IOS_PERSONAL_TEAM: "1"
+      T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID: io.github.fraa2a.saturn
+      EXPO_NO_GIT_STATUS: "1"
+      NODE_OPTIONS: --max-old-space-size=4096
+      LANG: en_US.UTF-8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.1.app
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --frozen-lockfile
+
+      - name: Generate the Xcode project
+        working-directory: apps/mobile
+        run: |
+          vp exec expo prebuild --clean --platform ios
+          # Xcode's script phases need the real Node binary, not the Vite+ shim.
+          echo "export NODE_BINARY=\"$(node -p process.execPath)\"" > ios/.xcode.env.local
+
+      - name: Build without signing
+        working-directory: apps/mobile
+        run: |
+          xcodebuild \
+            -workspace ios/Saturn.xcworkspace \
+            -scheme Saturn \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package the IPA
+        run: |
+          cd "$RUNNER_TEMP"
+          mkdir Payload
+          cp -R derived/Build/Products/Release-iphoneos/Saturn.app Payload/
+          zip -qry Saturn-unsigned.ipa Payload
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Saturn-iOS-unsigned
+          path: ${{ runner.temp }}/Saturn-unsigned.ipa
+          if-no-files-found: error

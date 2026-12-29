@@ -14,6 +14,7 @@ import {
 } from "../layout/workspace/WorkspaceTabsContext";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { useAtomValue } from "@effect/atom-react";
 import { useAuth, useUser } from "@clerk/expo";
 import { useNavigationState } from "@react-navigation/native";
 import { use, type ComponentProps } from "react";
@@ -25,6 +26,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
+import { agentMeshEnvironment, useAgentMeshEnvironments } from "../../state/agentMesh";
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection, SettingsSidebarContext } from "./components/SettingsSection";
 import { SettingsScreen } from "./components/SettingsScreen";
@@ -241,6 +243,12 @@ function useSettingsIndexSections(): SettingsListSection[] {
   const gt = useGT();
   const { selectedTargets, projectGroups, selectedProjectKey } = useSettingsEnvironmentFilter();
   const noServerTargets = selectedTargets.length === 0;
+  const agentMesh = useAgentMeshEnvironments();
+  const pendingApprovals = useAtomValue(
+    agentMeshEnvironment.pendingApprovalsAcross(
+      JSON.stringify(agentMesh.environments.map((environment) => environment.environmentId)),
+    ),
+  );
   const selectedProject = projectGroups.find((group) => group.key === selectedProjectKey);
   const scopedProjectMembers =
     selectedProject?.members
@@ -283,6 +291,16 @@ function useSettingsIndexSections(): SettingsListSection[] {
         serverPage("SettingsProviderAccounts", "person.crop.circle", gt`Providers`),
         serverPage("SettingsThreads", "text.bubble", gt`Threads`),
         page("SettingsScheduledTasks", "clock", gt`Scheduled tasks`),
+        ...(agentMesh.environments.length === 0
+          ? []
+          : [
+              page(
+                "SettingsAgentMesh",
+                "point.3.connected.trianglepath.dotted",
+                "AgentMesh",
+                pendingApprovals > 0 ? { value: `${pendingApprovals}` } : undefined,
+              ),
+            ]),
         serverPage("SettingsTools", "wrench.and.screwdriver", gt`Tools`),
       ],
     },
