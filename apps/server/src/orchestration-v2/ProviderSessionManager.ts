@@ -3384,9 +3384,9 @@ export const layerWithOptions = (
                       runtime.driver !== "codex" &&
                       !extraAppContext.some((entry) => entry.key === "saturn_experience")
                     ) {
-                      const saturnContext = yield* Effect.tryPromise(() =>
-                        loadSaturnPromptContext(cwd),
-                      ).pipe(Effect.catch(() => Effect.succeed(undefined)));
+                      const saturnContext = yield* Effect.promise(() =>
+                        loadSaturnPromptContext(cwd).catch(() => undefined),
+                      );
                       if (saturnContext) {
                         extraAppContext.push({
                           key: "saturn_experience",
@@ -3982,13 +3982,16 @@ export const layerWithOptions = (
                     });
                     if (stuckDetection !== undefined) {
                       saturnPendingRecovery.set(observedThreadId, stuckDetection.recoveryNote);
-                      yield* Effect.logWarning("Saturn detected stuck agent; queued recovery notice", {
-                        threadId: observedThreadId,
-                        driver: stuckDetection.driver,
-                        tool: stuckDetection.stuck.tool,
-                        turnIds: stuckDetection.stuck.turnIds,
-                        recoveryNote: stuckDetection.recoveryNote,
-                      });
+                      yield* Effect.logWarning(
+                        "Saturn detected stuck agent; queued recovery notice",
+                        {
+                          threadId: observedThreadId,
+                          driver: stuckDetection.driver,
+                          tool: stuckDetection.stuck.tool,
+                          turnIds: stuckDetection.stuck.turnIds,
+                          recoveryNote: stuckDetection.recoveryNote,
+                        },
+                      );
                     }
                   }
                 }),

@@ -18,17 +18,8 @@ export {
   type Fact,
   type FactFile,
 } from "./facts.ts";
-export {
-  isGitCommitCommand,
-  observe,
-  type Invocation,
-  type Observation,
-} from "./observe.ts";
-export {
-  findRepository,
-  RepositoryStore,
-  type RepositoryStoreOptions,
-} from "./repositoryStore.ts";
+export { isGitCommitCommand, observe, type Invocation, type Observation } from "./observe.ts";
+export { findRepository, RepositoryStore, type RepositoryStoreOptions } from "./repositoryStore.ts";
 export { loadSaturnPromptContext, observeSaturnShellCommand } from "./sessionExperience.ts";
 export {
   formatRecoveryNote,

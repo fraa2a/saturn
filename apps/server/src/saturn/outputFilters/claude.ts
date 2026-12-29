@@ -1,4 +1,5 @@
-import { readFile } from "node:fs/promises";
+// oxlint-disable effecttsgo/node-builtin-import -- plain async code that runs outside the Effect runtime.
+import * as NodeFSP from "node:fs/promises";
 import type { HookCallback } from "@anthropic-ai/claude-agent-sdk";
 import {
   type FilteredOutput,
@@ -97,7 +98,7 @@ async function filterSavedOutput(
   response: Fields,
   filePath: string,
 ): Promise<Fields | undefined> {
-  const filtered = filterOutput(command, await readFile(filePath, "utf8"));
+  const filtered = filterOutput(command, await NodeFSP.readFile(filePath, "utf8"));
   if (!filtered || filtered.text.length > MAX_UNSAVED_LENGTH) return undefined;
   return {
     ...response,

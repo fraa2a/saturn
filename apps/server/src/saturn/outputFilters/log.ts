@@ -34,7 +34,7 @@ export function shortenLog(source: string): ShortLog | undefined {
 
   const shown: Array<string> = [];
   let leftOut = 0;
-  for (let start = 0; start < lines.length; ) {
+  for (let start = 0; start < lines.length;) {
     let end = start;
     while (end < lines.length && isRoutine[end]) end++;
     if (end - start >= MIN_GAP) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+// oxlint-disable effecttsgo/node-builtin-import -- plain async code that runs outside the Effect runtime.
+import * as NodeFSP from "node:fs/promises";
+import * as NodeURL from "node:url";
 import { filterServerToolOutput, type ServerToolOutputInput } from "./index.ts";
 
 export interface OutputFilterCliOptions {
@@ -33,7 +34,7 @@ export async function runOutputFilterCli(options: OutputFilterCliOptions): Promi
 }
 
 export function getOutputFilterCliPath(): string {
-  return fileURLToPath(import.meta.url);
+  return NodeURL.fileURLToPath(import.meta.url);
 }
 
 async function readStdin(): Promise<string> {
@@ -81,7 +82,9 @@ function parseArgs(argv: ReadonlyArray<string>): {
 
 async function main(): Promise<void> {
   const parsed = parseArgs(process.argv.slice(2));
-  const input = parsed.inputFile ? await readFile(parsed.inputFile, "utf8") : await readStdin();
+  const input = parsed.inputFile
+    ? await NodeFSP.readFile(parsed.inputFile, "utf8")
+    : await readStdin();
   const output = await runOutputFilterCli({
     ...(parsed.kind ? { kind: parsed.kind } : {}),
     ...(parsed.command ? { command: parsed.command } : {}),
@@ -93,7 +96,7 @@ async function main(): Promise<void> {
 
 const isEntrypoint =
   process.argv[1] !== undefined &&
-  fileURLToPath(import.meta.url).toLowerCase() === process.argv[1].toLowerCase();
+  NodeURL.fileURLToPath(import.meta.url).toLowerCase() === process.argv[1].toLowerCase();
 
 if (isEntrypoint) {
   void main().catch((error) => {

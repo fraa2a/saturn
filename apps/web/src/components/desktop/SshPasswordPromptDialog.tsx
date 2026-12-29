@@ -177,8 +177,8 @@ function ActiveSshPasswordPrompt({
               <code>
                 <Var>{target}</Var>
               </code>
-              . Saturn passes your response to the local SSH process and keeps it in memory to
-              reuse for this host. Saturn does not write it to disk.
+              . Saturn passes your response to the local SSH process and keeps it in memory to reuse
+              for this host. Saturn does not write it to disk.
             </T>
           </DialogDescription>
         </DialogHeader>

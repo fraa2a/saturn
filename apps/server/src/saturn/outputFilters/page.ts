@@ -29,6 +29,7 @@ const ENTITIES: Record<string, string> = {
   trade: "\u2122",
   hellip: "\u2026",
   ndash: "\u2013",
+  // oxlint-disable-next-line t3code/no-em-dash-copy -- decodes the &mdash; entity of a fetched page.
   mdash: "\u2014",
   lsquo: "\u2018",
   rsquo: "\u2019",

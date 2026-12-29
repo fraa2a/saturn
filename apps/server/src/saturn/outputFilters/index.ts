@@ -5,11 +5,7 @@ export {
   filterClaudeResult,
   isMcpToolName,
 } from "./claude.ts";
-export {
-  getOutputFilterCliPath,
-  runOutputFilterCli,
-  type OutputFilterCliOptions,
-} from "./cli.ts";
+export { getOutputFilterCliPath, runOutputFilterCli, type OutputFilterCliOptions } from "./cli.ts";
 export { baseName, findProgram, findScriptProgram, splitCommand, type Program } from "./command.ts";
 export {
   filterDocument,

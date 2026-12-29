@@ -66,10 +66,7 @@ const settingsAtom = createAccessSettingsAtom({
   cloudConfigured: hasCloudPublicConfig,
 });
 
-const {
-  save: saveSwitch,
-  refreshLinks,
-} = createAccessSettingWriter({
+const { save: saveSwitch, refreshLinks } = createAccessSettingWriter({
   registry: appAtomRegistry,
   settingsAtom,
   linkStateAtom: cloudLinkStateAtom,
@@ -119,20 +116,22 @@ export function AccessSettingsSection() {
           title={gt`Settings`}
           description={gt`A change applies to every environment that is connected and allows it.`}
         >
-          {ACCESS_SETTINGS.filter(({ id }) => id !== "approval" && id !== "tunnel").map(({ id }) => {
-            const { title } = setting(SEARCH_IDS[id]);
-            const presence = accessSettingPresence(id, settings);
-            if (presence === "hidden") return null;
-            return (
-              <AccessSwitch
-                key={id}
-                id={id}
-                title={title}
-                description={presence === "checking" ? gt`Checking…` : descriptions[id]}
-                settings={settings}
-              />
-            );
-          })}
+          {ACCESS_SETTINGS.filter(({ id }) => id !== "approval" && id !== "tunnel").map(
+            ({ id }) => {
+              const { title } = setting(SEARCH_IDS[id]);
+              const presence = accessSettingPresence(id, settings);
+              if (presence === "hidden") return null;
+              return (
+                <AccessSwitch
+                  key={id}
+                  id={id}
+                  title={title}
+                  description={presence === "checking" ? gt`Checking…` : descriptions[id]}
+                  settings={settings}
+                />
+              );
+            },
+          )}
           <SettingsRow
             title={gt`Your permissions`}
             description={summary === null ? gt`Checking…` : m(summary)}
