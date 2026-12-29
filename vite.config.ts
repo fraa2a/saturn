@@ -410,6 +410,9 @@ export default defineConfig({
       "pnpm-lock.yaml",
       "*.tsbuildinfo",
       "**/routeTree.gen.ts",
+      // Written by `gt generate`; formatting them rewrites nearly every line.
+      "apps/web/src/i18n/translations/**",
+      "apps/desktop/src/i18n/translations/**",
       "**/*.graphql.ts",
       "packages/source-control-github/schema/**",
       "apps/server/schema/**",
