@@ -30,26 +30,28 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const bin = yield* fs.makeTempDirectoryScoped();
-    yield* fs.writeFileString(path.join(bin, "t3"), "#!/bin/sh\n", { mode: 0o755 });
+    yield* fs.writeFileString(path.join(bin, "saturn"), "#!/bin/sh\n", { mode: 0o755 });
     return bin;
   });
 
   it.effect("keeps a user-installed Node reachable when the command runs under sudo", () =>
     Effect.gen(function* () {
-      const npx = "/home/theo/.npm/_npx/abc/node_modules/t3/dist/bin.mjs";
+      const npx = "/home/theo/.npm/_npx/abc/node_modules/@fraa2a/saturn/dist/bin.mjs";
       expect(yield* rootCommand({ node: "/usr/bin/node", entry: npx })).toBe(
-        "sudo npx t3 browser setup",
+        "sudo npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz browser setup",
       );
       expect(
         yield* rootCommand({ node: "/home/theo/.nvm/versions/node/v24/bin/node", entry: npx }),
-      ).toBe('sudo env "PATH=$PATH" npx t3 browser setup');
+      ).toBe(
+        'sudo env "PATH=$PATH" npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz browser setup',
+      );
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
-          entry: "/home/theo/.local/lib/node_modules/t3/dist/bin.mjs",
+          entry: "/home/theo/.local/lib/node_modules/@fraa2a/saturn/dist/bin.mjs",
           path: yield* pathWithT3,
         }),
-      ).toBe('sudo env "PATH=$PATH" t3 browser setup');
+      ).toBe('sudo env "PATH=$PATH" saturn browser setup');
     }),
   );
 
@@ -58,7 +60,7 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
-      const shim = path.join(home, ".local bin", "t3");
+      const shim = path.join(home, ".local bin", "saturn");
       yield* fs.makeDirectory(path.dirname(shim), { recursive: true });
       yield* fs.writeFileString(shim, "#!/bin/sh\n", { mode: 0o755 });
       const desktop = {
@@ -69,90 +71,90 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
 
       expect(yield* rootCommand(desktop)).toBe(`sudo '${shim}' browser setup`);
 
-      // An unrelated `t3` on PATH, such as an older npm global, is another install's CLI.
+      // An unrelated `saturn` on PATH, such as an older npm global, is another install's CLI.
       expect(yield* rootCommand({ ...desktop, path: yield* pathWithT3 })).toBe(
         `sudo '${shim}' browser setup`,
       );
 
-      // The link the app installs onto PATH leads to its own launcher, so plain `t3` is right.
+      // The link the app installs onto PATH leads to its own launcher, so plain `saturn` is right.
       const linked = yield* fs.makeTempDirectoryScoped();
-      yield* fs.symlink(shim, path.join(linked, "t3"));
+      yield* fs.symlink(shim, path.join(linked, "saturn"));
       expect(yield* rootCommand({ ...desktop, path: linked })).toBe(
-        'sudo env "PATH=$PATH" t3 browser setup',
+        'sudo env "PATH=$PATH" saturn browser setup',
       );
 
       expect(
         yield* rootCommand({
-          node: "/opt/t3/t3",
-          entry: "/opt/t3/t3",
+          node: "/opt/t3/saturn",
+          entry: "/opt/t3/saturn",
           executable: true,
         }),
-      ).toBe("sudo /opt/t3/t3 browser setup");
+      ).toBe("sudo /opt/t3/saturn browser setup");
 
       // A standalone executable started directly (systemd, no launcher) is still this install.
       expect(
         yield* rootCommand({
-          node: "/opt/t3/t3",
-          entry: "/opt/t3/t3",
+          node: "/opt/t3/saturn",
+          entry: "/opt/t3/saturn",
           executable: true,
           path: yield* pathWithT3,
         }),
-      ).toBe("sudo /opt/t3/t3 browser setup");
+      ).toBe("sudo /opt/t3/saturn browser setup");
 
       // The POSIX install script execs the versioned runtime instead of symlinking it.
-      const runtime = path.join(home, "data/runtime/versions/1.0.0/t3");
-      const otherRuntime = path.join(home, "data/runtime/versions/0.9.0/t3");
-      const runtimeAlias = path.join(home, ".t3/runtime/versions/1.0.0/t3");
+      const runtime = path.join(home, "data/runtime/versions/1.0.0/saturn");
+      const otherRuntime = path.join(home, "data/runtime/versions/0.9.0/saturn");
+      const runtimeAlias = path.join(home, ".saturn/runtime/versions/1.0.0/saturn");
       const installBin = path.join(home, "install-bin");
       yield* fs.makeDirectory(path.dirname(runtime), { recursive: true });
       yield* fs.makeDirectory(path.dirname(otherRuntime), { recursive: true });
       yield* fs.makeDirectory(installBin, { recursive: true });
       yield* fs.writeFileString(runtime, "", { mode: 0o755 });
       yield* fs.writeFileString(otherRuntime, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(home, "data"), path.join(home, ".t3"));
-      const installLauncher = path.join(installBin, "t3");
+      yield* fs.symlink(path.join(home, "data"), path.join(home, ".saturn"));
+      const installLauncher = path.join(installBin, "saturn");
       const installed = { node: runtime, entry: runtime, executable: true, path: installBin };
       yield* fs.writeFileString(installLauncher, posixLauncherScript(runtimeAlias), {
         mode: 0o755,
       });
-      expect(yield* rootCommand(installed)).toBe('sudo env "PATH=$PATH" t3 browser setup');
+      expect(yield* rootCommand(installed)).toBe('sudo env "PATH=$PATH" saturn browser setup');
       const launcherAlias = path.join(home, "launcher-alias");
       yield* fs.makeDirectory(launcherAlias, { recursive: true });
-      yield* fs.symlink(installLauncher, path.join(launcherAlias, "t3"));
+      yield* fs.symlink(installLauncher, path.join(launcherAlias, "saturn"));
       expect(yield* rootCommand({ ...installed, path: launcherAlias })).toBe(
-        'sudo env "PATH=$PATH" t3 browser setup',
+        'sudo env "PATH=$PATH" saturn browser setup',
       );
       yield* fs.writeFileString(installLauncher, posixLauncherScript(otherRuntime), {
         mode: 0o755,
       });
       expect(yield* rootCommand(installed)).toBe(`sudo ${runtime} browser setup`);
-      yield* fs.writeFileString(installLauncher, posixLauncherScript("./t3"), { mode: 0o755 });
+      yield* fs.writeFileString(installLauncher, posixLauncherScript("./saturn"), { mode: 0o755 });
       expect(yield* rootCommand(installed)).toBe(`sudo ${runtime} browser setup`);
 
-      // A global npm launcher runs the downloaded executable; PATH's `t3` is that launcher.
+      // A global npm launcher runs the downloaded executable; PATH's `saturn` is that launcher.
       const prefix = path.join(home, "npm");
-      const npmLauncher = path.join(prefix, "lib/node_modules/t3/bin/t3.mjs");
+      const npmLauncher = path.join(prefix, "lib/node_modules/@fraa2a/saturn/bin/saturn.mjs");
       yield* fs.makeDirectory(path.dirname(npmLauncher), { recursive: true });
       yield* fs.makeDirectory(path.join(prefix, "bin"));
       yield* fs.writeFileString(npmLauncher, "", { mode: 0o755 });
       yield* fs.writeFileString(
-        path.join(prefix, "lib/node_modules/t3/package.json"),
-        `{"name":"t3","version":"${packageJson.version}"}`,
+        path.join(prefix, "lib/node_modules/@fraa2a/saturn/package.json"),
+        `{"name":"@fraa2a/saturn","version":"${packageJson.version}"}`,
       );
-      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/t3"));
+      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/saturn"));
       expect(
         yield* rootCommand({
-          node: "/home/theo/.t3/runtime/versions/1.0.0/t3",
-          entry: "/home/theo/.t3/runtime/versions/1.0.0/t3",
+          node: "/home/theo/.saturn/runtime/versions/1.0.0/saturn",
+          entry: "/home/theo/.saturn/runtime/versions/1.0.0/saturn",
           executable: true,
           path: path.join(prefix, "bin"),
           env: { T3CODE_NPM_LAUNCHER_PATH: npmLauncher },
         }),
-      ).toBe('sudo env "PATH=$PATH" t3 browser setup');
+      ).toBe('sudo env "PATH=$PATH" saturn browser setup');
 
       expect(
         yield* rootCommand({ ...desktop, env: { T3CODE_CLI_PATH: path.join(home, "gone") } }),
-      ).toBe('sudo env "PATH=$PATH" t3 browser setup');
+      ).toBe('sudo env "PATH=$PATH" saturn browser setup');
     }),
   );
 });
@@ -163,13 +165,13 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const executable = path.join(root, ".t3/runtime/versions/1.0.0/t3");
+      const executable = path.join(root, ".saturn/runtime/versions/1.0.0/saturn");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "");
       for (const [relative, kind] of [
-        ["npm/_npx/hash/node_modules/t3/dist/bin.mjs", "npx"],
-        ["npm/_npx/hash/node_modules/t3/bin/t3.mjs", "npx"],
-        ["pnpm/dlx/hash/node_modules/t3/dist/bin.mjs", "pnpm-dlx"],
+        ["npm/_npx/hash/node_modules/@fraa2a/saturn/dist/bin.mjs", "npx"],
+        ["npm/_npx/hash/node_modules/@fraa2a/saturn/bin/saturn.mjs", "npx"],
+        ["pnpm/dlx/hash/node_modules/@fraa2a/saturn/dist/bin.mjs", "pnpm-dlx"],
         [".bun/install/cache/t3/dist/bin.mjs", "bunx"],
       ] as const) {
         const entry = path.join(root, relative);
@@ -177,9 +179,9 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         yield* fs.writeFileString(entry, "");
         yield* fs.writeFileString(
           path.join(path.dirname(entry), "../package.json"),
-          `{"name":"t3","version":"${packageJson.version}","bin":{"t3":"./bin/t3.mjs"}}`,
+          `{"name":"@fraa2a/saturn","version":"${packageJson.version}","bin":{"saturn":"./bin/saturn.mjs"}}`,
         );
-        const launchedBy = entry.endsWith("t3.mjs");
+        const launchedBy = entry.endsWith("saturn.mjs");
         const installation = yield* resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.Arguments, [launchedBy ? executable : "node", entry]),
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -200,15 +202,15 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       const prefix = path.join(root, "bunx-tools");
-      const packageRoot = path.join(prefix, "lib/node_modules/t3");
+      const packageRoot = path.join(prefix, "lib/node_modules/@fraa2a/saturn");
       const entry = path.join(packageRoot, "dist/bin.mjs");
-      const globalBin = path.join(prefix, "bin/t3");
+      const globalBin = path.join(prefix, "bin/saturn");
       yield* fs.makeDirectory(path.dirname(entry), { recursive: true });
       yield* fs.makeDirectory(path.dirname(globalBin), { recursive: true });
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         path.join(packageRoot, "package.json"),
-        '{"name":"t3","version":"0.0.45","bin":{"t3":"./dist/bin.mjs"}}',
+        '{"name":"@fraa2a/saturn","version":"0.0.45","bin":{"saturn":"./dist/bin.mjs"}}',
       );
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.Arguments, ["node", entry]),
@@ -231,19 +233,19 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
       // The install script's launcher names ~/.t3, which here links to a home elsewhere.
-      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/t3");
-      const launcher = path.join(root, "bin/t3");
+      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/saturn");
+      const launcher = path.join(root, "bin/saturn");
       const copy = path.join(root, "bin/t3-copy");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".t3"));
-      yield* fs.symlink(path.join(root, ".t3/runtime/versions/1.0.0/t3"), launcher);
-      // Earlier PATH entries hold a directory and a non-executable file named t3.
-      yield* fs.makeDirectory(path.join(root, "shadow-dir/t3"), { recursive: true });
+      yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".saturn"));
+      yield* fs.symlink(path.join(root, ".saturn/runtime/versions/1.0.0/saturn"), launcher);
+      // Earlier PATH entries hold a directory and a non-executable file named saturn.
+      yield* fs.makeDirectory(path.join(root, "shadow-dir/saturn"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
-      yield* fs.writeFileString(path.join(root, "shadow-file/t3"), "");
+      yield* fs.writeFileString(path.join(root, "shadow-file/saturn"), "");
       const resolve = (invokedAs: string, PATH = "shadow-dir:shadow-file:bin") =>
         resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -254,9 +256,9 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
           Effect.provideService(HostProcess.HomeDirectory, root),
           Effect.provideService(HostProcess.Platform, "linux"),
         );
-      const baseDir = path.join(root, ".t3");
+      const baseDir = path.join(root, ".saturn");
 
-      expect(yield* resolve("t3")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("saturn")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(executable)).toBeNull();
       expect(yield* resolve(copy)).toBeNull();
@@ -265,7 +267,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.remove(launcher);
       yield* fs.writeFileString(
         launcher,
-        posixLauncherScript(path.join(root, ".t3/runtime/versions/1.0.0/t3")),
+        posixLauncherScript(path.join(root, ".saturn/runtime/versions/1.0.0/saturn")),
         { mode: 0o755 },
       );
       expect(yield* resolve(executable, path.join(root, "bin"))).toEqual({
@@ -281,9 +283,9 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
-      const baseDir = path.join(root, ".t3");
-      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/t3");
-      const launcher = path.join(root, "real/bin/t3");
+      const baseDir = path.join(root, ".saturn");
+      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/saturn");
+      const launcher = path.join(root, "real/bin/saturn");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "alias"));
@@ -291,9 +293,9 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.symlink(path.join(root, "data/t3"), baseDir);
       // `..` in a relative target counts from the link's real directory, not the one PATH named.
-      yield* fs.symlink("../../.t3/runtime/versions/1.0.0/t3", launcher);
+      yield* fs.symlink("../../.saturn/runtime/versions/1.0.0/saturn", launcher);
       yield* fs.symlink(path.dirname(launcher), path.join(root, "bin"));
-      yield* fs.symlink("../bin/t3", path.join(root, "alias/t3"));
+      yield* fs.symlink("../bin/saturn", path.join(root, "alias/saturn"));
       yield* fs.symlink("b", path.join(root, "loop/a"));
       yield* fs.symlink("a", path.join(root, "loop/b"));
       const resolve = (invokedAs: string) =>
@@ -307,7 +309,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
           Effect.provideService(HostProcess.Platform, "linux"),
         );
 
-      expect(yield* resolve("t3")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("saturn")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(path.join(root, "loop/a"))).toBeNull();
     }),
   );

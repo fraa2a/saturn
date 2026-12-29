@@ -1,7 +1,8 @@
+// oxlint-disable effecttsgo/node-builtin-import -- plain async code that runs outside the Effect runtime.
 import * as NodeAssert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import * as NodeFSP from "node:fs/promises";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { describe, it } from "vite-plus/test";
 import {
@@ -41,7 +42,9 @@ describe("saturn experience", () => {
 
     const section = formatFactsSection(file);
     NodeAssert.ok(section);
-    NodeAssert.ok(section.includes("`pytest` fails here (command not found); `python3 -m pytest` works."));
+    NodeAssert.ok(
+      section.includes("`pytest` fails here (command not found); `python3 -m pytest` works."),
+    );
     NodeAssert.ok(section.includes("`python3 -m pytest -k smoke`"));
 
     // Two contradicting sessions drop the confirmed facts.
@@ -55,7 +58,7 @@ describe("saturn experience", () => {
   });
 
   it("persists facts in RepositoryStore with locking", async () => {
-    const tempDir = await mkdtemp(join(tmpdir(), "saturn-repo-store-"));
+    const tempDir = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "saturn-repo-store-"));
     try {
       const store = new RepositoryStore("facts", "/repo/demo/.git", emptyFacts, {
         baseDir: tempDir,
@@ -66,7 +69,7 @@ describe("saturn experience", () => {
       const loaded = await store.read();
       NodeAssert.deepEqual(loaded.forgotten, ["command npm test"]);
     } finally {
-      await rm(tempDir, { recursive: true, force: true });
+      await NodeFSP.rm(tempDir, { recursive: true, force: true });
     }
   });
 

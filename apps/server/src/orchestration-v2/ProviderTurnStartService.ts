@@ -62,6 +62,7 @@ import type * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
+import { registerGuardThread } from "../saturn/guard/guard.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import {
   makeFindRemovedWorktree,
@@ -429,7 +430,7 @@ export const isProviderTurnStartRunStateMissingError = Schema.is(
 const RESUME_PROMPT = "Continue where you left off.";
 
 const START_GAVE_UP_MESSAGE =
-  "T3 Code could not start this turn. Send the message again; if it keeps failing, check the server logs.";
+  "Saturn could not start this turn. Send the message again; if it keeps failing, check the server logs.";
 
 const startFailureMessage = (error: Error): string => {
   const nestedCause = "cause" in error ? error.cause : undefined;
@@ -1675,6 +1676,17 @@ export const layer: Layer.Layer<
       }
       const resolvedRuntimePolicy = resolvedPolicy.success;
       if (!(yield* isCurrentAttemptInStatus("starting"))) return;
+      const { lineage } = projection.thread;
+      registerGuardThread({
+        threadId: projection.thread.id,
+        thread: projection.thread,
+        root:
+          lineage.relationshipToParent === "subagent"
+            ? ((yield* projectionStore.findThread(lineage.rootThreadId)) ?? undefined)
+            : undefined,
+        cwd: resolvedRuntimePolicy.cwd,
+        extraRoots: resolvedRuntimePolicy.workspace?.extraRoots,
+      });
       const existingSessionProjection = projection.providerSessions.find(
         (candidate) => candidate.id === providerSessionId,
       );

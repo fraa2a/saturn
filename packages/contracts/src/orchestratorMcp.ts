@@ -229,6 +229,42 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
 });
 export type OrchestratorMcpDelegateTaskInput = typeof OrchestratorMcpDelegateTaskInput.Type;
 
+/** `delegate_task` made for a thread by Saturn's own CLI, such as for an AgentMesh worker. */
+export const OrchestratorMcpHostDelegateInput = Schema.Struct({
+  parentThreadId: ThreadId,
+  task: OrchestratorMcpPrompt,
+  target: Schema.optional(OrchestratorMcpTarget),
+  title: Schema.optional(OrchestratorMcpTitle),
+  worktreePath: Schema.optional(
+    TrimmedNonEmptyString.annotate({
+      description: "Absolute path of a git worktree of the thread's repository for the child.",
+    }),
+  ),
+  wake: Schema.optional(
+    Schema.Boolean.annotate({ description: "False: do not wake the thread when it finishes." }),
+  ),
+  runtimeMode: Schema.optional(OrchestratorMcpRuntimeMode),
+  interactionMode: Schema.optional(OrchestratorMcpInteractionMode),
+  clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
+});
+export type OrchestratorMcpHostDelegateInput = typeof OrchestratorMcpHostDelegateInput.Type;
+
+export const OrchestratorMcpHostTaskInput = Schema.Struct({
+  parentThreadId: ThreadId,
+  taskId: NodeId,
+  acknowledge: Schema.optional(
+    Schema.Boolean.annotate({ description: "True: the thread has the result; do not wake it." }),
+  ),
+});
+export type OrchestratorMcpHostTaskInput = typeof OrchestratorMcpHostTaskInput.Type;
+
+export const OrchestratorMcpHostCancelInput = Schema.Struct({
+  parentThreadId: ThreadId,
+  taskId: NodeId,
+  reason: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
+});
+export type OrchestratorMcpHostCancelInput = typeof OrchestratorMcpHostCancelInput.Type;
+
 /** Why `t3_thread_send` refused a thread whose turn waits on these live questions. */
 export const orchestratorMcpQuestionBlocksSend = (
   threadId: string,

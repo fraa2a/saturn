@@ -3,12 +3,15 @@ import * as Schema from "effect/Schema";
 
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "pingdotgg/t3code";
+const CLI_RELEASE_REPOSITORY = "fraa2a/saturn";
+export const CLI_RELEASE_TAG_PREFIX = "saturn-v";
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
+/** The npm launcher's manifest, attached to each release for its version and database migration. */
+export const CLI_RELEASE_MANIFEST_FILE = "saturn-package.json";
 
-// Keep archive keys aligned with the Linux matrix, Windows ARM64 build, and cli_archive rows in release.yml,
+// Keep archive keys aligned with the Linux matrix, Windows ARM64 build, and cli_archive rows in saturn-release.yml,
 // and with the SSH runner's host check in packages/ssh/src/tunnel.ts.
 // Node single-executables do not support darwin-x64 and segfault at startup.
 const CLI_ARCHIVE_PLATFORM_KEYS = [
@@ -39,7 +42,7 @@ export function cliArchiveTarCommand(
 }
 
 export function cliArchiveFileName(version: string, platformKey: CliArchivePlatformKey): string {
-  return `t3-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
+  return `saturn-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
 }
 
 const CLI_RELEASE_DEFAULT_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
@@ -48,7 +51,7 @@ export function cliReleaseDownloadBaseUrl(
   version: string,
   baseUrl: string | undefined = CLI_RELEASE_DEFAULT_BASE_URL,
 ): string {
-  return `${(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL).replace(/\/+$/, "")}/v${version}`;
+  return `${(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL).replace(/\/+$/, "")}/${CLI_RELEASE_TAG_PREFIX}${version}`;
 }
 
 /** `segments` added to `baseUrl`'s path, keeping its query, such as a signed mirror URL's token. */
@@ -64,7 +67,25 @@ export function cliReleaseAssetUrl(
   fileName: string,
   baseUrl: string | undefined = CLI_RELEASE_DEFAULT_BASE_URL,
 ): string {
-  return releaseAssetUrl(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL, `v${version}`, fileName);
+  return releaseAssetUrl(
+    baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL,
+    cliReleaseTag(version),
+    fileName,
+  );
+}
+
+export function cliReleaseTag(version: string): string {
+  return `${CLI_RELEASE_TAG_PREFIX}${version}`;
+}
+
+/**
+ * The npm launcher of one release, or of the latest stable one: what `npx` and `npm install --global`
+ * take, since `saturn` on the npm registry is a stranger's package.
+ */
+export function cliLauncherTarballUrl(version?: string): string {
+  return version === undefined
+    ? `${CLI_RELEASES_PAGE_URL}/latest/download/saturn.tgz`
+    : cliReleaseAssetUrl(version, "saturn.tgz");
 }
 
 export function parseChecksums(text: string): ReadonlyMap<string, string> {
@@ -105,8 +126,8 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
   return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+    ? "https://github.com/fraa2a/saturn/releases"
+    : "https://github.com/fraa2a/saturn/releases/latest";
 }
 
 /**
@@ -153,7 +174,7 @@ export function newestCliReleaseVersion(
 ): string | undefined {
   for (const release of releases) {
     if (release.draft && options?.includeDrafts !== true) continue;
-    const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
+    const version = /^saturn-v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
     if (version === undefined) continue;
     if (cliReleaseChannelOf(version) === channel) return version;
   }
@@ -165,7 +186,7 @@ const NpmReleaseMigrationManifest = Schema.Struct({
 });
 const decodeNpmReleaseMigrationManifest = Schema.decodeUnknownOption(NpmReleaseMigrationManifest);
 
-/** Highest database migration a release's server knows, from its npm `t3` manifest. */
+/** Highest database migration a release's server knows, from its launcher manifest. */
 export function npmReleaseDatabaseMigration(manifest: unknown): number | undefined {
   return Option.getOrUndefined(decodeNpmReleaseMigrationManifest(manifest))?.t3code
     .databaseMigration;

@@ -41,7 +41,7 @@ export class DesktopAppSshUnsupportedError extends Schema.TaggedError<DesktopApp
   {},
 ) {
   override get message(): string {
-    return "`t3 app` only controls a desktop app on the same machine. It cannot run over SSH.";
+    return "`saturn app` only controls a desktop app on the same machine. It cannot run over SSH.";
   }
 
   override get [CliError.userMessage]() {
@@ -54,7 +54,7 @@ export class DesktopAppPlatformUnsupportedError extends Schema.TaggedError<Deskt
   { platform: Schema.String },
 ) {
   override get message(): string {
-    return `\`t3 app\` is not supported on ${this.platform}.`;
+    return `\`saturn app\` is not supported on ${this.platform}.`;
   }
 
   override get [CliError.userMessage]() {
@@ -72,7 +72,7 @@ export class DesktopAppUnreachableError extends Schema.TaggedError<DesktopAppUnr
   },
 ) {
   override get message(): string {
-    return "Could not reach the T3 Code desktop app. Start or update the desktop app on this machine, then run `t3 app` again. A running T3 Code server is not enough.";
+    return "Could not reach the Saturn desktop app. Start or update the desktop app on this machine, then run `saturn app` again. A running Saturn server is not enough.";
   }
 }
 
@@ -86,7 +86,7 @@ export class DesktopAppRequestFailedError extends Schema.TaggedError<DesktopAppR
   },
 ) {
   override get message(): string {
-    return `T3 Code could not open ${this.workspaceRoot} (${this.code}).`;
+    return `Saturn could not open ${this.workspaceRoot} (${this.code}).`;
   }
 }
 
@@ -299,7 +299,7 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
     });
   }
 
-  yield* Console.log(`Opened ${workspaceRoot} in T3 Code.`);
+  yield* Console.log(`Opened ${workspaceRoot} in Saturn.`);
 });
 
 export const appCommand = Command.make("app", {
@@ -309,6 +309,6 @@ export const appCommand = Command.make("app", {
     Argument.optional,
   ),
 }).pipe(
-  Command.withDescription("Open a project in the running T3 Code desktop app."),
+  Command.withDescription("Open a project in the running Saturn desktop app."),
   Command.withHandler(runAppCommand),
 );

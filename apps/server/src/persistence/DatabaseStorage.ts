@@ -77,7 +77,7 @@ const make = Effect.gen(function* () {
   const failure = DatabaseMaintenance.reclaimFailurePath(path, config.dbPath);
   let reclaimFailure = Option.getOrUndefined(yield* fs.readFileString(failure).pipe(Effect.option));
 
-  // The notice shows host-shell quoting verbatim; desktop needs its launcher because t3 is absent from PATH.
+  // The notice shows host-shell quoting verbatim; desktop needs its launcher because saturn is absent from PATH.
   const { command: compactCommand } = yield* resolveHostCliCommand("doctor", [
     "--base-dir",
     config.baseDir,
@@ -325,7 +325,7 @@ const make = Effect.gen(function* () {
   const requestReclaim = Effect.gen(function* () {
     if (restart === null || pending === null || openedFile === null) {
       return yield* new DatabaseReclaimError({
-        reason: `Stop T3 Code on this machine, then run: ${compactCommand}`,
+        reason: `Stop Saturn on this machine, then run: ${compactCommand}`,
       });
     }
     const { autoVacuum, databaseBytes, reclaimableBytes } =
@@ -345,7 +345,7 @@ const make = Effect.gen(function* () {
     );
     if (!DatabaseMaintenance.sameDatabase(openedFile, yield* fs.stat(config.dbPath))) {
       return yield* new DatabaseReclaimError({
-        reason: "The database changed. Restart T3 Code and try again.",
+        reason: "The database changed. Restart Saturn and try again.",
       });
     }
     yield* fs.remove(failure, { force: true });

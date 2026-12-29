@@ -1,9 +1,27 @@
+import { createAgentMeshEnvironmentAtoms } from "@t3tools/client-runtime/state/agent-mesh";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import {
   createEnvironmentRpcCommand,
   createEnvironmentRpcQueryAtomFamily,
 } from "@t3tools/client-runtime/state/runtime";
 import { connectionAtomRuntime } from "../connection/runtime";
+import { usePrimaryEnvironmentId } from "./environments";
+import { useEnvironmentQuery } from "./query";
+
+const agentMeshEnvironment = createAgentMeshEnvironmentAtoms(connectionAtomRuntime);
+
+/**
+ * Whether AgentMesh is installed on the primary environment, or null while that is unknown.
+ * An environment that cannot answer counts as not having it.
+ */
+export function useAgentMeshInstalled(): boolean | null {
+  const environmentId = usePrimaryEnvironmentId();
+  const status = useEnvironmentQuery(
+    environmentId === null ? null : agentMeshEnvironment.status({ environmentId, input: {} }),
+  );
+  if (status.data !== null) return status.data.installed;
+  return status.error === null ? null : false;
+}
 
 export const agentMeshRunsQuery = createEnvironmentRpcQueryAtomFamily(connectionAtomRuntime, {
   label: "saturn.agentMesh.listRuns",
@@ -27,11 +45,6 @@ export const agentMeshSteerWorkerCommand = createEnvironmentRpcCommand(connectio
 export const agentMeshInterruptWorkerCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "saturn.agentMesh.interruptWorker",
   tag: WS_METHODS.agentMeshInterruptWorker,
-});
-
-export const agentMeshResolveRunCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
-  label: "saturn.agentMesh.resolveRun",
-  tag: WS_METHODS.agentMeshResolveRun,
 });
 
 export const agentMeshMarkRunDoneCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
@@ -76,11 +89,6 @@ export const brainSetVaultPathCommand = createEnvironmentRpcCommand(connectionAt
 export const brainSyncCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "saturn.brain.sync",
   tag: WS_METHODS.brainSync,
-});
-
-export const brainSyncInstructionsCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {
-  label: "saturn.brain.syncWorkspaceInstructions",
-  tag: WS_METHODS.brainSyncWorkspaceInstructions,
 });
 
 export const brainSaveAsSkillCommand = createEnvironmentRpcCommand(connectionAtomRuntime, {

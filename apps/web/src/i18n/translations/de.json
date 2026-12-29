@@ -41,18 +41,6 @@
   "ece7c59acc26a52f": "Deltas werden aufgelöst",
   "72ff7998c0bc5796": "Dateien werden ausgecheckt",
   "f999afca00c8768e": "Stockt",
-  "1c0b60942485e277": [
-    [
-      "organization"
-    ],
-    " verwaltet die Updates von Saturn."
-  ],
-  "3790963245580be2": [
-    [
-      "organization"
-    ],
-    " verwaltet die Updates von Saturn. Nur stabile Versionen können installiert werden."
-  ],
   "78f24f0bffc911e5": [
     [
       "organization"
@@ -123,17 +111,6 @@
     ],
     " erlaubt keine Worktree-Layout-Befehle von Projekten."
   ],
-  "b13dfb8a465528df": [
-    "Kontext vorbereiten, während der Agent mit ",
-    [
-      "providers"
-    ],
-    " arbeitet. Für ",
-    [
-      "openCode"
-    ],
-    " werden Änderungen beim nächsten Start des Servers durch Saturn wirksam. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
-  ],
   "5d32a2f2dc3fa825": "Standard verwenden",
   "9166fb07e13f1ba7": "Wenn du zurückkommst",
   "6df173423afc9e8e": "Bevor der Cache abläuft (Beta)",
@@ -141,7 +118,6 @@
   "173fdc5b4643db9d": "Auf diesem Rechner nicht installiert.",
   "844111bf06abda7b": "Benötigt Zugriff auf den Schlüsselbund, um die Cookies zu lesen.",
   "5200d1e06ba2b6af": "Kein Verschlüsselungsschlüssel in deinem Schlüsselbund. Melde dich einmal in diesem Browser an und versuche es dann erneut.",
-  "5ca851d41763ed6e": "Gib Saturn in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
   "0014fd338f658c7e": "Beende zuerst den Browser, damit seine Cookie-Datenbank gelesen werden kann.",
   "a9c9b92f663fa340": "Der Import aus diesem Browser ist auf dieser Plattform nicht möglich.",
   "d8429a8868b599d8": "Auf den System-Schlüsselbund konnte nicht zugegriffen werden. Stelle sicher, dass der Schlüsselbund deines Desktops läuft und entsperrt ist, und versuche es dann erneut.",
@@ -413,14 +389,6 @@
   ],
   "9438f05ee269d191": "Abgelehnt",
   "d507ee6caf81d7fd": "Geschlossen",
-  "127f416f5b8ac336": "macOS kann lokale Agenten und ihre Tools zum Speicherverbrauch von Saturn zählen.",
-  "0720c6a62e83b5b4": [
-    "Lokale Agenten und ihre Tools nutzen etwa ",
-    [
-      "usage"
-    ],
-    ". macOS kann diesen Speicher zu Saturn zählen."
-  ],
   "cd1f04ec5213bc69": [
     "hat dies als ",
     [
@@ -683,7 +651,6 @@
   ],
   "02e51bc910b0155a": "Jeder Agent in dieser Umgebung erhält ihn.",
   "bf4c74081225126d": "Nur Agenten, die in diesem Projekt arbeiten, erhalten ihn.",
-  "c11300489c517d29": "Saturn hat bereits einen Server mit diesem Namen.",
   "4c8fdccc2aa47bd4": "Verwende Kleinbuchstaben, Ziffern, - und _, beginnend mit einem Buchstaben.",
   "8adcfd90f83553fa": "Gib den Befehl ein, der den Server startet.",
   "e7a5f92008d567ce": "Gib die URL des Servers ein.",
@@ -5709,8 +5676,6 @@
   "b069ded57ef01684": "Die Onboarding-Texte prüfen",
   "01f591cca48d38b4": "Den Editor auf die neue API umstellen",
   "10205cfa484b5416": "Herausfinden, warum die Seitenleiste springt, wenn das Fenster in der geteilten Ansicht skaliert wird",
-  "654df89ca5d0cb31": "Agenten in Saturn laden diesen Server nicht mehr. Die ursprüngliche Konfiguration bleibt erhalten. Unter „In deinen Agenten gefunden“ kannst du ihn wieder aktivieren.",
-  "b29ec552c308203a": "Saturn meldet dich ab, sofern keine andere Konfiguration diese Anmeldung verwendet.",
   "2cc08647bf57a097": [
     [
       "count",
@@ -5731,7 +5696,6 @@
       }
     ]
   ],
-  "934dbff92115ad4d": "Diese stehen in den eigenen Konfigurationen der Agenten, die Saturn nie ändert.",
   "169e4fc028407576": "Wenn du ihn für eine Umgebung deaktivierst, laden Claude, Codex und GitHub Copilot ihn dort nicht mehr. Andere Agenten laden ihn weiterhin.",
   "be76cdbc306079a9": [
     "Das MCP-Gateway ist aus auf: ",
@@ -5742,7 +5706,6 @@
   ],
   "8deba54eb5e045d1": "Konfigurationen deiner Agenten konnten nicht gelesen werden",
   "01d3bf21b276a7dc": "MCP-Server konnten nicht geprüft werden",
-  "4f168b63675a02e1": "Agenten erhalten ihn nicht mehr über Saturn.",
   "fa08b2e229482baf": [
     "Er bleibt auf: ",
     [
@@ -5878,13 +5841,6 @@
     ],
     " zu verbinden."
   ],
-  "c74f5d4944999841": [
-    "Dieser Client benötigt einen neueren Server. Aktualisiere Saturn auf ",
-    [
-      "host"
-    ],
-    ", um dich zu verbinden."
-  ],
   "061db4286660c980": "Dieses Gerät ist offline",
   "7ada273df5553bca": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
   "bc1e9f13486ec3a5": [
@@ -5892,12 +5848,6 @@
       "host"
     ],
     " wartet darauf, dass jemand dieses Gerät genehmigt"
-  ],
-  "48914c27b7c236c1": [
-    [
-      "host"
-    ],
-    " verwendet eine ältere T3-Code-Version"
   ],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
   "7f1fbbeca06af652": [
@@ -5907,13 +5857,6 @@
     " ist nicht mit deinem T3-Connect-Konto verknüpft"
   ],
   "a74cb03733de05dd": "T3 Connect hat einen Fehler zurückgegeben",
-  "1c4e7e2f24933ff0": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat einen Fehler zurückgegeben"
-  ],
   "9cb566bb725d2984": [
     "Der Tunnel von ",
     [
@@ -5934,20 +5877,6 @@
       "host"
     ],
     " ist offline"
-  ],
-  "ff7dd3aab2eb7853": [
-    "Der Tunnel funktioniert, aber Saturn auf ",
-    [
-      "host"
-    ],
-    " hat nicht geantwortet"
-  ],
-  "d5e292bd317ce0f5": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat eine unerwartete Antwort gesendet"
   ],
   "1eaee247ae41504e": [
     "Die Tunneladresse von ",
@@ -5993,30 +5922,6 @@
     ],
     " nicht erreichen"
   ],
-  "51ae508ed80acee6": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat dieses Gerät nicht akzeptiert"
-  ],
-  "0bdc021cb93821d7": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat nicht geantwortet"
-  ],
-  "bb54c41bcdcd711b": [
-    "Prüfe auf ",
-    [
-      "host"
-    ],
-    " Einstellungen > Freigabe & Zugriff oder führe `t3 connect status` aus."
-  ],
-  "b3fb340aca1c3cf1": "Verbinde dieses Gerät mit dem Internet. Saturn verbindet sich von selbst neu.",
-  "6c121f1343c70355": "Warte einen Moment. Saturn versucht es von selbst erneut.",
-  "50aa3d832d08ed63": "Wenn es weiter wartet, lade Saturn auf diesem Gerät neu oder starte es neu.",
   "d8acbd125d2486c5": [
     "Öffne auf einem Gerät, das bereits mit ",
     [
@@ -6035,8 +5940,8 @@
     ],
     " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
   ],
-  "f3e316ff9ac84c8f": [
-    "Oder führe `t3 auth connect-device approve ",
+  "a3821ac804c8b5c9": [
+    "Oder führe `saturn auth connect-device approve ",
     [
       "code"
     ],
@@ -6045,13 +5950,6 @@
       "host"
     ],
     " aus."
-  ],
-  "2cdb53a074eaf3e2": [
-    "Aktualisiere Saturn auf ",
-    [
-      "host"
-    ],
-    "."
   ],
   "1bac9f2b328d0f1a": [
     "Aktiviere automatisches Datum und Uhrzeit auf diesem Gerät und auf ",
@@ -6068,43 +5966,13 @@
     ],
     " Einstellungen > Freigabe & Zugriff und aktiviere T3 Connect."
   ],
-  "5aa542d96a0586e4": "Warte eine Minute. Saturn versucht es von selbst erneut.",
-  "da20a85d67fc4a71": "Warte ein paar Minuten. Saturn versucht es von selbst erneut.",
   "e3f82d69d5f4af68": "Wenn es weiter fehlschlägt, kopiere die Diagnosedaten und melde den Fehler.",
-  "4f2ace4d4e73132b": [
-    "Versuche es erneut. Wenn es weiter fehlschlägt, starte Saturn auf ",
-    [
-      "host"
-    ],
-    " neu."
-  ],
-  "559fd34749ff5eb2": [
-    "Wenn das nicht hilft, kopiere die Diagnosedaten und suche im Protokoll von Saturn auf ",
-    [
-      "host"
-    ],
-    " nach der Trace-ID."
-  ],
-  "22c061bbf746d551": [
-    "Stelle sicher, dass ",
-    [
-      "host"
-    ],
-    " wach ist und Saturn darauf läuft."
-  ],
   "39eb7a38b5f05efa": [
     "Ein VPN oder Tailscale-Exit-Node auf ",
     [
       "host"
     ],
     " kann den Tunnel blockieren (Port 7844). Deaktiviere ihn oder lass den Tunnel zu."
-  ],
-  "3819e28f9f4791d8": [
-    "Öffne Saturn auf ",
-    [
-      "host"
-    ],
-    " oder starte es neu."
   ],
   "9bf7e48e6694d2cf": [
     "Stelle sicher, dass ",
@@ -6113,7 +5981,6 @@
     ],
     " wach und online ist."
   ],
-  "66be29976146fa46": "Starte Saturn auf diesem Gerät neu.",
   "a06bdd94d9a766d7": [
     "Wenn es weiter fehlschlägt, entferne ",
     [
@@ -6137,23 +6004,10 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Stelle sicher, dass Saturn auf ",
-    [
-      "host"
-    ],
-    " läuft."
-  ],
   "908211dc25baaa25": "Versuche es erneut. Wenn es weiter fehlschlägt, kopiere die Diagnosedaten.",
   "d794ec1b0592d85a": "Dieses Gerät",
   "febd60fc49e52e52": [
     "Tunnel von ",
-    [
-      "host"
-    ]
-  ],
-  "77cf0dd437e97fc8": [
-    "Saturn auf ",
     [
       "host"
     ]
@@ -6187,17 +6041,6 @@
       "connectionId"
     ],
     " sind nicht verfügbar."
-  ],
-  "14c3786a3f156c23": [
-    "Unter dieser Adresse läuft jetzt eine andere Saturn-Installation (",
-    [
-      "actual"
-    ],
-    ", nicht ",
-    [
-      "expected"
-    ],
-    "). Entferne diese Verbindung und füge sie erneut hinzu."
   ],
   "6a7eefcdebd51956": "Die Zugangsdaten der Umgebung sind ungültig.",
   "0a923bdf389555ac": "Die Zugangsdaten der Umgebung gewähren nicht den erforderlichen Zugriff.",
@@ -6241,13 +6084,6 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " war zu beschäftigt, um zu antworten."
-  ],
   "8abbb805af80b2a5": "Die Kopplungsdaten sind ungültig.",
   "f0d1a3ad1f6a872f": [
     "Diese Adresse führt zu ",
@@ -6259,19 +6095,6 @@
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
   "78b74c9039fcde9a": "Nur gespeicherte Bearer-Umgebungen können bearbeitet werden.",
   "3aebd53b885b54da": "Die gespeicherten Bearer-Zugangsdaten sind nicht verfügbar.",
-  "b621c5f18bf15dbe": [
-    "Aktualisiere Saturn auf ",
-    [
-      "host"
-    ],
-    " manuell; es kann sich nicht selbst aktualisieren."
-  ],
-  "eb5348123c451d7e": [
-    [
-      "host"
-    ],
-    " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
-  ],
   "967e098b5f1cd486": "Verfügbar",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Verbinde...",
@@ -6550,7 +6373,6 @@
     ],
     " zurückgegeben."
   ],
-  "9aaa21da01497d8d": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte Saturn auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
   "2047a3b7ca77f365": "Der DPoP-Nachweisschlüssel des Relays konnte nicht geladen werden.",
   "9516251633488486": "Zeitüberschreitung beim Austausch des DPoP-Zugriffstokens des Relays.",
   "1860144bdea16f13": "Zeitüberschreitung beim Auflisten der Relay-Umgebungen.",
@@ -6825,7 +6647,6 @@
   "805d4132c9755233": "Die Versionen wurden nicht geprüft. Verbinde den Host neu und prüfe die Versionen.",
   "ee8f10f9673d9aa2": "Update ausstehend. Die erforderlichen Tools werden bei der nächsten Verwendung automatisch installiert. Der Host braucht Netzwerkzugriff; eine ältere Installation wird nicht als Ersatz verwendet.",
   "97ecf466ac79272d": "Erforderliche Tools werden bei Bedarf automatisch installiert. Das Prüfen der Versionen installiert oder startet nichts.",
-  "6f99299bcc321604": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
   "eb6ece736b73c30b": "Kein DPoP-Signierer verfügbar, um die Anfrage an die Umgebung zu autorisieren.",
   "1cc3606699b32265": "Der Autorisierungsnachweis für die Anfrage an die Umgebung konnte nicht erstellt werden.",
   "80f2e896f90df81a": "Die Umgebung ist nicht verbunden.",
@@ -7294,12 +7115,9 @@
     ],
     " gruppierte Projekteinträge entfernt."
   ],
-  "883dcb0264d65bf1": "Diese Threads und alle archivierten Threads werden aus Saturn gelöscht. Anbietersitzungen bleiben erhalten.",
-  "f8991a490732b907": "Alle archivierten Threads werden aus Saturn gelöscht. Anbietersitzungen bleiben erhalten.",
   "bebcd316dae945d9": "Dadurch werden nur die Projekteinträge entfernt, nicht die Dateien auf der Festplatte.",
   "35dbd4fa0d95b57e": "Andere Einträge in diesem gruppierten Projekt sind nicht betroffen.",
   "0e54bead1984a4c7": "Diese Aktion kann nicht rückgängig gemacht werden.",
-  "fc2ffe5f298d89fa": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende Saturn und öffne es erneut.",
   "f35ed412353e4761": "Die Umgebung hat nicht auf die PR-Anfrage geantwortet.",
   "fbd8f6c6e68baa18": "Die Umgebung wurde entfernt.",
   "d08ccb18ce9f350f": "Die HTTP-Verbindung der Umgebung ist nicht bereit.",
@@ -7324,37 +7142,37 @@
     ],
     " ist nicht verbunden."
   ],
-  "90164b8a5bf68c9f": [
-    "Es konnte nicht bestätigt werden, dass der Server mit t3@",
+  "de38cf01a9d13173": [
+    "Es konnte nicht bestätigt werden, dass der Server mit Saturn ",
     [
       "version"
     ],
     " weiterläuft. Verbinde dich erneut, um das Ergebnis des Updates zu prüfen."
   ],
-  "0c081aa150cccda2": [
-    "Das Update auf t3@",
+  "70468402ac224040": [
+    "Das Update auf Saturn ",
     [
       "version"
     ],
     " wurde beendet, bevor der Server den Neustart angenommen hat."
   ],
   "a21dc78925a16ea3": "Die Desktop-App wurde fortgesetzt, ohne das vorbereitete Update zu installieren.",
-  "a39fc2719a7760d6": [
-    "Das Update auf t3@",
+  "f72ed9725eeacbf7": [
+    "Das Update auf Saturn ",
     [
       "version"
     ],
     " wurde übernommen."
   ],
-  "94a4108f41bb9fa7": [
-    "Das Update auf t3@",
+  "82448b87ccc6b4d7": [
+    "Das Update auf Saturn ",
     [
       "version"
     ],
     " wurde zurückgerollt."
   ],
-  "b0e78051d0f50f7d": [
-    "Das Update auf t3@",
+  "5eb0cc54f92d2d31": [
+    "Das Update auf Saturn ",
     [
       "version"
     ],
@@ -7401,7 +7219,6 @@
     " erneut zu versuchen."
   ],
   "bea831d808c58a30": "Server-Update fehlgeschlagen:",
-  "806f44c2bf6a1aa6": "Saturn-Tools",
   "4794fd5ae2302a97": [
     [
       "count"
@@ -7848,7 +7665,6 @@
   "86fd5e56fce46f08": "Konfigurierter Hook",
   "983f531acc51c3c2": "Warum werde ich das gefragt?",
   "2f74dfe54d8347e3": "Vollzugriff überspringt Genehmigungen, aber eine Nachfrageregel in den Einstellungen des Agenten trifft auf diese Aktion zu, daher fragt er trotzdem. Entferne diese Regel oder schränke sie ein, um diese Nachfragen zu beenden.",
-  "ec72bcb7a2beb08b": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. Saturn kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
   "1c7d050a23500052": [
     [
       "count",
@@ -9277,90 +9093,6 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Threads erstellt",
-        "declined": "Erstellen von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht erstellt werden",
-        "inProgress": "T3-Threads werden erstellt",
-        "other": "T3-Threads werden erstellt",
-        "stopped": "Erstellen von T3-Threads abgebrochen"
-      }
-    ]
-  ],
-  "8cba2374c6af2325": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Thread gestartet",
-        "declined": "Starten eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gestartet werden",
-        "inProgress": "T3-Thread wird gestartet",
-        "other": "T3-Thread wird gestartet",
-        "stopped": "Starten eines T3-Threads abgebrochen"
-      }
-    ]
-  ],
-  "7143e444132a8d5a": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Threads aufgelistet",
-        "declined": "Auflisten von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht aufgelistet werden",
-        "inProgress": "T3-Threads werden aufgelistet",
-        "other": "T3-Threads werden aufgelistet",
-        "stopped": "Auflisten von T3-Threads abgebrochen"
-      }
-    ]
-  ],
-  "9361a5a94ab1a281": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Thread gelesen",
-        "declined": "Lesen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gelesen werden",
-        "inProgress": "T3-Thread wird gelesen",
-        "other": "T3-Thread wird gelesen",
-        "stopped": "Lesen eines T3-Threads abgebrochen"
-      }
-    ]
-  ],
-  "6a0a61799496d235": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "An einen T3-Thread gesendet",
-        "declined": "Senden an einen T3-Thread abgelehnt",
-        "failed": "Senden an einen T3-Thread fehlgeschlagen",
-        "inProgress": "Wird an einen T3-Thread gesendet",
-        "other": "Wird an einen T3-Thread gesendet",
-        "stopped": "Senden an einen T3-Thread abgebrochen"
-      }
-    ]
-  ],
-  "3632732db1ce1416": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Auf einen T3-Thread gewartet",
-        "declined": "Warten auf einen T3-Thread abgelehnt",
-        "failed": "Warten auf einen T3-Thread fehlgeschlagen",
-        "inProgress": "Wartet auf einen T3-Thread",
-        "other": "Wartet auf einen T3-Thread",
-        "stopped": "Warten auf einen T3-Thread abgebrochen"
-      }
-    ]
-  ],
   "f4dc2a76137673b2": [
     [
       "status",
@@ -9386,20 +9118,6 @@
         "inProgress": "Hintergrund-Wartevorgänge werden aktualisiert",
         "other": "Hintergrund-Wartevorgänge werden aktualisiert",
         "stopped": "Aktualisieren der Hintergrund-Wartevorgänge abgebrochen"
-      }
-    ]
-  ],
-  "0f51af35ebc9e0b0": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Unterbrechung eines T3-Threads angefordert",
-        "declined": "Unterbrechen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht unterbrochen werden",
-        "inProgress": "T3-Thread wird unterbrochen",
-        "other": "T3-Thread wird unterbrochen",
-        "stopped": "Unterbrechen eines T3-Threads abgebrochen"
       }
     ]
   ],
@@ -10047,20 +9765,6 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Metadaten des T3-Threads aktualisiert",
-        "declined": "Aktualisieren der Metadaten des T3-Threads abgelehnt",
-        "failed": "Metadaten des T3-Threads konnten nicht aktualisiert werden",
-        "inProgress": "Metadaten des T3-Threads werden aktualisiert",
-        "other": "Metadaten des T3-Threads werden aktualisiert",
-        "stopped": "Aktualisieren der Metadaten des T3-Threads abgebrochen"
-      }
-    ]
-  ],
   "4324218013bcca9f": [
     [
       "status",
@@ -10686,17 +10390,7 @@
     ],
     " (beim Erledigen)"
   ],
-  "1d532ae8b2574e59": [
-    "Dieser Prompt ist länger als ",
-    [
-      "maxLength"
-    ],
-    " Zeichen, daher hat Saturn ihn nicht geöffnet."
-  ],
-  "6c259b0d84925fb1": "Dieser Prompt enthielt nur unsichtbare Zeichen und ist daher möglicherweise schädlich. Saturn hat ihn nicht geöffnet.",
-  "5ce2e1997e265e92": "Dieser Link verweist auf einen Pull Request, den Saturn nicht lesen kann.",
   "7e2a2a42f64ae9aa": "Dieser Link enthält keinen Prompt.",
-  "a1c2c8fb58478ef7": "Dieser Link verweist auf ein Repository, das Saturn nicht lesen kann.",
   "f6dd82054d2c8b75": [
     "Wenn du stoppst, sendet ",
     [
@@ -10751,15 +10445,8 @@
   "40c8e225eed10ca7": "Geplante Aufgabe aktualisieren",
   "0e50139ae52e8574": "Geplante Aufgabe löschen",
   "426e688beafeafb5": "Nach einem Geheimnis fragen",
-  "65c6ae1b8c479bd9": "T3-Threads erstellen",
-  "0bf893cf81f4d690": "T3-Thread starten",
-  "991645bf3b64de7e": "T3-Threads auflisten",
-  "fd3ad10da61be23e": "T3-Thread lesen",
-  "a4ec28193a956093": "An einen T3-Thread senden",
-  "aff5dac41c1f2c66": "Auf einen T3-Thread warten",
   "6c0f36e93d8e8707": "Workflow stoppen",
   "ad9eee7524568002": "Hintergrund-Wartevorgänge aktualisieren",
-  "19b48fcc52328f1a": "T3-Thread unterbrechen",
   "c2df5bdda884d8bc": "Thread an einen Git-Worktree übergeben",
   "d27ed5407327d529": "Worktree-Status des Threads abrufen",
   "fc504215ae399b8d": "Status des Vorschaubrowsers abrufen",
@@ -10806,7 +10493,6 @@
   "b8f026420851a65e": "Thread-Inhalte durchsuchen",
   "5f92fd5ae0997594": "Thread-Übertragungen lesen",
   "51dba0dc3fafe4af": "Thread organisieren",
-  "aabc7679b1936396": "Metadaten des T3-Threads aktualisieren",
   "bfe15d7f26aa7012": "Branches des Arbeitsbereichs auflisten",
   "509b376752a0aaac": "Vorschau-Tabs auflisten",
   "289a225a6b746ff3": "Vorschau-Tab schließen",
@@ -11628,7 +11314,7 @@
   ],
   "33097b99f6ffff3b": "Die Datei ist auf diesem Computer nicht verfügbar.",
   "5e082ee6394012c0": "Datei kann nicht gezogen werden",
-  "1c921ec74982bc0a": "Versionskonflikt. Bringe Client und Server auf dieselbe T3-Code-Version.",
+  "1c921ec74982bc0a": "Versionskonflikt. Bringe Client und Server auf dieselbe Saturn-Version.",
   "5a9071da109c45cb": "Diese Design-Datei ist kein gültiges JSON.",
   "891e0ec4c7b45484": "VS-Code-Design",
   "a7bcc4ed3e4e3383": "Dieses VS-Code-Design hat keine Farbe „editor.background“, daher lässt sich keine Palette daraus erstellen.",
@@ -12249,7 +11935,7 @@
   "a3bf0c85c10be78d": "Nebenchats können keine Nebenchats starten.",
   "809d0e3585ae77f9": "Subagenten-Threads können keine Nebenchats starten.",
   "2bf8fbd744403f7e": "Nebenchats sind noch nicht bereit. Versuche es gleich noch einmal.",
-  "6697f0f763ca78b0": "Aktualisiere den T3-Code-Server dieser Umgebung, um Nebenchats zu nutzen.",
+  "6697f0f763ca78b0": "Aktualisiere den Saturn-Server dieser Umgebung, um Nebenchats zu nutzen.",
   "7ce4baaec52762dd": "Kehre zum Hauptfenster zurück, um einen Nebenchat zu starten.",
   "04c97ae61f290b83": "Nebenchats sind nach der ersten Nachricht verfügbar.",
   "48b6684ebd5e0190": "Verfügbar, sobald der Worktree des Threads eingerichtet ist.",
@@ -12950,7 +12636,7 @@
       "label"
     ]
   ],
-  "9280922aab6db68c": "T3-Code-Umgebung",
+  "9280922aab6db68c": "Saturn-Umgebung",
   "6f06b922ea9c03e7": "Rechner nicht in dieser App",
   "ad68fc61081a248e": "Cloud-VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -13380,23 +13066,6 @@
   "c65de112b48a66ed": "Kopplungslink hinzufügen",
   "bc8ab792af1d656f": "Auf deinem Computer ausführen:",
   "0ba14e4e920cfa00": "Oder lade die Desktop-App herunter",
-  "0e79b7a6508a6286": "Dann",
-  "363b9991fa23d36b": [
-    "Überspringe die Installation, wenn du ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    " bereits hast. Wenn",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    " nach der Installation nicht gefunden wird, füge den Ordner, den das Installationsprogramm nennt, zu deinem PATH hinzu."
-  ],
   "ba27e7c4e7a7e907": "Tastenkürzel-Datei kann nicht geöffnet werden",
   "36c667ef3056f8c7": "Unbekannter Fehler beim Öffnen der Datei.",
   "72a2da9567734e5e": [
@@ -13986,7 +13655,7 @@
   ],
   "95edd468c7119d8f": "Ansicht konnte nicht wieder geöffnet werden",
   "158a785cabe10dda": "Arbeitsbereichspanel",
-  "4eaea7f162d2e291": "Browservorschauen sind nur in der T3-Code-Desktop-App verfügbar.",
+  "4eaea7f162d2e291": "Browservorschauen sind nur in der Saturn-Desktop-App verfügbar.",
   "0391227db64b87f9": "Terminals sind nur aus einem Projekt-Thread verfügbar.",
   "102c7f0fb471514a": "Dateien sind nur verfügbar, wenn ein Projekt geöffnet ist.",
   "f50dec606ae09c8d": "Diffs sind nur für Server-Threads in Git-Repositorys verfügbar.",
@@ -14160,8 +13829,8 @@
     ],
     " neu gestartet."
   ],
-  "a3bb3a0a88263cca": [
-    "Mit t3@",
+  "b7200a7b3b84e2f1": [
+    "Mit Saturn ",
     [
       "version"
     ],
@@ -14172,7 +13841,7 @@
   "d301890d58e8e79d": "Die Zwischenablage-API ist beim Kopieren des Neustart-Befehls nicht verfügbar.",
   "2bf4d5fc40e2f0fa": "Der Neustart-Befehl konnte nicht in die Zwischenablage kopiert werden.",
   "7c6172e191038f04": [
-    "Die T3-Code-Desktop-Apps auf ",
+    "Die Saturn-Desktop-Apps auf ",
     [
       "servers"
     ],
@@ -14181,7 +13850,7 @@
   "4b615738deb70c94": "Alle aktualisieren",
   "fcd997c4fbc229c5": "Update-Befehl kopiert",
   "8b21f11b7c0996f8": "Neustart-Befehl kopiert",
-  "9aebed060b7e8b35": [
+  "bf983bd947f9f8bf": [
     "Führe `",
     [
       "command"
@@ -14190,10 +13859,10 @@
     [
       "serverLabel"
     ],
-    " aus und starte t3 dann mit deinen üblichen Optionen neu."
+    " aus und starte saturn dann mit deinen üblichen Optionen neu."
   ],
-  "966bdcf0e0beaf09": [
-    "Stoppe t3 auf ",
+  "1e393e47ab0b6551": [
+    "Stoppe saturn auf ",
     [
       "serverLabel"
     ],
@@ -14205,7 +13874,7 @@
   ],
   "bb3c0629dd10fa7b": "Update-Befehl konnte nicht kopiert werden",
   "0c7cddbee4539b14": [
-    "Die T3-Code-Desktop-App aktualisieren, auf der ",
+    "Die Saturn-Desktop-App aktualisieren, auf der ",
     [
       "serverLabel"
     ],
@@ -15706,28 +15375,6 @@
     ],
     ", einen anderen Rechner. Füge ihn stattdessen als eigene Umgebung hinzu."
   ],
-  "522423440ad67c60": [
-    [
-      "label"
-    ],
-    " verwendet Saturn ",
-    [
-      "serverVersion"
-    ],
-    ", dieser Desktop aber ",
-    [
-      "appVersion"
-    ],
-    ", und der Server konnte die Kopplung nicht annehmen. Starte den T3-Server auf ",
-    [
-      "label"
-    ],
-    " neu, damit er ",
-    [
-      "appVersion"
-    ],
-    " verwendet, und versuche es dann erneut."
-  ],
   "c491de1edb2de01a": "Melde dich bei T3 Connect an, um diese Umgebung zu verbinden.",
   "1ffd2114f5398807": "Die T3-Connect-Sitzung ist nicht verfügbar.",
   "584160a2f4e6cbc8": [
@@ -16765,8 +16412,8 @@
   "1b97c33e42a717f1": "Die Umgebung des Entwurfs ist für die Transkriptbereinigung nicht verfügbar.",
   "1db011556ef33d67": "Das ursprüngliche Transkript wurde eingefügt.",
   "6efe47ed9a984825": "Transkriptbereinigung fehlgeschlagen",
-  "148bdf408bc16284": "Der t3-Befehl ist nicht verfügbar.",
-  "1fd1fd941607f813": "Der Status des t3-Befehls konnte nicht geladen werden.",
+  "0ee645c1c68daedb": "Der t3-Befehl ist nicht verfügbar.",
+  "88c1ec2649ea3c6c": "Der Status des t3-Befehls konnte nicht geladen werden.",
   "9b0bc9933df21dd0": "Netzwerkzugriff des Desktops ist nicht verfügbar.",
   "cd762e21e23327b2": "Der Freigabestatus des Desktop-Servers konnte nicht geladen werden.",
   "fdc822182cb2f080": "Die angebotenen Desktop-Endpunkte konnten nicht geladen werden.",
@@ -16822,22 +16469,8 @@
     ],
     " nicht installiert. Du kannst es jetzt hinzufügen; es funktioniert dort, sobald es installiert ist."
   ],
-  "aa30d8b44a042e51": [
-    "Saturn prüft nach dem Hinzufügen, ob ",
-    [
-      "provider"
-    ],
-    " installiert ist."
-  ],
   "50a7509fbd1ffd51": "Während des Hinzufügens schließen?",
   "aa2eaad62af67d7b": "Das Hinzufügen wird trotzdem abgeschlossen.",
-  "d9fa5c9ce5143da4": [
-    "Saturn verwendet den Namen ",
-    [
-      "name"
-    ],
-    " für den Anbieter selbst. Wähle einen anderen für dieses Konto."
-  ],
   "d6e51caf0bf1df54": "Gespeichert",
   "964bf1f1730cb384": [
     [
@@ -16847,7 +16480,7 @@
   ],
   "32fc030f2962f0cf": "Verbinde dich mit diesem Server, um nach Releases zu suchen.",
   "14cba9a2080ebbc9": "Dieser Server unterstützt keine Registry-Abfragen. Aktualisiere ihn, bevor du den Kanal wechselst.",
-  "5d381e48fec89417": "Die npm-Registry dieser Umgebung konnte nicht geprüft werden. Prüfe die Verbindung und die Registry-Einstellungen.",
+  "357644c8ab02c9f9": "Saturn-Releases konnten nicht geprüft werden. Prüfe die Verbindung dieser Umgebung.",
   "86fc7cdafcf9b958": "Verbinde dich mit einem Server, um nach Releases zu suchen.",
   "b7aedb07ed89a954": "Es ließ sich nicht feststellen, ob diese Umgebung auf diesem Computer läuft.",
   "6f0b47519a5e3916": "Portweiterleitung braucht die Desktop-App.",
@@ -16905,6 +16538,28 @@
   "516ba3b741c07f77": "Ungültige Eingabe zum Starten des Terminals",
   "49413c094f376c9d": "Diese Umgebung konnte keine Nutzung melden.",
   "78a3c5c5e2ef4710": "Diese Verbindung kann keine Threads oder Projekte ändern.",
+  "1671312ed24d8bcc": "Behalten",
+  "25620efdabca0971": "Ausführung konnte nicht geschlossen werden",
+  "c8bce863ffcd12fb": "Ausführung geschlossen",
+  "4a1b82d33d510e95": "Die Prüfungen laufen. Das kann eine Weile dauern. Sie laufen weiter, wenn du dieses Fenster schließt.",
+  "def51f0365757389": "Die Abschlussprüfungen sind fehlgeschlagen.",
+  "259e6daae4fd327a": "Die Abschlussprüfungen wurden bestanden.",
+  "d9b256b39ec54106": "Diese Ausführung ist geschlossen.",
+  "59fab38a2c9666ee": "AgentMesh kann vor dem Schließen der Ausführung Build, Tests und Review des Projekts durchführen.",
+  "1a8c80674775b291": "Ausführung als erledigt markieren",
+  "6132e439bcfbaf04": "Ohne Prüfungen schließen",
+  "42c2baeba77affc3": "Prüfungen erneut ausführen",
+  "d8b9c2d6d8b417c1": "Prüfen und schließen",
+  "18093e3320538d45": "AgentMesh-Navigationspfad",
+  "b07056ffb9028673": "Suche nach hängenden Agenten fehlgeschlagen",
+  "f3f5e1870b18b90d": "Nach hängenden Agenten gesucht",
+  "b8ddcf77a5ed3ee9": "Offene Ausführungen",
+  "18a62fa3bf6c59f2": "Alle Ausführungen",
+  "2e0ae71e0b6937b5": "Ausführungen konnten nicht geladen werden",
+  "5769b508b01f34ac": "Keine Ausführungen",
+  "f5822a00f66e487e": "Ausführungen erscheinen hier, sobald ein Agent eine mit AgentMesh startet.",
+  "a8d97937c948d0f9": "Keine Ausführung hat diesen Status.",
+  "387f90fe639f818a": "AgentMesh-Ansicht",
   "6299380f954608f7": "Diese Umgebung ist nicht erreichbar. Versuche es erneut.",
   "697606d455431465": "Dieser Anmeldelink ist unvollständig",
   "f3232d0fa98c4014": "Schließe diese Seite und starte die Anmeldung erneut über deinen Agenten.",
@@ -16943,14 +16598,14 @@
   ],
   "64a47e3d433dc74c": "Wird abgelehnt…",
   "1017e5f07acb58b8": "Schließe diese Seite und starte die Anmeldung erneut über deinen Agenten.",
-  "6bb3737f6cec520c": [
+  "21d68cb4f0d51485": [
     "Öffne auf einem Gerät, das bereits mit dieser Umgebung verbunden ist, Einstellungen → Freigabe & Zugriff und genehmige den Code. Oder führe",
     " ",
     {
       "t": "code",
       "i": 1,
       "c": [
-        "t3 auth connect-device approve ",
+        "saturn auth connect-device approve ",
         {
           "i": 2,
           "v": "v"
@@ -17035,13 +16690,13 @@
   ],
   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
   "e9f4b93c4ec30453": "Anmeldecode",
-  "e813e97237bc096b": [
+  "e3146fa638a888bb": [
     "Hol dir einen über „Saturn in einer anderen App verwenden (MCP)“, Einstellungen → Freigabe & Zugriff oder",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "saturn auth pairing create"
     },
     " auf diesem Rechner."
   ],
@@ -17251,6 +16906,38 @@
   "80391d61ed9e0839": "Thread fortsetzen",
   "c15fea239e040477": "Eingabefeld öffnen, um zu komprimieren und zu senden",
   "6ed1f6ebea9e3f63": "Nachricht senden",
+  "6de69f985a5eb5dd": "Unterbrechen",
+  "584d80a616103d2b": "Ausführung nicht gefunden",
+  "0c73e55b9635fc72": "AgentMesh führt diese Ausführung nicht mehr.",
+  "90aecc1a9e782234": "Ausführung konnte nicht gelesen werden",
+  "55d15da9e3f6c84f": [
+    "Nachricht an ",
+    [
+      "role"
+    ]
+  ],
+  "38f9ba0ef75954c8": "Der Agent liest sie in seinem aktuellen Durchlauf.",
+  "50520fb1de686787": "Dieser Agent arbeitet gerade nicht. Deine Nachricht startet einen neuen Durchlauf.",
+  "239e02315a53e240": "Nachricht",
+  "3c1b66a2c683daa3": "Senden",
+  "d9829ff416cd9e16": "Nachricht konnte nicht gesendet werden",
+  "1bbecf7ef7f3ce31": "Nachricht gesendet",
+  "4f4279eee2ab2bb6": "Agent konnte nicht unterbrochen werden",
+  "1e9178dd49cb8ae5": "Status konnte nicht geändert werden",
+  "4f1832fb698f5427": [
+    "Leitung: ",
+    [
+      "lead"
+    ]
+  ],
+  "e4069c27c3532b77": "Prüfungen laufen",
+  "31267e9436f284dd": "Prüfungen fehlgeschlagen",
+  "f932f388907dace5": "Prüfungen bestanden",
+  "bece2bbf76578f18": "Status setzen",
+  "d7e0dc16918f3cfa": "Ändert nur die Anzeige, nicht die Agenten",
+  "a881f20ee1d07f09": "Als erledigt markieren",
+  "47ea959be516fd95": "An dieser Ausführung arbeiten keine Agenten.",
+  "4ad9c747ac74f6b6": "Bericht",
   "ec537f9a128255ed": "Der Snapshot ist nicht mehr verfügbar.",
   "ea6854b703167275": "Der Snapshot ist noch nicht bereit zum Kopieren.",
   "27462e1470f4846e": "Spracheingabe wird vorbereitet",
@@ -17358,6 +17045,10 @@
     ]
   ],
   "d3b340e769135606": "Save as Skill",
+  "9e75faad7d6c173c": "Schreibt eine wiederverwendbare SKILL.md nach .agents/skills, damit jeder Agent diesen Ablauf aufrufen kann.",
+  "9caed881c8b20a6f": "Name des Skills",
+  "02af58edead1ff39": "Wöchentlicher Ops-Bericht",
+  "65462f3c803ab354": "Kurzname",
   "6776c8c65bce6d94": [
     "Neuer Thread in ",
     {
@@ -18679,6 +18370,7 @@
   "83573caaca81c9e4": "Plan einklappen",
   "ab327fb1fdb92a79": "Plan ausklappen",
   "0a9329ecdd07ae0d": "Wird gespeichert...",
+  "3a5eb0359bab8063": "SKILL.md speichern",
   "ab72d114d0d156a9": "Speichern",
   "17a26127d9e6c769": "Gruppe erstellen",
   "b1d47cb8da547ee1": "Threads bleiben in ihren aktuellen Listen.",
@@ -18996,9 +18688,9 @@
   "fdf8fa12eea66c61": "Von Saturn gesendet",
   "7635dd64bbbe10ec": "Automatisierung öffnen",
   "6f0e108a57a89d78": "Pull Requests nicht verfügbar",
-  "5db50cc7a547a096": "Aktualisiere den T3-Code-Server dieser Umgebung, um Pull Requests zu durchsuchen.",
+  "5db50cc7a547a096": "Aktualisiere den Saturn-Server dieser Umgebung, um Pull Requests zu durchsuchen.",
   "9d4dd7d1d3c2c1bf": "Issues nicht verfügbar",
-  "61452ed36bb0c9b8": "Aktualisiere den T3-Code-Server dieser Umgebung, um Issues zu durchsuchen.",
+  "61452ed36bb0c9b8": "Aktualisiere den Saturn-Server dieser Umgebung, um Issues zu durchsuchen.",
   "d11234c744676a1e": [
     [
       "label"
@@ -20050,7 +19742,6 @@
     ]
   ],
   "82bae19370780d87": "Erneut prüfen",
-  "e70e15600bd79a77": "Hinzufügen",
   "d75da1327d7c4b27": "Eigene Kopie der Agenten hinzufügen",
   "0019e97b2f3494a0": "Aktivieren",
   "d9490cd0395a943f": "Deaktivieren",
@@ -21477,7 +21168,6 @@
   "5f22769ea6e0ca23": "Mobile Clients",
   "e3fdf96d0915cc82": "Mobilgeräte, die Benachrichtigungen von deinen Umgebungen erhalten.",
   "fe4e834cd36123fe": "Keine mobilen Clients",
-  "fdbd3d3802fb31a2": "Installiere Saturn auf deinem Smartphone und melde dich bei T3 Connect an, um Push-Benachrichtigungen und Live-Aktivitäten zu erhalten.",
   "de111af2fe5653a6": "Mobile Clients konnten nicht geladen werden",
   "789f6d23627d33da": "T3-Connect-Einstellungen",
   "095fd3460c161958": "Es ist nicht mehr in deinem T3-Connect-Konto.",
@@ -21655,7 +21345,7 @@
   "c246e33dafd359cc": "Hinzufügen",
   "6e9c8c936d00accd": "Autorisierungsanfrage",
   "574d77de110f6229": "Dieser Verbindungslink ist unvollständig",
-  "44a4ac4b96c80f53": "Dem Link fehlt die Autorisierungsanfrage. Führe `t3 connect` in deinem Terminal erneut aus und öffne die neu ausgegebene URL.",
+  "07daada34c7b4573": "Dem Link fehlt die Autorisierungsanfrage. Führe `saturn connect` in deinem Terminal erneut aus und öffne die neu ausgegebene URL.",
   "07f8d431b51259fc": "Browser-Autorisierung",
   "4875506ed308b0d1": "Dein Terminal wird verbunden",
   "1bde34f41322fad2": "Weiterleitung zur Autorisierung von T3 Connect für deine CLI…",
@@ -23168,6 +22858,7 @@
   "d37430d49c7b81e2": "Zugewiesene Personen",
   "6c153c606975ca7d": "Zum Ändern zugewiesener Personen ist Triage-Zugriff auf diesen Tracker nötig.",
   "43fd78982dfdb01f": "Beschreibung",
+  "f25a389ed5fef723": "Wann sollen Agenten diesen Skill verwenden?",
   "5409427d66947407": "Beschreibung bearbeiten",
   "0b1272e86761a7d9": "_Keine Beschreibung angegeben._",
   "7a35b2050efbd057": [
@@ -23406,6 +23097,17 @@
   ],
   "8997cba2abc2b94f": "Nur von dir genehmigte Apps können sie nutzen. Du kannst sie in den Einstellungen abschalten.",
   "e0ba31a8b02bd1a8": "Aktivieren",
+  "f0bfc2f4382b2a6c": "Diesen Entwurf löschen?",
+  "dda0b75fc5854fda": "Löschen",
+  "2a1adc374948a52f": "Nichts wartet auf dich",
+  "cbd68307832883ff": "Hier erscheinen Fragen aus Ausführungen und Workflows sowie Aufgabenentwürfe von Agenten.",
+  "ada68ba0e84f64fe": "Felder fehlen",
+  "51e9ac3763377a6b": "Gib Name, Kurzname, Beschreibung und Anweisungen an.",
+  "b276a01ad989fddd": "Kein Arbeitsbereich ausgewählt",
+  "bba77bf6ce623d78": "Wechsle zum globalen Bereich oder öffne einen Thread in einem Projekt.",
+  "b4187d7bc6685787": "Skill konnte nicht gespeichert werden",
+  "77d19898230f2b24": "SKILL.md konnte nicht geschrieben werden.",
+  "fe946584c1dcdf65": "Skill gespeichert",
   "92fb7ae87f357ba8": "Tunnel verwalten",
   "f035d15b725e7af5": "Wenn die App die Anmeldeseite öffnet, wähle aus, was sie darf, und genehmige es mit deinem T3-Connect-Konto.",
   "815797a8ec35954c": [
@@ -23998,10 +23700,7 @@
     ]
   ],
   "37594e7aadec2c39": "Smartphone",
-  "38b625a24c80fbda": "T3-Code-App für iPhone und Android",
-  "d555ef79e7e50037": "T3 Connect prüfen",
-  "13cf23e550bff7c3": "T3 Connect ist aktiv, aber die App kann diesen Computer nicht erreichen.",
-  "2a87380f9cfca8b4": "Angemeldet. Gib diesen Computer frei, damit die App ihn erreichen kann.",
+  "3582ffc3d3467774": "LAN- und Tailscale-Kopplung öffnen",
   "cbd74fb932556cd7": "Prüfe den Befehl und drücke dann Enter, um ihn auszuführen.",
   "e0d076c5eb27f9e9": "Das Einrichtungsterminal konnte nicht geöffnet werden.",
   "3bc215a0bf819a72": "Befehl wird vorbereitet...",
@@ -24088,27 +23787,7 @@
   ],
   "e91952ce5869d80c": "jetzt",
   "216ab7514aea1d61": "Ohne Agenten starten",
-  "d61b3621a99dbb74": [
-    "Saturn erfasst pseudonyme Produktnutzungsdaten, um die App zu verbessern. Um die Stufe zu ändern oder sie auszuschalten, öffne die Einstellungen. Details stehen in der",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Datenschutzerklärung"
-    },
-    "."
-  ],
   "3ea437f214bc0c1d": "Zurück",
-  "b33f35083757b42c": [
-    "Siehe",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "Datenschutzerklärung"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivieren",
   "867aad9fa51d58df": "Alle einrichten",
   "d45aa3e45e1f98e3": [
@@ -24148,11 +23827,7 @@
     "-Verlauf"
   ],
   "ad1b2417624151e2": "Saturn auf dem Smartphone nutzen",
-  "37c66042ce1906da": "Scanne mit deinem Smartphone, um die App zu holen.",
-  "1b4364ef89b07f35": "T3 Connect konnte nicht geprüft werden.",
-  "7b10d40dd15938e5": "Dein Smartphone kann diesen Computer erreichen. Melde dich in der App mit demselben Konto an.",
-  "8330812e7b81f020": "T3 Connect ist für diesen Computer aktiv. Melde dich in der App mit demselben Konto an.",
-  "b625d6ba3be34a56": "Melde dich hier bei T3 Connect an und dann in der App mit demselben Konto.",
+  "b4545dfaa717e60d": "Verbinde dich direkt über dein lokales Netzwerk (LAN) oder Tailscale HTTPS mit einem Kopplungslink oder QR-Code. Kein Cloud-Konto erforderlich.",
   "fc05a3512bf05489": "Wird geprüft…",
   "8ea6b18a95b11d41": [
     "Führe",
@@ -24169,7 +23844,7 @@
     "in diesem Terminal aus."
   ],
   "9d9b9624c7bd95df": "Andere Ordner",
-  "cf0f6af764c149e2": [
+  "c841ce612c1f2f46": [
     "Zu ",
     {
       "i": 1,
@@ -24180,16 +23855,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "saturn"
     },
     " zu verwenden."
   ],
-  "aa11fcec9c893353": [
+  "9789a229feaced5c": [
     "Verwende ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "saturn"
     },
     " in jedem Terminal. Fügt eine Zeile zu",
     " ",
@@ -24251,7 +23926,7 @@
   ],
   "ea8745cfdf25286d": "Cookies löschen",
   "2f7b5572591cd41e": "Cache leeren",
-  "e7eedd3e96597922": "Die Vorschau ist nur in der T3-Code-Desktop-App verfügbar.",
+  "e7eedd3e96597922": "Die Vorschau ist nur in der Saturn-Desktop-App verfügbar.",
   "4c3c081c81a78125": "Kopple diesen Client erneut mit Vorschauzugriff, um Browservorschauen zu steuern.",
   "62b5ae473fdf126c": [
     [
@@ -24331,7 +24006,7 @@
   "b0a1af4e89b4e8f3": "Das ausgewählte Element konnte nicht erfasst werden",
   "41ac21fdaa637d6d": "Die Anmerkung wurde ohne Screenshot behalten.",
   "9549a160004549ab": "Die Seite wurde nicht geladen. Auswählen ist erst möglich, wenn die Seite gerendert ist",
-  "eda3ae7736ee480c": "Dieser Tab ist in der T3-Code-Desktop-App geöffnet.",
+  "eda3ae7736ee480c": "Dieser Tab ist in der Saturn-Desktop-App geöffnet.",
   "f106196e1bc1a00a": "Vorschau kann nicht ausgelagert werden",
   "0e3e43dd1a4b9723": "Schwebende Browservorschau",
   "8e68e7854bab1b9f": "Ausgelagerte Vorschau schließen",
@@ -26573,7 +26248,7 @@
   "a29603c0eaad2794": "Pull Requests durchsuchen oder label:bug",
   "15ee8bc75c1646fe": "Wähle zuerst einen Pull Request",
   "73b5306b70c02abc": "Pull Requests werden geladen…",
-  "a20c9cfd57f9fea8": "Aktualisiere deine T3-Code-Server, um Pull Requests zu durchsuchen.",
+  "a20c9cfd57f9fea8": "Aktualisiere deine Saturn-Server, um Pull Requests zu durchsuchen.",
   "afacf4f25b6a2a2a": [
     [
       "error"
@@ -27333,7 +27008,6 @@
   "20f3cb39c1f669d7": "ACP-Anbieter konnte nicht deaktiviert werden",
   "47d6ece51d3ebbb2": "Abmelden vom ACP-Agenten fehlgeschlagen",
   "d625821545e3ae43": "Native Sitzungen",
-  "d92270ccb20ba9fd": "Unterhaltungen des Agenten als T3-Threads fortsetzen.",
   "e516960215bf709e": "Füge ein Projekt hinzu, bevor du Sitzungen importierst.",
   "8b3cdd5bc557db66": "Wird abgemeldet",
   "5271f62a8c9e39ef": "Abmelden",
@@ -27441,12 +27115,12 @@
   ],
   "92d06a062c5b5236": "Umgebung hinzufügen",
   "57523972fdd8efe5": "Kopple diesen Rechner erneut über eine andere Adresse, etwa seinen Tailscale-Namen. Er wird den vorhandenen Routen hinzugefügt, statt einen zweiten Rechner anzulegen.",
-  "063bcb497a48e505": [
+  "37506505989d7f69": [
     "Erstelle auf ",
     [
       "environment"
     ],
-    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein."
+    " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `saturn auth pairing create`, und gib ihn hier ein."
   ],
   "b8202934a70c3f04": "Eine weitere Umgebung mit diesem Client koppeln.",
   "6376c778fad07067": "Gib einen Backend-Host und einen Kopplungscode ein.",
@@ -27614,7 +27288,6 @@
   "b35256ca61016104": "Quelle hinzufügen",
   "27b770d3402abfa2": "Erweitert",
   "2f0c483a5aea8b35": "Artwork",
-  "e1ade8e1d15f6e0d": "Nightly-Artwork",
   "e37677a15b1dc4dc": "Dev-Artwork",
   "83e9890e28774019": "Versions-Badge",
   "fa19d6dfe885a810": "Komfortabel",
@@ -27623,10 +27296,6 @@
   "3030dbd27556b44d": "Wie Chat",
   "6e884c1f8bd20472": "Wort",
   "355a2fee28a2a337": "Balken",
-  "9d870d19f23c6721": "Nur integrierte Designs zeigen Artwork, daher zeigt dieses Design das Versions-Badge.",
-  "054c67007b708d88": "Nur integrierte Designs zeigen Artwork.",
-  "ad0aa38ee9fe8b32": "Wähle, wie Dev- und Nightly-Umgebungen gekennzeichnet werden.",
-  "ae855c2abea26b43": "Dev- oder Nightly-Artwork im Kopf der Seitenleiste anzeigen.",
   "a995ac8a302b6845": "Farben & Designs",
   "ae718f151c87307e": "Oberfläche",
   "409e93ab18470e6c": "Passe den Kontrast von Farben und Rahmen in der ganzen Oberfläche an.",
@@ -28174,18 +27843,18 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "t3 konnte nicht installiert werden",
-  "53d25c6a8148e181": "t3 konnte nicht entfernt werden",
-  "c5e4d388ae5d901d": "t3 konnte nicht zu PATH hinzugefügt werden",
-  "dda730d24a4034fa": [
-    "Ein anderes t3 unter ",
+  "c7ab30e7e0615deb": "saturn konnte nicht installiert werden",
+  "8afeb7be5b65f083": "saturn konnte nicht entfernt werden",
+  "2c510ca602f505df": "saturn konnte nicht zu PATH hinzugefügt werden",
+  "7765e3b32bbe3fb2": [
+    "Ein anderes saturn unter ",
     [
       "path"
     ],
     " wird in einem neuen Terminal zuerst ausgeführt. Entferne es, um das von Saturn zu verwenden."
   ],
-  "aede42102904f333": [
-    "Die CLI von Saturn als `t3` in jedem Terminal in WSL (",
+  "ef11beca1e805107": [
+    "Die CLI von Saturn als `saturn` in jedem Terminal in WSL (",
     [
       "distro"
     ],
@@ -28202,7 +27871,7 @@
     ],
     " installiert. Öffne ein neues WSL-Terminal, um es zu verwenden."
   ],
-  "b5de56eab5cea1d8": [
+  "bee77a0653078eb6": [
     "In WSL (",
     [
       "distro"
@@ -28211,9 +27880,9 @@
     [
       "path"
     ],
-    " installiert, das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `t3` auszuführen."
+    " installiert, das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `saturn` auszuführen."
   ],
-  "28342dc289c8f7d3": "Die CLI von Saturn als `t3` in jedem Terminal ausführen.",
+  "8e0b1057ac5db976": "Die CLI von Saturn als `saturn` in jedem Terminal ausführen.",
   "497204e7b2dfae2d": [
     "Installiert unter ",
     [
@@ -28239,15 +27908,15 @@
     ],
     ", das noch nicht in deinem PATH ist."
   ],
-  "06d1d1d6663b2bf2": [
+  "fba7ca526f7a52c6": [
     "Installiert unter ",
     [
       "path"
     ],
-    ", das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `t3` auszuführen."
+    ", das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `saturn` auszuführen."
   ],
-  "9fcba6ab75be131d": "Entfernen",
-  "5a7141d30e272792": "Installieren",
+  "cde7b8eebdce4a51": "Entfernen",
+  "47abfd9455df61f2": "Installieren",
   "73076e4b1abe7154": "OpenRouter-Modell",
   "3dd684fce2f7fd48": "Transkriptionsmodelle durchsuchen",
   "d6a83a50104ff552": "Diese Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
@@ -28429,17 +28098,8 @@
     ],
     "."
   ],
-  "8ab39dcbb580141d": [
-    "Verwaltet von Saturn · v",
-    [
-      "version"
-    ],
-    "."
-  ],
   "b9c862d60252ffbd": "Codex aktualisieren",
   "24e64c9fa03cebcc": "Verwendet den benutzerdefinierten Befehl unten.",
-  "5c41a133a076f2d5": "Saturn kann es hier nicht installieren.",
-  "76b43259ce12e1d7": "Saturn lädt Codex für dich herunter und verwaltet es.",
   "222f13f4adfb81ed": [
     "Fahre bei OpenAI als ",
     [
@@ -28447,7 +28107,6 @@
     ],
     " fort."
   ],
-  "804b41d2d3ca3b23": "Trenne Saturn auch in den ChatGPT-Einstellungen.",
   "505101204c4bea25": "Melde dich bei OpenAI mit dem Konto an, das du hier wählst.",
   "ed66a38561f3551f": "Sichtbarkeit der Konto-E-Mail umschalten",
   "b7dfcbdfda54b4e4": "Klicken, um die E-Mail anzuzeigen",
@@ -28481,7 +28140,6 @@
   ],
   "7d2b415089bfa0a0": "Wenn die Anmeldung nicht zu Saturn zurückkehrt, füge die URL der letzten localhost-Seite ein.",
   "90f46dbf8782cfde": "Verbinden",
-  "90ad13e5c4703e22": "T3 Desktop für automatische Rückkehr verwenden",
   "2f056879bcdd3ef5": "Probleme bei der Anmeldung?",
   "6bc82694ee1b3f7b": "Verbindung wiederholen",
   "ee07cdc25d1562d0": "Codex aktualisieren",
@@ -28639,7 +28297,7 @@
     "."
   ],
   "366db3049be070cc": "Auf allen Schnittstellen freigegeben.",
-  "f81210ecb91f54fd": "Nur dieser Rechner kann sich verbinden, und deine eigenen Geräte, wenn T3 Connect aktiviert ist.",
+  "9f6f5b0212b083a7": "Only this machine can connect. Turn on Network access or Tailscale HTTPS to pair your phone or other devices directly without an account.",
   "792ac45bbfe850bd": "Diese Verbindung kann die Netzwerkfreigabe weder anzeigen noch ändern.",
   "95fdc73f6ac30759": "Der Remote-Zugriff ist bereits konfiguriert. Ändere die Netzwerkfreigabe dort, wo der Server gestartet wird.",
   "a85d67300d52c648": "Nur dieser Rechner kann sich verbinden. Starte mit einem Nicht-Loopback-Host neu, um Remote-Kopplung zu ermöglichen.",
@@ -29102,7 +28760,6 @@
     " konnte nicht gesendet werden"
   ],
   "ffdd21efa04271ce": "Prozess wurde bereits beendet",
-  "9dc8e988e685158a": "Der Prozess ist kein Unterprozess des T3-Servers. Er wurde möglicherweise bereits beendet.",
   "ed33043f6024489c": "Verbinde eine Umgebung, um die Diagnose zu sehen.",
   "09dcfad3da6317c4": "Diagnosezugriff wird geprüft…",
   "3eb589386105b027": "Laufende Prozesse",
@@ -29117,7 +28774,6 @@
   "d489f6ab9a0ef0cd": "Ressourcenverlauf",
   "2f19f17367b3ab23": "Ressourcenverlauf aktualisieren",
   "cb4cf9fd738f6d4d": "CPU-Zeit",
-  "4721d7f4ca1f7953": "Ungefähre aktive CPU-Zeit des T3-Server-Stammprozesses und seiner Unterprozesse im gewählten Zeitraum. Sie wächst nur, solange erfasste Prozesse CPU nutzen, und ältere Messwerte fallen heraus, wenn sich das Zeitfenster verschiebt.",
   "683c45c1912cd9de": "Messwerte",
   "c3b9d0afcb711282": "Vom Server im Speicher gehaltene Prozessmesswerte. Der Server misst nur, solange die Diagnose geöffnet ist, und die Werte werden beim Neustart des Servers zurückgesetzt.",
   "6fc1033f8bf7f4ed": "Intervall",
@@ -30352,7 +30008,6 @@
   "7649181bd2173f19": "Automatisch",
   "a0027242afc82925": "Agenten senden kein Feedback an das T3-Team.",
   "96f205b7747a60c2": "Wenn du darum bittest, zeigen Agenten dir einen kurzen Bericht über Saturn und senden ihn mit deiner Zustimmung an das T3-Team.",
-  "973891de5fb220db": "Agenten melden auch selbstständig Probleme mit Saturn, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
   "36cb362e5532a52c": "Schlichte Seitenleiste ausschalten",
@@ -30370,7 +30025,6 @@
   "53d1365efb943e75": "Teile einen Thread mit einem Gast, der ihn live im Browser verfolgt und Nachrichten sendet, die du genehmigst. Melde dich bei T3 Connect an, um Gastlinks zu nutzen.",
   "8d64869059ad6f90": "Gastlinks",
   "1c1929d5704758d3": "Verknüpfte Umgebungen",
-  "612cd1682e2c6ea7": "Führe mehrstufige Workflows aus Dateien im Ordner workflows des T3-Home dieses Servers aus. Öffne sie über die Befehlspalette. Solange es aus ist, läuft nichts aus diesem Ordner; Läufe warten, bis es wieder an ist.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "Wie viele übersprungene Läufe jeder Workflow in seinem Verlauf behält. Ältere übersprungene Läufe werden gelöscht; Läufe, die etwas getan haben, bleiben immer erhalten.",
   "a8db80235fa5f820": "Behaltene übersprungene Läufe auf Standard zurücksetzen",
@@ -30601,7 +30255,7 @@
     ],
     " verknüpft und holt daher den Kopplungscode. Kein Code zum Einfügen nötig."
   ],
-  "d7417ba9f3a49bf5": "Unter „Freigabe & Zugriff“ dort oder mit t3 pair",
+  "49c0f98e3d0420e0": "Unter „Freigabe & Zugriff“ dort oder mit saturn pair",
   "6cb06b0b48367329": [
     "Auch ",
     [
@@ -30810,15 +30464,6 @@
   "0be6b2546df12f66": "Stoppen",
   "7dbd7e8943e8931f": "Mikrofon wird geöffnet…",
   "efa31f38b611e912": "Diese Aufnahme konnte nicht abgespielt werden. Versuch erneut aufzunehmen.",
-  "5e863511e8af63b1": "iPhone und iPad",
-  "9c44d877725e13a7": "Verbinde dich von deinem Smartphone oder Tablet mit deinem Server.",
-  "a70037f5ab490816": [
-    [
-      "store"
-    ],
-    "-Link"
-  ],
-  "cdcdc54a444a3636": "Mit der Kamera deines Smartphones scannen.",
   "8f3543ce0f2efc8f": "Benachrichtigungen erfordern einen unterstützten Browser über HTTPS oder die Desktop-App. Nur Ton ist weiterhin verfügbar.",
   "ef17f1556922239b": "Benachrichtigungen sind in diesem Browser nicht verfügbar. Nur Ton ist weiterhin verfügbar.",
   "9ee6f063bf6f5ed6": "Erlaube Benachrichtigungen in deinen Browser- oder Systemeinstellungen und wähle diese Option dann erneut. Nur Ton ist weiterhin verfügbar.",
@@ -31200,20 +30845,6 @@
     " wird geprüft…"
   ],
   "c510b1a477fdfb55": "Anmeldemöglichkeiten werden geprüft…",
-  "444f5d5fd21901dd": [
-    "Melde dich außerhalb von Saturn bei ",
-    [
-      "provider"
-    ],
-    " an."
-  ],
-  "d6823b7a5a62daea": [
-    "Falls ",
-    [
-      "provider"
-    ],
-    " ein Konto benötigt, melde dich außerhalb von Saturn an."
-  ],
   "a4122720df3b4983": [
     "Installiere ",
     [
@@ -31221,7 +30852,6 @@
     ],
     ", um dich anzumelden."
   ],
-  "660d877024608ca5": "Saturn kann nicht feststellen, ob du angemeldet bist.",
   "d8845dd7a67b22d2": "Nicht verbunden.",
   "2ff57f87e8109ebd": "Anmeldung beim Anbieter fehlgeschlagen. Versuch es erneut.",
   "445d87468187ff0e": "Dieser Anmeldelink ist keine Webadresse und wurde daher nicht geöffnet.",
@@ -31559,7 +31189,6 @@
   "da416e6391e24b47": "Aus der ACP Registry, z. B. devin.",
   "fcbc7f7fe0d10ae4": "Wird anstelle des Programms der Registry ausgeführt.",
   "b42f06e659480a8b": "ID einer Anmeldemethode, die der Agent anbietet.",
-  "2ca0359ad643384d": "Leer lassen, damit Saturn einen startet.",
   "6cc2a57cc714f6f8": "Nur, wenn dieser Server eines verlangt.",
   "f32851a69a452712": "Zusätzliche Argumente für pi --mode rpc.",
   "2a89ab4eaa034e67": "Erfordert Kiro Pro oder höher.",
@@ -31678,7 +31307,6 @@
     " entfernt"
   ],
   "aa0c68302867f8aa": "Anbieter entfernt, aber seine installierten Dateien sind noch vorhanden",
-  "1e152e52e1854268": "Diese Umgebung unterstützt diese Einstellung nicht. Aktualisiere Saturn dort.",
   "07d441d36e89e44a": "Bereinigung der verwalteten Binärdatei fehlgeschlagen.",
   "7e711a0ac38e9d8c": "Anbieterstatus aktualisieren",
   "7588f9ca8cb7e819": "Dieser Anbieter ist auf diesem Gerät nicht mehr verfügbar.",
@@ -31995,7 +31623,6 @@
   "400a0f9306c4cf67": "Renderer",
   "c087e1da0dc9378b": "Electron Utility",
   "3cbac41eddac50a5": "Monitor",
-  "82d18b1120d49c38": "T3-Prozess",
   "addc78bb457301d6": "Speicher-Bytes",
   "dbcb24b060cb8669": "Logische Bytes",
   "002cdca641ce0cb6": "Alle I/O-Bytes",
@@ -32192,7 +31819,6 @@
   "cd6fd6913adfa373": "Anzahl",
   "4d05417a58dd4fc2": "Es wurden noch keine instrumentierten Anwendungs-I/O erfasst.",
   "ca04162de1fbce83": "Telemetrie-Snapshot aktualisieren",
-  "2b067fba95e3312b": "Systembedarf von T3",
   "68adbf70a881158a": "Native Live-Zähler für den Server, Anbieter, Terminals, Desktop-Prozesse und den Monitor selbst.",
   "d8aa38c63052c605": "Monitor erneut versuchen",
   "1486685f8451aff4": "Host-Zustand",
@@ -32212,6 +31838,8 @@
   "1f9cf5bf4b81c465": "Native Zähler zeigen, welcher Prozess liest oder schreibt. Diese Zähler auf Anwendungsebene identifizieren bekannte T3-Vorgänge, sodass sich Prozessspitzen bestimmten Persistenz- und Logging-Pfaden zuordnen lassen.",
   "080160002915c666": "Genehmigung für neue Geräte verlangen",
   "73dd0f86f5363431": "Das Gerät muss hier genehmigt werden, bevor es sich erneut verbinden kann.",
+  "159f9d5adaa1f3d4": "Devices wait until someone already connected approves them.",
+  "88256054a30e24d3": "Remote tunnel access.",
   "7df42b68a7c35187": [
     "Verbindung wird wiederhergestellt: ",
     [
@@ -32227,8 +31855,8 @@
   "217b8df0fc8e3f8c": "Die Zwischenablage-API ist beim Kopieren der MCP-URL nicht verfügbar.",
   "1cd9f4b9279781b9": "Die MCP-URL konnte nicht in die Zwischenablage kopiert werden.",
   "874677ba5dd6e121": "MCP-URL kopiert",
-  "1c2db511899e1153": [
-    "Füge sie zu einem Agenten hinzu, z. B. claude mcp add --transport http t3 ",
+  "6686ea271ed097e3": [
+    "Füge sie zu einem Agenten hinzu, z. B. claude mcp add --transport http saturn ",
     [
       "url"
     ]
@@ -32266,12 +31894,6 @@
           " Routen"
         ]
       }
-    ]
-  ],
-  "356a351409aa54b5": [
-    "Server ",
-    [
-      "label"
     ]
   ],
   "7c16da895b8f6c2a": "Aktualisieren",
@@ -32434,8 +32056,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect ist aktiv, aber andere Geräte erreichen diese Umgebung nicht.",
   "62af7bbbac72b205": "T3 Connect ist aktiv. Die Erreichbarkeit wurde noch nicht geprüft.",
   "fecead165d17a845": "T3 Connect ist nicht synchron. Diese Umgebung ist nur zum Veröffentlichen der Agentenaktivität verknüpft, daher können sich andere Geräte nicht verbinden. Schalte T3 Connect ein, um das zu reparieren.",
-  "96c9afd98d0a44c0": "Diese Umgebung wurde aus T3 Connect entfernt. Führe `t3 connect link` auf dem Host aus, um sie erneut zu verknüpfen.",
-  "52139d17887f92b4": "Führe `t3 connect link` auf dem Host aus und starte Saturn dort neu.",
+  "f45391f5785b9fb6": "Diese Umgebung wurde aus T3 Connect entfernt. Führe `saturn connect link` auf dem Host aus, um sie erneut zu verknüpfen.",
+  "aa03807bfc1769f2": "Führe `saturn connect link` auf dem Host aus und starte Saturn dort neu.",
   "6e2e0ba1e1976ebf": "Melde dich an, um Aktivität an mobile Benachrichtigungen und Live-Aktivitäten zu senden.",
   "ca17332d83eb1bd3": "Aktivität ohne T3 Connect an mobile Benachrichtigungen und Live-Aktivitäten senden.",
   "d7034d415686736e": "Agentenaktivität an mobile Clients veröffentlichen",
@@ -32587,6 +32209,26 @@
   "916cac37cfe13e64": "Das kann nicht rückgängig gemacht werden.",
   "b0526919863fa87e": "Geplante Aufgabe konnte nicht aktualisiert werden",
   "93efe2d31392f93f": "Pausiert",
+  "f00059cf273f525c": "Wartet auf Kontingent",
+  "5664e5b41918f53b": "In Prüfung",
+  "b18e3e588eda37c4": "Genehmigt",
+  "82cad9db6b9394db": "AgentMesh-Ausführung",
+  "e200c72d3878fcfe": "Entwurf einer geplanten Aufgabe",
+  "94f0bbbc2972e28b": "Genehmigungen konnten nicht geladen werden",
+  "79bf4e28e482f3ab": "Anfrage konnte nicht abgeschlossen werden",
+  "9a726dafca1759f6": "Antworten",
+  "e57403cf31560e7d": "Deine Antwort",
+  "1b8cdaee0a049970": [
+    "Mit „",
+    [
+      "choice"
+    ],
+    "“ antworten"
+  ],
+  "7828e75710f16d8d": "Begründung (optional)",
+  "e72fde0355deef79": "Antwort senden",
+  "de84e8a5e18fd40f": "Prüfungen ansehen",
+  "bb53c53d1ef3df5f": "Diese Ausführung abbrechen?",
   "1c4e8f979f5fe1f0": "Lauscht",
   "9eef6c4b1c023fee": [
     [
@@ -32654,6 +32296,9 @@
   "245d7f75e82193d6": "Jede Ausführung setzt diese Unterhaltung fort, in ihrem Arbeitsbereich und mit ihrem aktuellen Modell.",
   "a75a0689bcb3fae9": "Jede Ausführung startet eine neue Sitzung in diesem Thread, ohne den Kontext früherer Ausführungen.",
   "1a1bbef01a4c2aaf": "Ziel",
+  "7a1feb785caa4478": "Arbeitsbereich (.agents/skills)",
+  "0aad3431c3bd023c": "Global (~/.agents/skills)",
+  "b0f6dab9b7f853cb": "Anweisungen für SKILL.md",
   "5c4e7c23312b0d86": "Ziel-Thread",
   "8b479a8cc85ec5d8": "Threads durchsuchen",
   "93b04434101c9bf1": "Alle Threads durchsuchen...",
@@ -33183,7 +32828,6 @@
   "62510e88066336b3": "Sprache auf Standard zurücksetzen",
   "3f671ca6449aa067": "Uhrzeitformat auf Standard zurücksetzen",
   "f2450e56e5c042ec": "Zeitstempelformat",
-  "63d8ab81051a8bf2": "Datenschutz & Telemetrie",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -34399,7 +34043,6 @@
     ],
     " auf jedem Rechner"
   ],
-  "a075d846d0c9faef": "Ordner, in dem neue Worktrees erstellt werden, auf einem beliebigen Laufwerk, etwa D:\\worktrees oder ~/worktrees. Bestehende Worktrees bleiben, wo sie sind. Leer lassen, um den T3-Home-Ordner zu verwenden.",
   "d8db23c37e3b4683": "Worktree-Speicherort auf Standard zurücksetzen",
   "06488e13efb35ebc": "Worktree-Speicherort",
   "95e2dbc011342486": [
@@ -34715,6 +34358,11 @@
     ]
   ],
   "3d7bbc303ccd2dd1": "Weitere Aktionen",
+  "a7496f0f1ac62a81": "Nach hängenden Agenten suchen",
+  "680f602a2d33de2a": "Second-Brain-Einstellungen",
+  "a67a3939f32036aa": "Ausführungen nach Status filtern",
+  "7e0dabfa8974c86e": "Ausführung auswählen",
+  "cbbb07af5532101d": "Hier erscheinen ihre Agenten und der Bericht.",
   "5fc756f8de16e0cc": [
     [
       "provider"
@@ -35078,7 +34726,7 @@
   "2d5c2ae988aab0e2": "Diese Design-Datei ist ungültig.",
   "e0dba26c06830eb7": "Dateien auswählen",
   "7a0519cb192a9918": "Wird gelesen…",
-  "474834459645a636": "T3-Code- oder VS-Code-.json-Dateien hier ablegen",
+  "474834459645a636": "Saturn- oder VS-Code-.json-Dateien hier ablegen",
   "d9b33fc9ec6e71e5": "Design hinzufügen",
   "bd980445dcea2bc1": "oder eine Datei importieren",
   "00980f2deaad3a4c": "Design-JSON",
@@ -35566,13 +35214,9 @@
   "eec7e1b8549e1395": "Bereits in Saturn.",
   "bc496be7fb02cd52": "Verwendet SSE, das Saturn nicht unterstützt.",
   "62f675cebd956a18": "Deaktiviert",
-  "e2ee6e4a9f2bcaaa": "In den Einstellungen deaktiviert. Saturn ist weiterhin angemeldet.",
   "0462bb0803bc46c8": "Lokal",
-  "cc1a9b02fe13c9a9": "Läuft auf diesem Rechner. Saturn ist weiterhin angemeldet.",
   "4fb23f60717d69d3": "Nur HTTP",
-  "507dc2d8e54de112": "Unverschlüsseltes HTTP zu einem anderen Rechner; Saturn sendet keine Anmeldung dorthin. Saturn ist weiterhin angemeldet.",
   "500ee9f256ddaf2f": "Nicht vertrauenswürdiges Zertifikat",
-  "75bda118b81be0be": "Saturn konnte das TLS-Zertifikat des MCP-Servers beim Prüfen der Anmeldeoptionen nicht verifizieren. Wenn du eine private Zertifizierungsstelle verwendest, setze NODE_EXTRA_CA_CERTS auf den Pfad zu ihrer PEM-Datei und starte den Saturn-Server neu.",
   "eb18941d08cbd941": "Nicht erreichbar",
   "56f2dbd498ad43c7": "Konnte ihn nicht erreichen, um eine Anmeldung zu prüfen.",
   "6e26e63dc5feafca": "Nutzt Header",
@@ -35582,7 +35226,6 @@
   "9eac33b5dfe37339": "Braucht keine Anmeldung. Jeder Agent erhält ihn.",
   "c81395b5770debd2": "Braucht keine Anmeldung. Jeder Agent in diesem Projekt erhält ihn.",
   "ad480c858a398334": "Läuft auf diesem Computer.",
-  "9707bea3eb79cb1a": "Unverschlüsseltes HTTP zu einem anderen Rechner; Saturn sendet keine Anmeldung dorthin.",
   "87f474254f5564fe": "In den Einstellungen deaktiviert.",
   "d7bf7c4fdd617190": "MCP-Server werden geprüft …",
   "0b5843cf39b250c2": "MCP-Server konnten nicht geprüft werden",
@@ -35631,13 +35274,6 @@
     [
       "title"
     ]
-  ],
-  "f185179de4cad4e1": [
-    "Die neueste Version von ",
-    [
-      "label"
-    ],
-    " wurde in der npm-Registry dieser Umgebung nicht gefunden."
   ],
   "6809d46f90948c8f": "Versionen werden geprüft…",
   "9009d3dd5fa62bb6": [
@@ -36346,6 +35982,44 @@
   "a13bf104e9658b64": "Verbinde die ausgewählten Checkouts oder aktualisiere ihre Umgebungen, um diese Überschreibung zurückzusetzen.",
   "ccbf9b85953438d9": "Verbinde die Umgebungen, um diese Überschreibungen zurückzusetzen.",
   "56f4343c0ad2011e": "Diese Einstellung gibt es in der Saturn-Version dieser Umgebung nicht mehr.",
+  "b09c78eb82f783fc": "Second-Brain-Verzeichnis konnte nicht geändert werden",
+  "0945cffea26a2671": "Prüfe, ob der Pfad gültig und auf dem Host erreichbar ist.",
+  "73cafac0ec812d8a": "Second-Brain-Verzeichnis geändert",
+  "9ce604a86d382886": "Second-Brain-Synchronisierung fehlgeschlagen",
+  "8cb34d83b2b3d9c5": "agentmesh brain sync konnte nicht ausgeführt werden.",
+  "0f73c38031f065c8": "Second Brain synchronisiert",
+  "af3bdf04d800fefe": "Synchronisierung mit Warnungen beendet",
+  "f831277d7a4d0af1": "Synchronisierungsprüfung abgeschlossen.",
+  "1764d3eca6e5a56b": "Second Brain",
+  "69451f6bab867bd0": "Richte das gemeinsame Second-Brain-Verzeichnis ein und behalte den Git-Sync-Status im Blick.",
+  "fd48da4943b8752d": "Second-Brain-Verzeichnis",
+  "2d8c8340d0fd4875": "Verbinde eine primäre Umgebung, um deinen Second-Brain-Vault einzurichten.",
+  "eaeae02dc3261c5c": "Second-Brain-Konfiguration wird geladen …",
+  "4a0dbffb94de2416": "Second Brain nicht verfügbar",
+  "9a9ea67b641da227": "Die agentmesh-CLI auf dem Host hat nicht geantwortet.",
+  "5c9489d73e0954b5": "Vault-Verzeichnis",
+  "8e0033e2b2d034c3": "Lokaler Ordner für gemeinsame Notizen, Entscheidungen und Erinnerungen des Second Brain.",
+  "9fcacda1142d5dba": "z. B. C:\\Users\\du\\SecondBrain oder ~/second-brain",
+  "359bd24af2303428": "Pfad zum Second-Brain-Verzeichnis",
+  "a6ebf50689187273": "Git-Sync-Status",
+  "bf842e095d476548": "Git-Sync ist für diesen Vault aktiviert.",
+  "a2a9b20b10fe0e4d": "Git-Sync ist für diesen Vault nicht eingerichtet.",
+  "6b3fe7583b5173a7": "Git-Sync an",
+  "cc318ae4a40cab5f": "Git-Sync aus",
+  "11f861b45b2b3866": [
+    "Ausstehende Schreibvorgänge: ",
+    [
+      "count"
+    ]
+  ],
+  "1deec7b29b6ffa12": [
+    "Konflikte: ",
+    [
+      "count"
+    ]
+  ],
+  "d16d493755f989e5": "Konflikte: 0",
+  "a093297f47342f14": "Jetzt synchronisieren",
   "bb07d11abf370eed": "Details zur Hintergrundrichtlinie",
   "0a8e9faa011e7f80": [
     [
@@ -36459,7 +36133,7 @@
   "87826b0c9c56666e": "tool-aufrufe ausblenden befehle bearbeitungen suchen arbeitsprotokoll aktivität ruhiger chat zen nur endgültige antworten",
   "c5fe746ec731243f": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe ansagen vorlesen nachrichten aktivität schritte",
   "6a6e92b79568d715": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe fenstertitel tab-titel alt tab taskleiste thread status reihenfolge arbeitet genehmigung",
-  "88a0f175a2ee5030": "beta teilen gast einladen link teammitglied zuschauen t3 connect tunnel",
+  "cfefceec29616516": "beta teilen gast einladen link teammitglied zuschauen saturn connect tunnel",
   "7e11663d5385e332": "Geteilte Threads",
   "7281db75fc850ed0": "Gastlink Freigabe beenden widerrufen Zugriff entziehen",
   "250a9fc4b7e8bbda": "beta workflow dauerhafte läufe automatisierung schritte zeitplan webhook ordner",
@@ -36497,8 +36171,8 @@
   "06fc34ffaa476b64": "benachrichtigung ton hinweis abschluss eingabe genehmigung desktop",
   "0aa70bdc67e51816": "benachrichtigung ton still abschluss fertig genehmigung eingabe fehler",
   "e53926e46882fb86": "benachrichtigung toast popup abschluss eingabe genehmigung fehler",
+  "39b766935165f800": "second brain vault verzeichnis ordner pfad git sync status warteschlange schreibvorgänge konflikte",
   "6cb68f069d92ec24": "Telemetrie",
-  "5d54f2709400fd46": "datenschutz analyse nutzungsdaten tracking abmelden opt out diagnose absturzberichte aus minimal vollständig",
   "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский schwedisch swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "zeitstempel uhr gebietsschema system browser betriebssystem 12 stunden 24 stunden",
   "91e5a5c66217e7d0": "ausgabe token absatz gepuffert warten turn runde legacy",
@@ -36531,15 +36205,12 @@
   "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
   "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
   "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
-  "57e546f4a6e5972e": "t3-Befehl",
+  "dc56fb503148bc38": "t3-Befehl",
   "53950e7deed2d40e": "cli terminal shell pfad installieren kommandozeile",
-  "91b2507cf21becbe": "Mobile App",
-  "9fd00997254ee3c0": "telefon tablet iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Willkommensseite",
   "52cc0414cbdbfbcf": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "c3bdc69d53bbc007": "Datenschutzerklärung",
-  "0c46d104588a93ed": "telemetrie analyse nutzungsdaten tracking rechtliches deaktivieren",
-  "4a235d1b7925d25e": "OTel OTLP telemetrie export endpunkte logs traces metriken Grafana",
+  "45da342cdc26b192": "privacy policy legal",
   "ed563ada609c0b4a": "logs traces prozesse ressourcenverlauf fehler spans cpu speicher",
   "6d39b0ef101b8992": "bericht fehler problem t3 team senden feedback agenten tools automatisch wenn ich darum bitte",
   "5201b8c26ff58c79": "tastenkürzel hotkeys befehle tastenzuweisungen json",
@@ -36604,15 +36275,15 @@
   "8e35418e7d8df684": "verwalteter tunnel cloud andere geräte remote tunnel limit t3 chat",
   "cbd886a9eb4918dc": "MCP-URL",
   "7d0153532b939385": "externe Agenten chatgpt claude codex gehostet Bot oauth Server Adresse kopieren",
-  "837fdf5088c8882a": "t3 connect geräte genehmigen ablehnen vertrauen widerrufen kopplungscode sicherheit konto",
+  "fab355bb304089c7": "saturn connect geräte genehmigen ablehnen vertrauen widerrufen kopplungscode sicherheit konto",
   "8ff171e5aaff7018": "Webhooks offline zurückhalten",
-  "60669bf712200346": "webhook automatisierungen offline warteschlange postfach t3 connect",
+  "a7de4c43eeea1cc2": "webhook automatisierungen offline warteschlange postfach saturn connect",
   "2871d7ead7da3488": "mobil push-benachrichtigungen live-aktivitäten cloud tunnel",
   "918229b38ab2c831": "Vorschau-Tunnel",
   "f3ad6fb1c4a347e5": "localhost loopback portweiterleitung auf diesem gerät öffnen browser tabs streamen sicherheit port forwarding",
   "c9830652a255727f": "verbindungen server backend lokal remote zugriff administrativ berechtigungen bereich kopplungslinks qr-code autorisierte clients sitzungen widerrufen endpunkt",
   "7a08bf5ecf7df3eb": "verknüpfen peer anderer rechner vps agenten dort arbeiten übergabe kopplungscode",
-  "e20f0878193be8ee": "hinzufügen koppeln backend host code ssh konfiguration agent tunnel gespeichert t3 connect",
+  "1ad8dde256804600": "hinzufügen koppeln backend host code ssh konfiguration agent tunnel gespeichert saturn connect",
   "4bfcc5874edbfbc4": "Lastverteilung",
   "71d313d6073a3f20": "automatisch rechner umgebung ressourcen cpu speicher kapazität präferenz gewichtung gemeinsame projekte",
   "27c0cd860622936f": "Pull-Request-Freigabe",
@@ -36702,6 +36373,13 @@
     ],
     " wechseln. Es wird nur der Kanal gespeichert."
   ],
+  "8cafefdbbf898712": [
+    "Die neueste Version (",
+    [
+      "label"
+    ],
+    ") wurde nicht gefunden."
+  ],
   "1591611d81463719": "Diese Verbindung kann keine Geräte-Hosts testen.",
   "abf442f5d96ccc55": "Projektaktionen konnten nicht gespeichert werden",
   "6e3ed65e6d847101": "Kein Rechner verfügbar, oder eine andere Aktionsänderung wird gerade gespeichert.",
@@ -36739,7 +36417,7 @@
   "5d79960ab601b701": "Tastenkürzel wählen",
   "2fbd421139ce3c29": "Zurück",
   "c4828c33d09ed09c": "Vorwärts",
-  "f0a5455fe9384823": "T3-Code-Startseite",
+  "f0a5455fe9384823": "Saturn-Startseite",
   "8a88fd6fa2fdddc9": "AgentMesh",
   "5afc832c2b411877": "Wrapped 2026",
   "aba2fe3ecdb4e1ed": [
@@ -36846,13 +36524,6 @@
   ],
   "cc68f10e6c5a1150": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt, und reagieren eventuell nicht mehr. Den größten Agent zu stoppen hilft den übrigen.",
   "86bfd4007360f1b2": "Agents schlagen fehl, sobald die Festplatte voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
-  "54088d2b7b56b87b": [
-    "Noch ",
-    [
-      "free"
-    ],
-    " frei, wo Saturn seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
-  ],
   "a2ef71d438eccb33": "Einige Aufgaben warten auf eine freie CPU.",
   "17fa2f20e4ca5c3f": "Einige Aufgaben warten auf Lese- oder Schreibvorgänge.",
   "3bcac46e6636e88c": [
@@ -38620,6 +38291,7 @@
   "faddd2cd3785f761": "Nichts wartet auf dich.",
   "42db5ac20ca78625": "Keine Frage passt zum Filter.",
   "9df234c85ea4dd13": "Ausführungen",
+  "688fefe633059e3b": "Genehmigungen",
   "cf89c8609f7d9be1": "Fragen",
   "ddb4eff81475fcdd": "Anderswo geschlossen",
   "53df0600313b6fc3": [
@@ -38879,6 +38551,7 @@
   "381cb077d77f652c": "Abgebrochen",
   "44d2da5f43eb82da": "Zurück zur Liste der Ausführungen",
   "653d4c0672c71cf7": "Ausführung abbrechen",
+  "f574e91662aef3a8": "Ablehnen",
   "d7d74ac6a9f96f6a": "Stoppen",
   "3ef72248aecef948": [
     "dauerte ",
@@ -39138,6 +38811,11 @@
   "5a91caa9e89d9378": "Definitionen",
   "97c2f81dfd3f97c7": "Workflows sind aus",
   "6b3d4937bd201f1a": "Keine Umgebung verbunden",
+  "b2a3994a69e1d57c": "Verbinde eine Umgebung, um ihre AgentMesh-Ausführungen zu sehen.",
+  "0c6b78241625d1fd": "Als laufend markieren",
+  "9847a5d67d615ab5": "Als wartet auf dich markieren",
+  "a84b6dfe04066448": "Als wartet auf Kontingent markieren",
+  "07e750d2c41226a3": "Als pausiert markieren",
   "1f4cbbe2dbf718ea": "Verbinde eine Umgebung, um ihre Workflow-Ausführungen zu sehen.",
   "2d6107cb78382d08": "Workflows",
   "16f7df687349b399": "Definitionen",
@@ -40704,21 +40382,7 @@
     ],
     " wurde widerrufen"
   ],
-  "2c0262f6931c8c4d": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat die Anmeldung dieses Geräts nicht erhalten"
-  ],
   "96b19540d3b0d48b": "T3 Connect hat den Anmeldenachweis dieses Geräts abgelehnt",
-  "133b5b6c6db541b9": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat den Anmeldenachweis dieses Geräts abgelehnt"
-  ],
   "99764ff16fb386f2": [
     "Dieses Gerät hat keine Berechtigung für den Zugriff auf ",
     [
@@ -40801,13 +40465,6 @@
       "host"
     ],
     ", der die benötigten Berechtigungen enthält."
-  ],
-  "a424fe10a4cfed9d": [
-    "Saturn auf ",
-    [
-      "host"
-    ],
-    " hat die Anmeldung dieses Geräts nicht akzeptiert. Versuche es erneut oder melde dich bei T3 Connect ab und wieder an."
   ],
   "57b997ea239b01eb": "Die Umgebung hat keine Zugangsdaten für diese Anfrage erhalten.",
   "4e35f20768655e8d": "Die Umgebungssitzung ist abgelaufen.",
@@ -41096,7 +40753,6 @@
   "8aa9ad39cfb09049": "Das Relay begrenzt Agentenaktivitäts-Updates von dieser Umgebung.",
   "a00650204a67f954": "Nur eine Adresse, die T3 Connect gefunden hat, kann direkt gekoppelt werden.",
   "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
-  "19ec7f443ee94399": "Aktualisiere Saturn in dieser Umgebung, um direkt zu koppeln.",
   "2f27f3ecb9bf8c15": [
     "Die Umgebung konnte keinen Kopplungscode ausstellen: ",
     [
@@ -41336,13 +40992,6 @@
     ],
     " konnte nicht hergestellt werden."
   ],
-  "308d0f4d21435be5": [
-    [
-      "target"
-    ],
-    " ist in Saturn nicht online."
-  ],
-  "8b02d3cdb4d6ac64": "Starte Saturn dort und verbinde dich neu, um ohne Kopplungscode zu verknüpfen.",
   "fa895ba7c209a3e5": [
     "Deine Sitzung auf ",
     {
@@ -41543,64 +41192,6 @@
         "inProgress": "T3-Feedback wird verfasst",
         "other": "T3-Feedback wird verfasst",
         "stopped": "Verfassen von T3-Feedback abgebrochen"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "T3-Tools ",
-          [
-            "count"
-          ],
-          "-mal durchsucht"
-        ],
-        "other": [
-          "T3-Tools ",
-          [
-            "count"
-          ],
-          "-mal durchsucht"
-        ]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Versucht, T3-Tools ",
-          [
-            "count"
-          ],
-          "-mal zu durchsuchen"
-        ],
-        "other": [
-          "Versucht, T3-Tools ",
-          [
-            "count"
-          ],
-          "-mal zu durchsuchen"
-        ]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Tools durchsucht",
-        "declined": "Durchsuchen von T3-Tools abgelehnt",
-        "failed": "T3-Tools konnten nicht durchsucht werden",
-        "inProgress": "T3-Tools werden durchsucht",
-        "other": "T3-Tools werden durchsucht",
-        "stopped": "Durchsuchen von T3-Tools abgebrochen"
       }
     ]
   ],
@@ -41872,7 +41463,6 @@
   "d474542c17ada902": "Überschreibung hinzufügen",
   "76d971e4bb0bb02c": "Die T3-Connect-Anmeldung wurde nicht geladen.",
   "55253b2649fa3c7a": "Die T3-Connect-Anmeldung dieses Geräts wurde nicht geladen",
-  "c2ab471c74abf17c": "Lade Saturn auf diesem Gerät neu oder starte es neu.",
   "9e2a4250338e7b0b": "Wenn sie dann immer noch nicht lädt, melde dich in den Einstellungen erneut bei T3 Connect an.",
   "b32762d16cdfa7a3": "T3-Connect-Anmeldung wurde nicht geladen",
   "1ac67990326d3510": [
@@ -42599,14 +42189,10 @@
   "5f6b022c19233280": "Der Agent konnte nicht heruntergeladen werden. Versuche es erneut.",
   "0513507264b264c3": "Genehmigung verlangen",
   "14ed820c14822664": "Neue Geräte warten",
-  "37f8524dd30c3934": "Geräte, die sich bei deinem T3 Connect-Konto anmelden, warten, bis jemand, der bereits verbunden ist, sie genehmigt.",
-  "84c5b67dab5b9144": "Macht Umgebungen über T3 Connect für deine anderen Geräte verfügbar.",
   "aa2bb35cec64b218": "Andere Geräte können die lokalen Server einer Umgebung öffnen. Aus: Browser-Tabs werden stattdessen von ihr gestreamt.",
-  "c445f8b9be0a7fe0": "Sendet Aktivität an mobile Benachrichtigungen und Live-Aktivitäten. Funktioniert ohne T3 Connect.",
+  "9cd6513c8759742b": "Sends activity to mobile notifications and Live Activities over direct LAN or Tailscale connections.",
   "09f5d96f9361bdd8": "Bewahrt Webhook-Anfragen bis zu 24 Stunden auf, solange eine Umgebung offline ist, und stellt sie dann zu.",
   "3b9afc126e12469b": "Eine Änderung gilt für jede verbundene Umgebung, die sie zulässt.",
-  "0a570a74e01a6da5": "Tunnel funktioniert nicht",
-  "19bceaa4b0a695ee": "T3 Connect nicht geprüft",
   "78901263cee625c0": "Deine Berechtigungen",
   "1937be30afd0bde8": "Was dieser Client in jeder Umgebung darf.",
   "bea57df90163628b": "Lokale Server anderswo öffnen",
@@ -42649,5 +42235,520 @@
       "machines"
     ],
     "."
-  ]
+  ],
+  "bb006dd436ec3183": [
+    [
+      "organization"
+    ],
+    " verwaltet die Updates von Saturn."
+  ],
+  "30095e936babb65a": [
+    [
+      "organization"
+    ],
+    " verwaltet die Updates von Saturn. Nur stabile Versionen können installiert werden."
+  ],
+  "904404ad3fad08bc": [
+    "Kontext vorbereiten, während der Agent mit ",
+    [
+      "providers"
+    ],
+    " arbeitet. Für ",
+    [
+      "openCode"
+    ],
+    " werden Änderungen beim nächsten Start des Servers durch Saturn wirksam. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
+  ],
+  "3f300f041389ce91": "Gib Saturn in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
+  "736a46d7ca016a1d": "Diese stehen in den eigenen Konfigurationen der Agenten, die Saturn nie ändert.",
+  "ae839f8b8ea88dd0": "Agenten in Saturn laden diesen Server nicht mehr. Die ursprüngliche Konfiguration bleibt erhalten. Unter „In deinen Agenten gefunden“ kannst du ihn wieder aktivieren.",
+  "0c91904fccc790d7": "Saturn meldet dich ab, sofern keine andere Konfiguration diese Anmeldung verwendet.",
+  "68b954bd44cc446d": [
+    "Dieser Client benötigt einen neueren Server. Aktualisiere Saturn auf ",
+    [
+      "host"
+    ],
+    ", um dich zu verbinden."
+  ],
+  "755acd7a996f0ce6": [
+    [
+      "host"
+    ],
+    " verwendet eine ältere Saturn-Version"
+  ],
+  "bb9b8c863de78314": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat einen Fehler zurückgegeben"
+  ],
+  "2a7c8f42c23144db": [
+    "Der Tunnel funktioniert, aber Saturn auf ",
+    [
+      "host"
+    ],
+    " hat nicht geantwortet"
+  ],
+  "0e084c994949779e": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat eine unerwartete Antwort gesendet"
+  ],
+  "0e32fe7e224d2ce5": "Verbinde dieses Gerät mit dem Internet. Saturn verbindet sich von selbst neu.",
+  "18a0299389db3f90": "Warte einen Moment. Saturn versucht es von selbst erneut.",
+  "5f240cfbc25f0ab6": "Wenn es weiter wartet, lade Saturn auf diesem Gerät neu oder starte es neu.",
+  "9af0df54a06d46ca": "Lade Saturn auf diesem Gerät neu oder starte es neu.",
+  "b2c050f52a7f06d0": [
+    "Aktualisiere Saturn auf ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "1ff315b270e96c6f": "Warte eine Minute. Saturn versucht es von selbst erneut.",
+  "9f8c18ac0ef4eca1": "Warte ein paar Minuten. Saturn versucht es von selbst erneut.",
+  "2e5ece0452b39eb9": [
+    "Versuche es erneut. Wenn es weiter fehlschlägt, starte Saturn auf ",
+    [
+      "host"
+    ],
+    " neu."
+  ],
+  "60efd7206b082824": [
+    "Wenn das nicht hilft, kopiere die Diagnosedaten und suche im Protokoll von Saturn auf ",
+    [
+      "host"
+    ],
+    " nach der Trace-ID."
+  ],
+  "6322b50179b742ed": [
+    "Stelle sicher, dass ",
+    [
+      "host"
+    ],
+    " wach ist und Saturn darauf läuft."
+  ],
+  "c2ef048c27c4da26": [
+    "Öffne Saturn auf ",
+    [
+      "host"
+    ],
+    " oder starte es neu."
+  ],
+  "6af1e01f3875dece": "Starte Saturn auf diesem Gerät neu.",
+  "d220f61ca4ef9af7": [
+    "Stelle sicher, dass Saturn auf ",
+    [
+      "host"
+    ],
+    " läuft."
+  ],
+  "0afe7bf927343554": [
+    "Saturn auf ",
+    [
+      "host"
+    ]
+  ],
+  "739b1082126bfb44": [
+    "Unter dieser Adresse läuft jetzt eine andere Saturn-Installation (",
+    [
+      "actual"
+    ],
+    ", nicht ",
+    [
+      "expected"
+    ],
+    "). Entferne diese Verbindung und füge sie erneut hinzu."
+  ],
+  "6933f0ca82108506": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " war zu beschäftigt, um zu antworten."
+  ],
+  "4079f0c8f4184d85": [
+    "Aktualisiere Saturn auf ",
+    [
+      "host"
+    ],
+    " manuell; es kann sich nicht selbst aktualisieren."
+  ],
+  "6629eab9b7a2eba9": [
+    [
+      "host"
+    ],
+    " ist nicht mit einer kompatiblen Saturn-Version zurückgekommen."
+  ],
+  "ab1ce5eef7dc2357": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte Saturn auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
+  "c6c0a28e60e7ec9e": "Der Saturn-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
+  "5c1850da09dcd42c": "Diese Threads und alle archivierten Threads werden aus Saturn gelöscht. Anbietersitzungen bleiben erhalten.",
+  "500cde039d623164": "Alle archivierten Threads werden aus Saturn gelöscht. Anbietersitzungen bleiben erhalten.",
+  "6357cad67e26cb7d": "Saturn-Tools",
+  "95a9ba0349a1cb48": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. Saturn kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
+  "9ec3483aa699ce9e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saturn-Threads erstellt",
+        "declined": "Erstellen von Saturn-Threads abgelehnt",
+        "failed": "Saturn-Threads konnten nicht erstellt werden",
+        "inProgress": "Saturn-Threads werden erstellt",
+        "other": "Saturn-Threads werden erstellt",
+        "stopped": "Erstellen von Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "6ed6beec4a088676": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saturn-Thread gestartet",
+        "declined": "Starten eines Saturn-Threads abgelehnt",
+        "failed": "Saturn-Thread konnte nicht gestartet werden",
+        "inProgress": "Saturn-Thread wird gestartet",
+        "other": "Saturn-Thread wird gestartet",
+        "stopped": "Starten eines Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "0cdaec9b24528b07": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saturn-Threads aufgelistet",
+        "declined": "Auflisten von Saturn-Threads abgelehnt",
+        "failed": "Saturn-Threads konnten nicht aufgelistet werden",
+        "inProgress": "Saturn-Threads werden aufgelistet",
+        "other": "Saturn-Threads werden aufgelistet",
+        "stopped": "Auflisten von Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "24ab401cf4e14d62": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saturn-Thread gelesen",
+        "declined": "Lesen eines Saturn-Threads abgelehnt",
+        "failed": "Saturn-Thread konnte nicht gelesen werden",
+        "inProgress": "Saturn-Thread wird gelesen",
+        "other": "Saturn-Thread wird gelesen",
+        "stopped": "Lesen eines Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "01c5c8223b1b968a": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "An einen Saturn-Thread gesendet",
+        "declined": "Senden an einen Saturn-Thread abgelehnt",
+        "failed": "Senden an einen Saturn-Thread fehlgeschlagen",
+        "inProgress": "Wird an einen Saturn-Thread gesendet",
+        "other": "Wird an einen Saturn-Thread gesendet",
+        "stopped": "Senden an einen Saturn-Thread abgebrochen"
+      }
+    ]
+  ],
+  "72f7fe3e96b1589c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Auf einen Saturn-Thread gewartet",
+        "declined": "Warten auf einen Saturn-Thread abgelehnt",
+        "failed": "Warten auf einen Saturn-Thread fehlgeschlagen",
+        "inProgress": "Wartet auf einen Saturn-Thread",
+        "other": "Wartet auf einen Saturn-Thread",
+        "stopped": "Warten auf einen Saturn-Thread abgebrochen"
+      }
+    ]
+  ],
+  "09e0c71f7074a56f": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Unterbrechung eines Saturn-Threads angefordert",
+        "declined": "Unterbrechen eines Saturn-Threads abgelehnt",
+        "failed": "Saturn-Thread konnte nicht unterbrochen werden",
+        "inProgress": "Saturn-Thread wird unterbrochen",
+        "other": "Saturn-Thread wird unterbrochen",
+        "stopped": "Unterbrechen eines Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "879ff07bd22b1016": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Metadaten des Saturn-Threads aktualisiert",
+        "declined": "Aktualisieren der Metadaten des Saturn-Threads abgelehnt",
+        "failed": "Metadaten des Saturn-Threads konnten nicht aktualisiert werden",
+        "inProgress": "Metadaten des Saturn-Threads werden aktualisiert",
+        "other": "Metadaten des Saturn-Threads werden aktualisiert",
+        "stopped": "Aktualisieren der Metadaten des Saturn-Threads abgebrochen"
+      }
+    ]
+  ],
+  "ed9168cd40d6c733": [
+    "Dieser Prompt ist länger als ",
+    [
+      "maxLength"
+    ],
+    " Zeichen, daher hat Saturn ihn nicht geöffnet."
+  ],
+  "e6a39324594bd8d9": "Dieser Prompt enthielt nur unsichtbare Zeichen und ist daher möglicherweise schädlich. Saturn hat ihn nicht geöffnet.",
+  "d1a8a71c9f6b02ca": "Dieser Link verweist auf einen Pull Request, den Saturn nicht lesen kann.",
+  "474c804641d8c4e4": "Dieser Link verweist auf ein Repository, das Saturn nicht lesen kann.",
+  "882585151029ed51": "Saturn-Threads erstellen",
+  "39695f178b2192e4": "Saturn-Thread starten",
+  "87fd96729fe16b69": "Saturn-Threads auflisten",
+  "e4d279c8588c48f8": "Saturn-Thread lesen",
+  "b1cd9a8b8f3b76ce": "An einen Saturn-Thread senden",
+  "08b46af62118f4a3": "Auf einen Saturn-Thread warten",
+  "6ae78b7a86beae38": "Saturn-Thread unterbrechen",
+  "321ae96364ae8590": "Metadaten des Saturn-Threads aktualisieren",
+  "8ddcab97722e9f78": [
+    "Installiere Saturn auf diesem Computer von der",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Releases-Seite"
+    },
+    " und führe dann Folgendes aus:"
+  ],
+  "33e9fcd6d46ff578": [
+    "Saturn fügt den Befehl ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "saturn"
+    },
+    " hinzu. Wird er nicht gefunden, füge ihn in den Einstellungen von Saturn hinzu."
+  ],
+  "f0ea545a5c6f24ba": [
+    [
+      "label"
+    ],
+    " verwendet Saturn ",
+    [
+      "serverVersion"
+    ],
+    ", dieser Desktop aber ",
+    [
+      "appVersion"
+    ],
+    ", und der Server konnte die Kopplung nicht annehmen. Starte den Saturn-Server auf ",
+    [
+      "label"
+    ],
+    " neu, damit er ",
+    [
+      "appVersion"
+    ],
+    " verwendet, und versuche es dann erneut."
+  ],
+  "5bc5795a4fd77f5d": [
+    "Saturn prüft nach dem Hinzufügen, ob ",
+    [
+      "provider"
+    ],
+    " installiert ist."
+  ],
+  "3aa416bcc114e48d": "Hinzufügen",
+  "ccf167439f511aee": "Agenten erhalten ihn nicht mehr über Saturn.",
+  "45b0ac0a376519ee": "Bei T3 Connect angemeldete Telefone erscheinen hier und erhalten Push-Benachrichtigungen und Live-Aktivitäten.",
+  "ff156d19323d7cb2": "Unterhaltungen des Agenten als Saturn-Threads fortsetzen.",
+  "a86ecdf2e3527f4d": "Nachthimmel",
+  "662e57cbea76b8ea": "Nur integrierte Designs zeigen Artwork, daher zeigt dieses Design stattdessen die Versionsplakette.",
+  "dc7588f978837939": "Wähle das Artwork im Kopf der Seitenleiste und auf der Senden-Schaltfläche.",
+  "40da9392ab68b10b": "Saturn lädt Codex für dich herunter und verwaltet es.",
+  "242bcd1e2b3b5e99": [
+    "Verwaltet von Saturn · v",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "7bca126cf366ef24": "Saturn kann es hier nicht installieren.",
+  "5d34e0f6f195d860": "Trenne Saturn auch in den ChatGPT-Einstellungen.",
+  "4aa374bc50e52cad": "Saturn Desktop für automatische Rückkehr verwenden",
+  "5d7eb090806501b4": "Der Prozess ist kein Unterprozess des Saturn-Servers. Er wurde möglicherweise bereits beendet.",
+  "2f2e6500bd02d94e": "Ungefähre aktive CPU-Zeit des Saturn-Server-Stammprozesses und seiner Unterprozesse im gewählten Zeitraum. Sie wächst nur, solange erfasste Prozesse CPU nutzen, und ältere Messwerte fallen heraus, wenn sich das Zeitfenster verschiebt.",
+  "42fa7769c4c6c6b6": "Agenten melden auch selbstständig Probleme mit Saturn, auf die sie stoßen, etwa ein fehlgeschlagenes Saturn-Tool.",
+  "702314974997997f": "Führe mehrstufige Workflows aus Dateien im Ordner workflows des Saturn-Home dieses Servers aus. Öffne sie über die Befehlspalette. Solange es aus ist, läuft nichts aus diesem Ordner; Läufe warten, bis es wieder an ist.",
+  "2de02373fbfc1733": [
+    "Melde dich außerhalb von Saturn bei ",
+    [
+      "provider"
+    ],
+    " an."
+  ],
+  "c04bdd158d783413": [
+    "Falls ",
+    [
+      "provider"
+    ],
+    " ein Konto benötigt, melde dich außerhalb von Saturn an."
+  ],
+  "7db97de8925ea1b6": "Saturn kann nicht feststellen, ob du angemeldet bist.",
+  "7742df7dff7c76ce": "Leer lassen, damit Saturn einen startet.",
+  "9cb5b921fd870932": "Saturn-Prozess",
+  "2a428522de311751": "Systembedarf von Saturn",
+  "ee23e1172410c976": [
+    "Server ",
+    [
+      "label"
+    ]
+  ],
+  "24426973407963d4": [
+    "Saturn verwendet den Namen ",
+    [
+      "name"
+    ],
+    " für den Anbieter selbst. Wähle einen anderen für dieses Konto."
+  ],
+  "cf5387bca1a44bd8": "Ordner, in dem neue Worktrees erstellt werden, auf einem beliebigen Laufwerk, etwa D:\\worktrees oder ~/worktrees. Bestehende Worktrees bleiben, wo sie sind. Leer lassen, um den Saturn-Home-Ordner zu verwenden.",
+  "72a89aeabba4145a": "In den Einstellungen deaktiviert. Saturn ist weiterhin angemeldet.",
+  "4f4c6d9acfaa9305": "Läuft auf diesem Rechner. Saturn ist weiterhin angemeldet.",
+  "773907a43f77e8bb": "Unverschlüsseltes HTTP zu einem anderen Rechner; Saturn sendet keine Anmeldung dorthin. Saturn ist weiterhin angemeldet.",
+  "6232aff8cbfc0c7b": "Saturn konnte das TLS-Zertifikat des MCP-Servers beim Prüfen der Anmeldeoptionen nicht verifizieren. Wenn du eine private Zertifizierungsstelle verwendest, setze NODE_EXTRA_CA_CERTS auf den Pfad zu ihrer PEM-Datei und starte den Saturn-Server neu.",
+  "bbe2e7db305c6aac": "Unverschlüsseltes HTTP zu einem anderen Rechner; Saturn sendet keine Anmeldung dorthin.",
+  "70f808d72df1486d": [
+    "Noch ",
+    [
+      "free"
+    ],
+    " frei, wo Saturn seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
+  ],
+  "c4e8dd93bd857e9f": "macOS kann lokale Agenten und ihre Tools zum Speicherverbrauch von Saturn zählen.",
+  "0d25be68570bf9e5": [
+    "Lokale Agenten und ihre Tools nutzen etwa ",
+    [
+      "usage"
+    ],
+    ". macOS kann diesen Speicher zu Saturn zählen."
+  ],
+  "1b3b44b0d7fb2890": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat die Anmeldung dieses Geräts nicht erhalten"
+  ],
+  "41c273716c063b14": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat den Anmeldenachweis dieses Geräts abgelehnt"
+  ],
+  "ddb4650b185e87a2": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat dieses Gerät nicht akzeptiert"
+  ],
+  "df0ec1d05a3e22db": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat nicht geantwortet"
+  ],
+  "b39c64465b3e062b": [
+    "Prüfe auf ",
+    [
+      "host"
+    ],
+    " Einstellungen > Freigabe & Zugriff oder führe `saturn connect status` aus."
+  ],
+  "79ddeca515b6ab54": [
+    "Saturn auf ",
+    [
+      "host"
+    ],
+    " hat die Anmeldung dieses Geräts nicht akzeptiert. Versuche es erneut oder melde dich bei T3 Connect ab und wieder an."
+  ],
+  "e39517d3c4130fdd": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende Saturn und öffne es erneut.",
+  "b7ab8dd4ad7c2259": "Aktualisiere Saturn in dieser Umgebung, um direkt zu koppeln.",
+  "164239a043851deb": [
+    [
+      "target"
+    ],
+    " ist in Saturn nicht online."
+  ],
+  "ff8cce0139dbb647": "Starte Saturn dort und verbinde dich neu, um ohne Kopplungscode zu verknüpfen.",
+  "79013740c988d943": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Saturn-Tools ",
+          [
+            "count"
+          ],
+          "-mal durchsucht"
+        ],
+        "other": [
+          "Saturn-Tools ",
+          [
+            "count"
+          ],
+          "-mal durchsucht"
+        ]
+      }
+    ]
+  ],
+  "6489ccf7ebd6139e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Versucht, Saturn-Tools ",
+          [
+            "count"
+          ],
+          "-mal zu durchsuchen"
+        ],
+        "other": [
+          "Versucht, Saturn-Tools ",
+          [
+            "count"
+          ],
+          "-mal zu durchsuchen"
+        ]
+      }
+    ]
+  ],
+  "d03c40b875c53ddc": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Saturn-Tools durchsucht",
+        "declined": "Durchsuchen von Saturn-Tools abgelehnt",
+        "failed": "Saturn-Tools konnten nicht durchsucht werden",
+        "inProgress": "Saturn-Tools werden durchsucht",
+        "other": "Saturn-Tools werden durchsucht",
+        "stopped": "Durchsuchen von Saturn-Tools abgebrochen"
+      }
+    ]
+  ],
+  "4b1ed2a5aa6329a2": "Saturn hat bereits einen Server mit diesem Namen."
 }

@@ -73,7 +73,8 @@ describe("outputFilters", () => {
   it("groups grep search output by file path", () => {
     const lines = Array.from(
       { length: 25 },
-      (_, i) => `apps/server/src/very/long/nested/path/example.ts:${i + 1}:const value_${i} = true;`,
+      (_, i) =>
+        `apps/server/src/very/long/nested/path/example.ts:${i + 1}:const value_${i} = true;`,
     );
     const grouped = groupByFile(lines);
     NodeAssert.ok(grouped);
@@ -87,7 +88,8 @@ describe("outputFilters", () => {
   it("extracts readable text from HTML pages and skips localhost downloads", () => {
     const bodyText = Array.from(
       { length: 15 },
-      (_, i) => `<p>Paragraph ${i}: Saturn documentation explains how filtering works in detail.</p>`,
+      (_, i) =>
+        `<p>Paragraph ${i}: Saturn documentation explains how filtering works in detail.</p>`,
     ).join("\n");
     const html = `<!doctype html><html><head><style>body{color:red}</style><script>console.log("x")</script></head><body><h1>Docs</h1>${bodyText}<a href="https://example.com">Link</a></body></html>`;
     NodeAssert.equal(isPage(html), true);
@@ -107,7 +109,10 @@ describe("outputFilters", () => {
     NodeAssert.equal(isLogFile("server.log"), true);
     NodeAssert.equal(isLogFile("server.ts"), false);
     const lines = [
-      ...Array.from({ length: 15 }, (_, i) => `08:15:${String(i).padStart(2, "0")} info GET /orders/${100 + i} 200 14ms`),
+      ...Array.from(
+        { length: 15 },
+        (_, i) => `08:15:${String(i).padStart(2, "0")} info GET /orders/${100 + i} 200 14ms`,
+      ),
       "08:15:30 info GET /orders/999 500 22ms",
       "08:15:31 error database connection failed",
     ];

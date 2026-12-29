@@ -156,6 +156,8 @@ import {
   resolveAttachmentPathById,
 } from "../../attachmentStore.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
+import { codexGuardArgs, guardCodexClient } from "../../saturn/guard/codex.ts";
+import { guardHookCommand, guardThreadSegment } from "../../saturn/guard/hooks.ts";
 import * as WindowsProcessEnvironment from "../../process/windowsProcessEnvironment.ts";
 import { getCodexServiceTierOptionValue } from "../../codexModelOptions.ts";
 import { ServerConfig } from "../../config.ts";
@@ -1087,9 +1089,9 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
       workspaceInstructions === ""
         ? undefined
         : { t3_code_workspace: { kind: "application" as const, value: workspaceInstructions } };
-    const saturnContextText = yield* Effect.tryPromise(() =>
-      loadSaturnPromptContext(input.runtimePolicy.cwd),
-    ).pipe(Effect.catch(() => Effect.succeed(undefined)));
+    const saturnContextText = yield* Effect.promise(() =>
+      loadSaturnPromptContext(input.runtimePolicy.cwd).catch(() => undefined),
+    );
     const saturnExperienceContext =
       saturnContextText === undefined
         ? undefined
@@ -2480,9 +2482,14 @@ export const openCodexAppServerClient: (
     cwd: yield* HostProcess.WorkingDirectory,
     environment,
   }).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner));
+  const guard = guardHookCommand(
+    "codex",
+    guardThreadSegment(input.threadId),
+    yield* HostProcess.Platform,
+  );
   const { command, unit } = yield* makeCodexAppServerSpawnCommand({
     command: binaryPath,
-    args,
+    args: guard === undefined ? args : [...args, ...codexGuardArgs(guard)],
     env: environment,
     threadId: input.threadId,
   }).pipe(Effect.provideService(AgentScope, agentScope));
@@ -2518,8 +2525,11 @@ export const openCodexAppServerClient: (
           logger: protocolLogger,
         };
   const context = yield* Layer.build(CodexClient.layerChildProcess(handle, clientOptions));
+  const appServer = yield* Effect.service(CodexClient.CodexAppServerClient).pipe(
+    Effect.provide(context),
+  );
   const client = {
-    ...(yield* Effect.service(CodexClient.CodexAppServerClient).pipe(Effect.provide(context))),
+    ...(guard === undefined ? appServer : guardCodexClient(appServer, guard)),
     watchProgram: watchCodexProgram(handle.pid, fileSystem, spawner),
   };
   const jobPids = agentScope.windowsJobPids;
@@ -7907,7 +7917,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                         context,
                         `mcp-approval-save-failed:${artifacts.request.id}`,
                         "Tool approval not saved",
-                        `Approved ${projectApproval.tool} for this call only. T3 Code couldn't save the project approval and will ask again next time.`,
+                        `Approved ${projectApproval.tool} for this call only. Saturn couldn't save the project approval and will ask again next time.`,
                         "warning",
                       ),
                   }),
@@ -9260,7 +9270,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               yield* emitSystemNotice(
                 context,
                 `codex-program-replaced:${payload.turn.id}`,
-                "Codex was updated outside T3 Code",
+                "Codex was updated outside Saturn",
                 "Send another message if a tool failed. Codex was updated.",
                 "warning",
               );
@@ -11519,7 +11529,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                   catch: () =>
                     new ProviderMcpSignInError({
                       server,
-                      detail: `Codex returned a sign-in page for ${server} that T3 Code can't open.`,
+                      detail: `Codex returned a sign-in page for ${server} that Saturn can't open.`,
                     }),
                 });
                 const redirectUri = params.get("redirect_uri");

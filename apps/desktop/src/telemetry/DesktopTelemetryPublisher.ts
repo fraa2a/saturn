@@ -118,7 +118,7 @@ export const make = Effect.fn("desktop.telemetryPublisher.make")(function* () {
     );
 
   return DesktopTelemetryPublisher.of({
-    latest: Effect.succeed(Option.none()),
+    latest: Effect.succeedNone,
     changes: Stream.empty,
     encoded,
     handleControlForSource,

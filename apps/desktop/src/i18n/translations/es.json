@@ -1,6 +1,6 @@
 {
   "faafa689ab718f25": "Saturn no pudo iniciarse",
-  "eb7a98801da6a8d7": "Este directorio de T3 no está disponible",
+  "71886c8050668b09": "Este directorio de Saturn no está disponible",
   "a296e790f9a214aa": [
     "¿Cambiar a ",
     [
@@ -108,16 +108,16 @@
   "06e5e2a4155c5544": "Saturn usará el backend de Windows en este inicio y volverá a intentar WSL la próxima vez que se abra la app.",
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",
   "d798591393a13268": "Se usa el backend de Windows para que Saturn pueda abrirse. Vuelve a activar el backend de WSL en Ajustes > Compartir y acceso cuando la distro de WSL esté arreglada.",
-  "1021b5e8a92ce920": "Otro servidor de Saturn, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `--base-dir` con el directorio de T3 del servicio a cada comando. Después vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
-  "7f2d1fbcdbbd5ca2": [
-    "Otro servidor de Saturn, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `",
+  "1cf0b3f97cb99add": "Otro servidor de Saturn, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `saturn update`. Si el lanzador antiguo no puede actualizarse, ejecuta `saturn service uninstall` y, si quieres, reinstálalo con `saturn service install` desde una CLI actual. Usa `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` si falta `saturn` o está desactualizado, y pasa `--base-dir` con el directorio de Saturn del servicio a cada comando. Después vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
+  "c2375c6887a1ebd2": [
+    "Otro servidor de Saturn, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `saturn update`. Si el lanzador antiguo no puede actualizarse, ejecuta `saturn service uninstall` y, si quieres, reinstálalo con `saturn service install` desde una CLI actual. Usa `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` si falta `saturn` o está desactualizado, y pasa `",
     [
       "flag"
     ],
     "` a cada comando. Después vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "b26c824c53e240e7": [
-    "El servicio en segundo plano de Saturn está usando este directorio de T3 (PID ",
+  "d316fa6efa581d40": [
+    "El servicio en segundo plano de Saturn está usando este directorio de Saturn (PID ",
     [
       "pid"
     ],
@@ -135,8 +135,8 @@
     ],
     "` y vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "04ec391a69d4c636": [
-    "El servicio en segundo plano de Saturn está usando este directorio de T3 (PID ",
+  "c1620393926197ee": [
+    "El servicio en segundo plano de Saturn está usando este directorio de Saturn (PID ",
     [
       "pid"
     ],
@@ -150,8 +150,8 @@
     ],
     "` y vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "b655837eac4a3786": [
-    "Otro servidor de Saturn (por ejemplo, `t3 serve` o uno iniciado por SSH) está usando este directorio de T3 (PID ",
+  "d54bd19e7020cd9f": [
+    "Otro servidor de Saturn (por ejemplo, `saturn serve` o uno iniciado por SSH) está usando este directorio de Saturn (PID ",
     [
       "pid"
     ],
@@ -165,8 +165,8 @@
     ],
     "). Si lo inició por SSH una app de Saturn en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir Saturn. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "75907d5dfd48c1d0": [
-    "Otro servidor de Saturn (por ejemplo, `t3 serve` o uno iniciado por SSH) está usando este directorio de T3 (PID ",
+  "4ea1117fdcb8b7d8": [
+    "Otro servidor de Saturn (por ejemplo, `saturn serve` o uno iniciado por SSH) está usando este directorio de Saturn (PID ",
     [
       "pid"
     ],
@@ -435,7 +435,7 @@
   "d0e24bc088b596e9": "Explorar…",
   "823f1de841139edb": "Usa solo código de confianza.",
   "bcc8af7701664bbc": "Esta interfaz y sus futuras modificaciones pueden acceder a tus entornos conectados y ejecutar comandos con tus permisos.",
-  "913be9aaf7c9ef7c": "Úsala bajo tu responsabilidad. La responsabilidad de T3 Tools es limitada.",
+  "77a519d9f5171246": "Úsala bajo tu responsabilidad. La responsabilidad de los autores es limitada.",
   "5b9857a9cd0e7a6f": "Términos de servicio",
   "da5fddb339325f89": "Guía de interfaces personalizadas",
   "cb27bf7770f47446": "Confiar y usar",

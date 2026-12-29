@@ -38,6 +38,9 @@ import {
   type OrchestratorMcpCreateThreadsResult,
   type OrchestratorMcpCreatedThread,
   type OrchestratorMcpDelegateTaskInput,
+  type OrchestratorMcpHostCancelInput,
+  type OrchestratorMcpHostDelegateInput,
+  type OrchestratorMcpHostTaskInput,
   type OrchestratorMcpDelegateTaskResult,
   type OrchestratorMcpDeleteScheduledTaskInput,
   type OrchestratorMcpRequestSecretInput,
@@ -251,7 +254,21 @@ export interface OrchestratorMcpServiceShape {
   readonly delegateTask: (
     scope: McpInvocationScope,
     input: OrchestratorMcpDelegateTaskInput,
+    host?: HostDelegation,
   ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
+  /** `delegateTask`, `taskStatus` and `cancelTask` for a thread, asked by Saturn's own CLI. */
+  readonly hostDelegateTask: (
+    scope: McpInvocationScope,
+    input: OrchestratorMcpHostDelegateInput,
+  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
+  readonly hostTaskStatus: (
+    scope: McpInvocationScope,
+    input: OrchestratorMcpHostTaskInput,
+  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
+  readonly hostCancelTask: (
+    scope: McpInvocationScope,
+    input: OrchestratorMcpHostCancelInput,
+  ) => Effect.Effect<OrchestratorMcpTaskCancelResult, OrchestratorMcpFailure>;
   readonly taskStatus: (
     scope: McpInvocationScope,
     taskId: NodeId,
@@ -309,6 +326,15 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
+}
+
+/** What Saturn's own CLI adds when it delegates for a thread. */
+interface HostDelegation {
+  /** The thread's newest run, which holds the task when no run of it still works. */
+  readonly run: OrchestrationV2Run;
+  readonly checkout: { readonly worktreePath: string; readonly branch: string | null } | undefined;
+  /** False: finishing does not wake the thread. */
+  readonly wake: boolean;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -1921,6 +1947,80 @@ const make = Effect.gen(function* () {
     return { scope: threadScope, parent } as const;
   });
 
+  /** An outside client's scope as the thread it names, with that thread's newest run. */
+  const loadHostCaller = Effect.fn("OrchestratorMcpService.loadHostCaller")(function* (
+    scope: McpInvocationScope,
+    threadId: ThreadId,
+  ) {
+    yield* requireCapability(scope);
+    if (scope.client === undefined || scope.client.linked === true) {
+      return yield* failure(
+        "capability_denied",
+        "Only this environment's own clients can delegate for a thread.",
+      );
+    }
+    const parent = yield* loadCallerRecords(threadId, ["runs"]);
+    let run = ThreadManagementService.latestActiveRun(parent);
+    if (run === undefined) {
+      const shell = yield* threadManagement
+        .getThreadShell(threadId)
+        .pipe(Effect.mapError(threadManagementFailure));
+      if (shell?.latestRunId != null) {
+        run = (yield* loadThreadRecords(threadId, ["runs"], { runIds: [shell.latestRunId] }))
+          .runs[0];
+      }
+    }
+    if (run === undefined) {
+      return yield* failure("parent_not_active", `Thread ${threadId} has not run yet.`);
+    }
+    return {
+      run,
+      parent,
+      scope: {
+        ...scope,
+        client: undefined,
+        // Each CLI call signs in anew: retries of one request must still match.
+        requestNamespace: `host:${threadId}`,
+        thread: {
+          threadId,
+          providerSessionId: `host:${scope.client.sessionId}`,
+          providerInstanceId: run.providerInstanceId,
+        },
+      } satisfies McpInvocationScope,
+    } as const;
+  });
+
+  /** A checkout of the thread's repository, or of one inside its folder. */
+  const hostCheckout = Effect.fn("OrchestratorMcpService.hostCheckout")(function* (
+    folder: string,
+    worktreePath: string,
+  ) {
+    const revParse = (cwd: string, args: ReadonlyArray<string>) =>
+      gitDriver
+        .execute({
+          operation: "OrchestratorMcpService.hostCheckout",
+          cwd,
+          args: ["rev-parse", "--path-format=absolute", "--git-common-dir", ...args],
+        })
+        .pipe(Effect.map((result) => result.stdout.trim().split(/\r?\n/)));
+    const [commonDir, branch] = yield* revParse(worktreePath, ["--abbrev-ref", "HEAD"]).pipe(
+      Effect.mapError(() =>
+        failure("invalid_request", `${worktreePath} is not a git checkout with a commit.`),
+      ),
+    );
+    const [folderCommonDir] = yield* revParse(folder, []).pipe(
+      Effect.orElseSucceed((): Array<string> => []),
+    );
+    const inside = commonDir?.startsWith(`${folder.replaceAll("\\", "/")}/`) === true;
+    if (commonDir === undefined || (commonDir !== folderCommonDir && !inside)) {
+      return yield* failure(
+        "invalid_request",
+        `${worktreePath} is not a worktree of this thread's repository.`,
+      );
+    }
+    return { worktreePath, branch: branch === undefined || branch === "HEAD" ? null : branch };
+  });
+
   const resolveProjectTarget = (
     scope: McpInvocationScope,
     parent: Pick<OrchestrationV2ThreadProjection, "thread"> | undefined,
@@ -3016,7 +3116,7 @@ const make = Effect.gen(function* () {
     return task;
   });
 
-  return OrchestratorMcpService.of({
+  const service: OrchestratorMcpService["Service"] = OrchestratorMcpService.of({
     scheduleTask: Effect.fn("OrchestratorMcpService.scheduleTask")(function* (scope, input) {
       const { parent, limits } = yield* loadCaller(scope, ["runs"]);
       const projectId = yield* resolveProjectTarget(scope, parent, input.projectId);
@@ -3029,7 +3129,7 @@ const make = Effect.gen(function* () {
         return yield* failure(
           "invalid_request",
           parent === undefined
-            ? "bindToCurrentThread needs an agent running inside a T3 thread."
+            ? "bindToCurrentThread needs an agent running inside a Saturn thread."
             : "bindToCurrentThread binds to this thread, which belongs to a different project.",
         );
       }
@@ -3133,7 +3233,7 @@ const make = Effect.gen(function* () {
           return yield* failure(
             "invalid_request",
             parent === undefined
-              ? "bindToCurrentThread needs an agent running inside a T3 thread."
+              ? "bindToCurrentThread needs an agent running inside a Saturn thread."
               : "bindToCurrentThread binds to this thread, which belongs to a different project.",
           );
         }
@@ -3582,7 +3682,11 @@ const make = Effect.gen(function* () {
         },
       };
     }),
-    delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (callerScope, input) {
+    delegateTask: Effect.fn("OrchestratorMcpService.delegateTask")(function* (
+      callerScope,
+      input,
+      host?: HostDelegation,
+    ) {
       const title = firstLineTitle(input.title);
       const environmentId =
         input.target === undefined
@@ -3613,7 +3717,8 @@ const make = Effect.gen(function* () {
       }
       const parentRun =
         ThreadManagementService.latestActiveRun(parent) ??
-        (yield* backgroundSubagentRun(scope, parent.thread.id));
+        (yield* backgroundSubagentRun(scope, parent.thread.id)) ??
+        host?.run;
       if (
         parentRun === undefined ||
         parentRun.rootNodeId === null ||
@@ -3759,6 +3864,9 @@ const make = Effect.gen(function* () {
               // delegations deliver through the blocking tool call until `awaitTask`
               // gives up the wait (timeout, cancelled call) and upgrades the wake.
               completionWake: input.mode === "wait" ? "settled_only" : "always",
+              ...(host === undefined
+                ? {}
+                : { host: host.checkout === undefined ? {} : { checkout: host.checkout } }),
             })
             .pipe(
               Effect.mapError((error) =>
@@ -3783,6 +3891,23 @@ const make = Effect.gen(function* () {
           }
           const taskId = taskEvent.event.payload.id;
           const childThreadId = taskEvent.event.payload.childThreadId;
+          if (host?.wake === false) {
+            yield* threadManagement
+              .dispatch({
+                type: "delegated_task.completion-delivery.dispose",
+                commandId: stableCommandId({ scope, requestKey: key, operation: "host-no-wake" }),
+                parentThreadId: scope.thread.threadId,
+                taskId,
+              })
+              .pipe(
+                Effect.mapError((error) =>
+                  failure(
+                    "orchestration_error",
+                    `Delegated task ${taskId} started, but its wake could not be turned off: ${userFacingDispatchErrorMessage(error) ?? errorMessage(error)}`,
+                  ),
+                ),
+              );
+          }
           const childRunEvent = result.storedEvents.find(
             (stored) =>
               stored.event.type === "run.created" && stored.event.threadId === childThreadId,
@@ -3804,6 +3929,43 @@ const make = Effect.gen(function* () {
         }),
       );
     }),
+    hostDelegateTask: Effect.fn("OrchestratorMcpService.hostDelegateTask")(
+      function* (callerScope, input) {
+        const { scope, parent, run } = yield* loadHostCaller(callerScope, input.parentThreadId);
+        const { parentThreadId: _, worktreePath, wake, ...task } = input;
+        if (task.target?.environmentId !== undefined) {
+          return yield* failure("invalid_request", "A host task runs in this environment.");
+        }
+        const checkout =
+          worktreePath === undefined
+            ? undefined
+            : yield* hostCheckout(
+                parent.thread.worktreePath ??
+                  (yield* requireProject(parent.thread.projectId)).workspaceRoot,
+                worktreePath,
+              );
+        return yield* service.delegateTask(scope, task, {
+          run,
+          checkout,
+          wake: wake !== false,
+        });
+      },
+    ),
+    hostTaskStatus: Effect.fn("OrchestratorMcpService.hostTaskStatus")(
+      function* (callerScope, input) {
+        const { scope } = yield* loadHostCaller(callerScope, input.parentThreadId);
+        return yield* readTask(scope, input.taskId, false, input.acknowledge === true);
+      },
+    ),
+    hostCancelTask: Effect.fn("OrchestratorMcpService.hostCancelTask")(
+      function* (callerScope, input) {
+        const { scope } = yield* loadHostCaller(callerScope, input.parentThreadId);
+        return yield* service.cancelTask(scope, {
+          taskId: input.taskId,
+          ...(input.reason === undefined ? {} : { reason: input.reason }),
+        });
+      },
+    ),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
       return yield* readTask(scope, taskId, false, true);
@@ -4297,7 +4459,7 @@ const make = Effect.gen(function* () {
               "target_required",
               scope.client?.linked === true
                 ? "Pass projectId, or allProjects: true for every project, explicitly for calls to a linked environment."
-                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a T3 thread.",
+                : "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a Saturn thread.",
             ),
           );
       if (!input.allProjects && input.projectId !== undefined) {
@@ -4988,6 +5150,7 @@ const make = Effect.gen(function* () {
         );
     }),
   });
+  return service;
 });
 
 export const layer: Layer.Layer<

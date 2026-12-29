@@ -1792,7 +1792,7 @@ export class ServerNpmReleaseError extends Schema.TaggedError<ServerNpmReleaseEr
   { reason: Schema.String },
 ) {
   override get message(): string {
-    return `Could not check the configured npm registry: ${this.reason}`;
+    return `Could not check Saturn releases: ${this.reason}`;
   }
 }
 
@@ -1841,7 +1841,7 @@ export type UpdatingTroubleshootingSection = (typeof UPDATING_TROUBLESHOOTING_SE
 
 /** Server update refusals link here as "More info". */
 export function updatingTroubleshootingUrl(section: UpdatingTroubleshootingSection): string {
-  return `https://github.com/pingdotgg/t3code/blob/main/docs/user/updating.md#${section}`;
+  return `https://github.com/fraa2a/saturn/blob/main/docs/user/updating.md#${section}`;
 }
 
 export class ServerSelfUpdateError extends Schema.TaggedError<ServerSelfUpdateError>()(

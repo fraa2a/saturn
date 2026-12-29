@@ -4,7 +4,7 @@ import * as Flag from "effect/cli/Flag";
 
 import type { RuntimeMode } from "../config.ts";
 
-// Copied rather than imported so `t3 --help` and subcommand dispatch skip contracts and server config.
+// Copied rather than imported so `saturn --help` and subcommand dispatch skip contracts and server config.
 const PortFlagSchema = Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 65535 }));
 
 const modeFlag = Flag.Literals("mode", [
@@ -25,7 +25,7 @@ const hostFlag = Flag.String("host").pipe(
 );
 export const baseDirFlag = Flag.String("base-dir").pipe(
   Flag.withDescription(
-    "Explicit T3 Code data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
+    "Explicit Saturn data directory; runtime state is stored under userdata (equivalent to T3CODE_HOME).",
   ),
   Flag.optional,
 );

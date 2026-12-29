@@ -1,6 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { BrainSaveSkillScope } from "@t3tools/contracts/brain";
-import { SparklesIcon } from "lucide-react";
+import { useGT } from "gt-react";
 import { useState } from "react";
 import { brainSaveAsSkillCommand } from "../../state/saturn";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -38,14 +38,13 @@ export function SaveAsSkillDialog(props: {
 }) {
   const { open, onOpenChange, environmentId, workspaceRoot, initialName, initialInstructions } =
     props;
+  const gt = useGT();
   const saveSkill = useAtomCommand(brainSaveAsSkillCommand);
   const [name, setName] = useState(initialName ?? "");
   const [slug, setSlug] = useState(() => toSlug(initialName ?? ""));
   const [slugEdited, setSlugEdited] = useState(false);
   const [description, setDescription] = useState("");
-  const [scope, setScope] = useState<BrainSaveSkillScope>(
-    workspaceRoot ? "workspace" : "global",
-  );
+  const [scope, setScope] = useState<BrainSaveSkillScope>(workspaceRoot ? "workspace" : "global");
   const [instructions, setInstructions] = useState(
     initialInstructions ??
       `# ${initialName || "Reusable Skill"}\n\n## When to use\nDescribe when an agent should load this skill.\n\n## Steps\n1. Inspect relevant context.\n2. Execute the workflow.\n3. Verify the output.\n`,
@@ -62,8 +61,8 @@ export function SaveAsSkillDialog(props: {
     if (!trimmedName || !trimmedSlug || !trimmedDesc || !trimmedBody) {
       toastManager.add({
         type: "error",
-        title: "Missing fields",
-        description: "Fill in skill name, slug, description, and instructions.",
+        title: gt`Missing fields`,
+        description: gt`Fill in skill name, slug, description, and instructions.`,
       });
       return;
     }
@@ -71,64 +70,54 @@ export function SaveAsSkillDialog(props: {
     if (scope === "workspace" && !workspaceRoot) {
       toastManager.add({
         type: "error",
-        title: "No workspace selected",
-        description: "Switch to Global scope or open a thread inside a project workspace.",
+        title: gt`No workspace selected`,
+        description: gt`Switch to Global scope or open a thread inside a project workspace.`,
       });
       return;
     }
 
     setSubmitting(true);
-    try {
-      const result = await saveSkill({
-        environmentId,
-        input: {
-          slug: trimmedSlug,
-          name: trimmedName,
-          description: trimmedDesc,
-          instructions: trimmedBody,
-          scope,
-          ...(scope === "workspace" && workspaceRoot ? { workspaceRoot } : {}),
-        },
+    const result = await saveSkill({
+      environmentId,
+      input: {
+        slug: trimmedSlug,
+        name: trimmedName,
+        description: trimmedDesc,
+        instructions: trimmedBody,
+        scope,
+        ...(scope === "workspace" && workspaceRoot ? { workspaceRoot } : {}),
+      },
+    });
+    setSubmitting(false);
+    if (result._tag !== "Success") {
+      toastManager.add({
+        type: "error",
+        title: gt`Failed to save skill`,
+        description: gt`Could not write SKILL.md to disk.`,
       });
-      if (result._tag === "Success") {
-        toastManager.add({
-          type: "success",
-          title: "Skill saved",
-          description: result.value.path,
-        });
-        onOpenChange(false);
-      } else {
-        toastManager.add({
-          type: "error",
-          title: "Failed to save skill",
-          description: "Could not write SKILL.md to disk.",
-        });
-      }
-    } finally {
-      setSubmitting(false);
+      return;
     }
+    toastManager.add({ type: "success", title: gt`Skill saved`, description: result.value.path });
+    onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogPopup className="max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <SparklesIcon className="size-4" />
-            <span>Save as Skill</span>
-          </DialogTitle>
+          <DialogTitle>{gt`Save as Skill`}</DialogTitle>
           <DialogDescription>
-            Write a reusable SKILL.md into .agents/skills so any agent can invoke this workflow.
+            {gt`Write a reusable SKILL.md into .agents/skills so any agent can invoke this workflow.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <form id="save-as-skill-form" onSubmit={handleSubmit} className="grid gap-3">
             <div className="grid gap-1.5 sm:grid-cols-2 sm:gap-3">
               <div className="grid gap-1.5">
-                <Label htmlFor="skill-name">Skill name</Label>
+                <Label htmlFor="skill-name">{gt`Skill name`}</Label>
                 <Input
                   id="skill-name"
-                  placeholder="Weekly Ops Digest"
+                  placeholder={gt`Weekly Ops Digest`}
                   value={name}
                   onChange={(event) => {
                     const next = event.currentTarget.value;
@@ -138,7 +127,9 @@ export function SaveAsSkillDialog(props: {
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="skill-slug">Slug</Label>
+                <Label htmlFor="skill-slug">{gt({
+                  context: "short file-safe name of a skill",
+                })`Slug`}</Label>
                 <Input
                   id="skill-slug"
                   placeholder="weekly-ops-digest"
@@ -147,23 +138,22 @@ export function SaveAsSkillDialog(props: {
                     setSlugEdited(true);
                     setSlug(event.currentTarget.value);
                   }}
-                  className="font-mono text-xs"
                 />
               </div>
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="skill-description">Description</Label>
+              <Label htmlFor="skill-description">{gt`Description`}</Label>
               <Input
                 id="skill-description"
-                placeholder="When should agents trigger this skill?"
+                placeholder={gt`When should agents trigger this skill?`}
                 value={description}
                 onChange={(event) => setDescription(event.currentTarget.value)}
               />
             </div>
 
             <div className="grid gap-1.5">
-              <Label>Destination</Label>
+              <Label>{gt`Destination`}</Label>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -172,7 +162,7 @@ export function SaveAsSkillDialog(props: {
                   disabled={!workspaceRoot}
                   onClick={() => setScope("workspace")}
                 >
-                  Workspace (.agents/skills)
+                  {gt`Workspace (.agents/skills)`}
                 </Button>
                 <Button
                   type="button"
@@ -180,29 +170,28 @@ export function SaveAsSkillDialog(props: {
                   variant={scope === "global" ? "default" : "outline"}
                   onClick={() => setScope("global")}
                 >
-                  Global (~/.agents/skills)
+                  {gt`Global (~/.agents/skills)`}
                 </Button>
               </div>
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="skill-instructions">SKILL.md instructions</Label>
+              <Label htmlFor="skill-instructions">{gt`SKILL.md instructions`}</Label>
               <Textarea
                 id="skill-instructions"
                 rows={8}
                 value={instructions}
                 onChange={(event) => setInstructions(event.currentTarget.value)}
-                className="font-mono text-xs"
               />
             </div>
           </form>
         </DialogPanel>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {gt`Cancel`}
           </Button>
           <Button type="submit" form="save-as-skill-form" disabled={submitting}>
-            {submitting ? "Saving..." : "Save SKILL.md"}
+            {submitting ? gt`Saving...` : gt`Save SKILL.md`}
           </Button>
         </DialogFooter>
       </DialogPopup>

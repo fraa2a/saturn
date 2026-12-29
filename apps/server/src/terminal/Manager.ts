@@ -2113,7 +2113,7 @@ function shouldExcludeTerminalEnvKey(key: string): boolean {
   return TERMINAL_ENV_BLOCKLIST.has(normalizedKey);
 }
 
-// `npx t3` exports the launching Node's own prefix as npm_config_prefix. In a terminal it makes nvm
+// `npx` exports the launching Node's own prefix as npm_config_prefix. In a terminal it makes nvm
 // refuse to switch, or sends global installs to that Node. Any other prefix is the user's choice.
 function launcherNpmPrefix(
   baseEnv: NodeJS.ProcessEnv,

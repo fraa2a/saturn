@@ -15,7 +15,7 @@ export function enableCliCompileCache(): void {
           process.platform === "linux"
           ? NodePath.join(NodeOS.homedir(), ".cache")
           : NodeOS.tmpdir();
-    const directory = NodePath.join(cacheRoot, "t3code", "compile-cache");
+    const directory = NodePath.join(cacheRoot, "saturn", "compile-cache");
     if (process.env.APPIMAGE) {
       // AppImage paths change each launch. Older shims cached anyway, filling Node's engine folders.
       for (const entry of NodeFS.readdirSync(directory, { withFileTypes: true })) {

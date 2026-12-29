@@ -26,11 +26,13 @@ import {
   materializeReplayTranscriptWorkspace,
 } from "@t3tools/provider-testing/replayTranscript";
 import { checkpointWorkspace } from "@t3tools/provider-testing/replayWorkspace";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as Tracer from "effect/Tracer";
@@ -119,6 +121,30 @@ const readDelegatedTaskStatusTranscript = Effect.fn("readDelegatedTaskStatusTran
   Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
 
+const readSearchPath = () => process.env.PATH ?? "";
+
+function replaceSearchPath(next: string): string {
+  const previous = readSearchPath();
+  process.env.PATH = next;
+  return previous;
+}
+
+// The replay pins the requests sent to Codex, so this machine's AgentMesh must not add to them.
+const hideAgentMesh = Effect.gen(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const delimiter = (yield* HostProcess.Platform) === "win32" ? ";" : ":";
+  const directories = yield* Effect.filter(readSearchPath().split(delimiter), (directory) =>
+    Effect.forEach(["agentmesh", "agentmesh.exe", "agentmesh.cmd"], (name) =>
+      fs.exists(path.join(directory, name)).pipe(Effect.orElseSucceed(() => false)),
+    ).pipe(Effect.map((found) => !found.includes(true))),
+  );
+  yield* Effect.acquireRelease(
+    Effect.sync(() => replaceSearchPath(directories.join(delimiter))),
+    (previous) => Effect.sync(() => replaceSearchPath(previous)),
+  );
+}).pipe(Effect.provide(NodeServices.layer));
+
 const codexProviderSnapshot: ServerProvider = {
   instanceId: codexInstanceId,
   driver: ProviderDriverKind.make("codex"),
@@ -149,6 +175,7 @@ const client = McpSchema.McpServerClient.of({
 describe("orchestrator MCP toolkit", () => {
   it.live("reports long child results", () =>
     Effect.gen(function* () {
+      yield* hideAgentMesh;
       const result = longFollowupResult;
       const cwd = yield* checkpointWorkspace("delegated-task-status");
       const rawTranscript = yield* readDelegatedTaskStatusTranscript(result);

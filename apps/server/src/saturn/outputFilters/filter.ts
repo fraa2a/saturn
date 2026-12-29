@@ -166,7 +166,7 @@ function foldRepeats(
   count: (what: string, amount?: number) => void,
 ): Array<string> {
   const folded: Array<string> = [];
-  for (let start = 0; start < lines.length; ) {
+  for (let start = 0; start < lines.length;) {
     let end = start + 1;
     while (end < lines.length && lines[end] === lines[start]) end++;
     const repeats = end - start;

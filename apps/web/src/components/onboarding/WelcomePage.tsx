@@ -36,7 +36,6 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Atom from "effect/reactivity/Atom";
 import {
-  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
   FolderSearchIcon,
@@ -48,7 +47,6 @@ import { msg, T, useGT, useLocale, useMessages, Var, plural, part } from "gt-rea
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 
 import { TYPOGRAPHY_ADVANCED_STORAGE_KEY } from "../../appearanceFonts";
-import { MOBILE_APP_URL } from "../../branding";
 import { isElectron } from "../../env";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
@@ -112,7 +110,6 @@ import { ACPRegistryIcon } from "../Icons";
 import { Button, InlineButton } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
-import { QRCodeSvg } from "../ui/qr-code";
 import { ScrollArea } from "../ui/scroll-area";
 import { SidebarInset } from "../ui/sidebar";
 import { toastManager } from "../ui/toast";
@@ -154,7 +151,7 @@ export function WelcomePage({
   const agentReady = readyCount > 0;
   // Projects and the phone wait for an agent, unless Settings opened the page to import projects.
   const projectsOpen = agentReady || reviewProjects;
-  // The phone and `t3` on PATH belong to the primary computer, so only it offers them.
+  // The phone and `saturn` on PATH belong to the primary computer, so only it offers them.
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   const showPhone = isPrimary;
   const [storedSelection, storeSelection] = useLocalStorage(
@@ -1191,65 +1188,26 @@ function ProjectsSection({
 
 function PhoneSection() {
   const gt = useGT();
-  const [open, setOpen] = useState(false);
   return (
     <WelcomeSection title={gt`Phone`}>
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="flex min-h-10 items-center gap-3 py-1">
-          <RowIcon>
-            <SmartphoneIcon className="size-4" />
-          </RowIcon>
-          <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-            <T>Use Saturn on your phone</T>
-          </span>
-          <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
-            {open ? gt`Hide` : gt`Set up`}
-            <ChevronDownIcon className={cn("size-3.5", open && "rotate-180")} />
-          </CollapsibleTrigger>
-        </div>
-        <CollapsiblePanel>
-          <div className="flex items-center gap-8 pt-2 pb-3 pl-8">
-            <ol className="min-w-0 flex-1 space-y-5">
-              <PhoneStep step={1}>
-                <p className="text-sm text-foreground">
-                  <T>Scan with your phone to get the app.</T>
-                </p>
-              </PhoneStep>
-              <PhoneStep step={2}>
-                <p className="text-sm text-foreground">
-                  <T>
-                    Connect directly over your local network (LAN) or Tailscale HTTPS with a pairing
-                    link or QR code. No cloud account required.
-                  </T>
-                </p>
-                <Button variant="outline" size="xs" render={<Link to="/settings/access" />}>
-                  {gt`Open LAN & Tailscale pairing`}
-                </Button>
-              </PhoneStep>
-            </ol>
-            {/* One code for both stores: the link opens the store that matches the phone. */}
-            <div className="shrink-0 rounded-lg bg-white p-1.5">
-              <QRCodeSvg
-                value={MOBILE_APP_URL}
-                size={124}
-                level="M"
-                marginSize={2}
-                title={gt`Saturn app for iPhone and Android`}
-              />
-            </div>
-          </div>
-        </CollapsiblePanel>
-      </Collapsible>
+      <div className="flex min-h-10 items-center gap-3 py-1">
+        <RowIcon>
+          <SmartphoneIcon className="size-4" />
+        </RowIcon>
+        <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
+          <T>Use Saturn on your phone</T>
+        </span>
+        <Button variant="ghost-muted" size="xs" render={<Link to="/settings/access" />}>
+          {gt`Open LAN & Tailscale pairing`}
+        </Button>
+      </div>
+      <p className="pl-8 text-xs text-muted-foreground">
+        <T>
+          Connect directly over your local network (LAN) or Tailscale HTTPS with a pairing link or
+          QR code. No cloud account required.
+        </T>
+      </p>
     </WelcomeSection>
-  );
-}
-
-function PhoneStep({ step, children }: { readonly step: number; readonly children: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <span className="w-3 shrink-0 text-sm text-muted-foreground tabular-nums">{step}</span>
-      <div className="flex min-w-0 flex-col items-start gap-2">{children}</div>
-    </li>
   );
 }
 
@@ -2054,7 +2012,7 @@ function ImportRowMeta({
   );
 }
 
-/** The desktop app links `t3` on a fresh install; this puts its folder on PATH when it is not. */
+/** The desktop app links `saturn` on a fresh install; this puts its folder on PATH when it is not. */
 function CliPathSetup() {
   const { state, busy, run } = useDesktopCliCommand();
   const setup = state?.pathSetup;
@@ -2068,11 +2026,11 @@ function CliPathSetup() {
         {setup.added ? (
           <T>
             Added to <Var>{setup.file}</Var>. Open a new terminal to use{" "}
-            <code className="font-mono">t3</code>.
+            <code className="font-mono">saturn</code>.
           </T>
         ) : (
           <T>
-            Use <code className="font-mono">t3</code> from any terminal. Adds one line to{" "}
+            Use <code className="font-mono">saturn</code> from any terminal. Adds one line to{" "}
             <Var>{setup.file}</Var>.
           </T>
         )}

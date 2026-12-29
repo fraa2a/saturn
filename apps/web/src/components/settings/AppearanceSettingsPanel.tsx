@@ -42,37 +42,29 @@ import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
-  "nightly-artwork": msg("Nightly artwork"),
+  "nightly-artwork": msg("Night sky"),
   "dev-artwork": msg("Dev artwork"),
   pill: msg("Version pill"),
   none: msg("None"),
 };
 
-// The default "artwork" follows the running channel, so it is labeled as that channel's art,
-// or as "None" on Latest. The other channel's art is offered as a fixed choice.
+// The default "artwork" follows the build, so it is labeled as that build's art. The other art
+// is offered as a fixed choice.
 function environmentIdentificationOptions(
   stageVariant: SidebarStageBackdropVariant | null,
 ): ReadonlyArray<readonly [EnvironmentIdentificationMode, string]> {
-  if (stageVariant === "dev") {
-    return [
-      ["artwork", msg("Dev artwork")],
-      ["nightly-artwork", msg("Nightly artwork")],
-      ["pill", msg("Version pill")],
-      ["none", msg("None")],
-    ];
-  }
-  if (stageVariant === "nightly") {
-    return [
-      ["artwork", msg("Nightly artwork")],
-      ["dev-artwork", msg("Dev artwork")],
-      ["pill", msg("Version pill")],
-      ["none", msg("None")],
-    ];
-  }
   return [
-    ["artwork", msg("None")],
-    ["nightly-artwork", msg("Nightly artwork")],
-    ["dev-artwork", msg("Dev artwork")],
+    ...(stageVariant === "dev"
+      ? ([
+          ["artwork", msg("Dev artwork")],
+          ["nightly-artwork", msg("Night sky")],
+        ] as const)
+      : ([
+          ["artwork", msg("Night sky")],
+          ["dev-artwork", msg("Dev artwork")],
+        ] as const)),
+    ["pill", msg("Version pill")],
+    ["none", msg("None")],
   ];
 }
 
@@ -129,12 +121,8 @@ export function AppearanceSettingsPanel() {
       settings.environmentIdentificationMode,
     ) !== null;
   const environmentIdentificationDescription = themeHidesEnvironmentArtwork
-    ? environmentStageVariant
-      ? gt`Only built-in themes show artwork, so this theme shows the version pill.`
-      : gt`Only built-in themes show artwork.`
-    : environmentStageVariant
-      ? gt`Choose how Dev and Nightly environments are identified.`
-      : gt`Show Dev or Nightly artwork in the sidebar header.`;
+    ? gt`Only built-in themes show artwork, so this theme shows the version pill instead.`
+    : gt`Choose the artwork in the sidebar header and on the send button.`;
   const glassOpacityRatio =
     (settings.glassOpacity - MIN_GLASS_OPACITY) / (MAX_GLASS_OPACITY - MIN_GLASS_OPACITY);
   const glassOpacitySliderStyle = {

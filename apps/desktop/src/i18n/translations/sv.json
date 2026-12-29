@@ -1,6 +1,6 @@
 {
   "faafa689ab718f25": "Saturn kunde inte starta",
-  "eb7a98801da6a8d7": "Den här T3-hemkatalogen är inte tillgänglig",
+  "71886c8050668b09": "Den här Saturn-hemkatalogen är inte tillgänglig",
   "a296e790f9a214aa": [
     "Byt till ",
     [
@@ -108,16 +108,16 @@
   "06e5e2a4155c5544": "Saturn använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "d798591393a13268": "Faller tillbaka på Windows-backend så att Saturn kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "1021b5e8a92ce920": "En annan Saturn-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
-  "7f2d1fbcdbbd5ca2": [
-    "En annan Saturn-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `",
+  "1cf0b3f97cb99add": "En annan Saturn-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `saturn update`. Om den äldre startaren inte kan uppdatera kör du `saturn service uninstall` och installerar eventuellt om med `saturn service install` från ett aktuellt CLI. Använd `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` om `saturn` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Saturn-hemkatalog till varje kommando. Öppna sedan Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "c2375c6887a1ebd2": [
+    "En annan Saturn-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `saturn update`. Om den äldre startaren inte kan uppdatera kör du `saturn service uninstall` och installerar eventuellt om med `saturn service install` från ett aktuellt CLI. Använd `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz` om `saturn` saknas eller är inaktuellt, och skicka med `",
     [
       "flag"
     ],
     "` till varje kommando. Öppna sedan Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "b26c824c53e240e7": [
-    "Saturns bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+  "d316fa6efa581d40": [
+    "Saturns bakgrundstjänst använder den här Saturn-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -135,8 +135,8 @@
     ],
     "` och öppna Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "04ec391a69d4c636": [
-    "Saturns bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+  "c1620393926197ee": [
+    "Saturns bakgrundstjänst använder den här Saturn-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -150,8 +150,8 @@
     ],
     "` och öppna Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "b655837eac4a3786": [
-    "En annan Saturn-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+  "d54bd19e7020cd9f": [
+    "En annan Saturn-server (till exempel `saturn serve` eller en som startats över SSH) använder den här Saturn-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -165,8 +165,8 @@
     ],
     "). Om en Saturn-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Saturn igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "75907d5dfd48c1d0": [
-    "En annan Saturn-server (till exempel `t3 serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+  "4ea1117fdcb8b7d8": [
+    "En annan Saturn-server (till exempel `saturn serve` eller en som startats över SSH) använder den här Saturn-hemkatalogen (PID ",
     [
       "pid"
     ],
@@ -435,7 +435,7 @@
   "d0e24bc088b596e9": "Bläddra…",
   "823f1de841139edb": "Använd bara kod du litar på.",
   "bcc8af7701664bbc": "Gränssnittet och framtida ändringar kan komma åt dina anslutna miljöer och köra kommandon med dina behörigheter.",
-  "913be9aaf7c9ef7c": "Använd på egen risk. T3 Tools har begränsat ansvar.",
+  "77a519d9f5171246": "Använd på egen risk. Upphovspersonernas ansvar är begränsat.",
   "5b9857a9cd0e7a6f": "Användarvillkor",
   "da5fddb339325f89": "Guide till anpassade gränssnitt",
   "cb27bf7770f47446": "Lita på och använd",

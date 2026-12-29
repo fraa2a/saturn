@@ -1,6 +1,6 @@
 {
   "faafa689ab718f25": "Saturn 启动失败",
-  "eb7a98801da6a8d7": "此 T3 主目录不可用",
+  "71886c8050668b09": "此 Saturn 主目录不可用",
   "a296e790f9a214aa": [
     "切换到 ",
     [
@@ -108,16 +108,16 @@
   "06e5e2a4155c5544": "本次启动 Saturn 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "d798591393a13268": "正在回退到 Windows 后端，以便打开 Saturn。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "1021b5e8a92ce920": "另一个 Saturn 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 T3 主目录。然后重新打开 Saturn。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
-  "7f2d1fbcdbbd5ca2": [
-    "另一个 Saturn 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中传入 `",
+  "1cf0b3f97cb99add": "另一个 Saturn 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `saturn update`。如果旧版启动器无法更新，请运行 `saturn service uninstall`，并可使用当前 CLI 运行 `saturn service install` 重新安装。如果 `saturn` 缺失或过旧，请使用 `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`，并在每条命令中通过 `--base-dir` 指定该服务的 Saturn 主目录。然后重新打开 Saturn。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "c2375c6887a1ebd2": [
+    "另一个 Saturn 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `saturn update`。如果旧版启动器无法更新，请运行 `saturn service uninstall`，并可使用当前 CLI 运行 `saturn service install` 重新安装。如果 `saturn` 缺失或过旧，请使用 `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`，并在每条命令中传入 `",
     [
       "flag"
     ],
     "`。然后重新打开 Saturn。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。"
   ],
-  "b26c824c53e240e7": [
-    "Saturn 后台服务正在使用此 T3 主目录（PID ",
+  "d316fa6efa581d40": [
+    "Saturn 后台服务正在使用此 Saturn 主目录（PID ",
     [
       "pid"
     ],
@@ -135,8 +135,8 @@
     ],
     "` 停止它，然后重新打开 Saturn。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "04ec391a69d4c636": [
-    "Saturn 后台服务正在使用此 T3 主目录（PID ",
+  "c1620393926197ee": [
+    "Saturn 后台服务正在使用此 Saturn 主目录（PID ",
     [
       "pid"
     ],
@@ -150,8 +150,8 @@
     ],
     "` 停止它，然后重新打开 Saturn。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "b655837eac4a3786": [
-    "另一个 Saturn 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID ",
+  "d54bd19e7020cd9f": [
+    "另一个 Saturn 服务器（例如 `saturn serve`，或通过 SSH 启动的服务器）正在使用此 Saturn 主目录（PID ",
     [
       "pid"
     ],
@@ -165,8 +165,8 @@
     ],
     "）。如果是另一台机器上的 Saturn 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Saturn。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "75907d5dfd48c1d0": [
-    "另一个 Saturn 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID ",
+  "4ea1117fdcb8b7d8": [
+    "另一个 Saturn 服务器（例如 `saturn serve`，或通过 SSH 启动的服务器）正在使用此 Saturn 主目录（PID ",
     [
       "pid"
     ],
@@ -436,7 +436,7 @@
   "d0e24bc088b596e9": "浏览…",
   "823f1de841139edb": "请仅使用你信任的代码。",
   "bcc8af7701664bbc": "此前端及其后续修改可以访问已连接的环境，并以你的权限执行命令。",
-  "913be9aaf7c9ef7c": "使用风险由你自行承担。T3 Tools 的责任有限。",
+  "77a519d9f5171246": "使用风险由你自行承担。作者的责任有限。",
   "5b9857a9cd0e7a6f": "服务条款",
   "da5fddb339325f89": "自定义前端指南",
   "cb27bf7770f47446": "信任并使用",

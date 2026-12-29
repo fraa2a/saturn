@@ -41,18 +41,6 @@
   "ece7c59acc26a52f": "Resolviendo deltas",
   "72ff7998c0bc5796": "Haciendo checkout de archivos",
   "f999afca00c8768e": "Detenido",
-  "1c0b60942485e277": [
-    [
-      "organization"
-    ],
-    " gestiona las actualizaciones de Saturn."
-  ],
-  "3790963245580be2": [
-    [
-      "organization"
-    ],
-    " gestiona las actualizaciones de Saturn. Solo se pueden instalar versiones estables."
-  ],
   "78f24f0bffc911e5": [
     [
       "organization"
@@ -123,17 +111,6 @@
     ],
     " no permite comandos de diseño de worktrees de proyectos."
   ],
-  "b13dfb8a465528df": [
-    "Prepara el contexto mientras el agente trabaja con ",
-    [
-      "providers"
-    ],
-    ". En ",
-    [
-      "openCode"
-    ],
-    ", los cambios se aplican la próxima vez que Saturn inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
-  ],
   "5d32a2f2dc3fa825": "Usar valor predeterminado",
   "9166fb07e13f1ba7": "Cuando vuelvas",
   "6df173423afc9e8e": "Antes de que caduque la caché (beta)",
@@ -141,7 +118,6 @@
   "173fdc5b4643db9d": "No está instalado en esta máquina.",
   "844111bf06abda7b": "Necesita acceso al Llavero para leer sus cookies.",
   "5200d1e06ba2b6af": "No hay clave de cifrado en tu Llavero. Inicia sesión una vez en ese navegador y vuelve a intentarlo.",
-  "5ca851d41763ed6e": "Concede a Saturn acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo.",
   "0014fd338f658c7e": "Cierra primero el navegador para poder leer su base de datos de cookies.",
   "a9c9b92f663fa340": "No se puede importar desde este navegador en esta plataforma.",
   "d8429a8868b599d8": "No se pudo acceder al llavero del sistema. Asegúrate de que el llavero de tu escritorio está en ejecución y desbloqueado y vuelve a intentarlo.",
@@ -412,14 +388,6 @@
   ],
   "9438f05ee269d191": "Rechazado",
   "d507ee6caf81d7fd": "Cerrado",
-  "127f416f5b8ac336": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de Saturn.",
-  "0720c6a62e83b5b4": [
-    "Los agentes locales y sus herramientas usan unos ",
-    [
-      "usage"
-    ],
-    ". macOS puede incluirlos en el consumo de memoria de Saturn."
-  ],
   "cd1f04ec5213bc69": [
     "cerró esta issue como ",
     [
@@ -673,7 +641,6 @@
   ],
   "02e51bc910b0155a": "Todos los agentes de este entorno lo reciben.",
   "bf4c74081225126d": "Solo los agentes que trabajan en este proyecto lo reciben.",
-  "c11300489c517d29": "Saturn ya tiene un servidor con este nombre.",
   "4c8fdccc2aa47bd4": "Usa letras minúsculas, dígitos, - y _, empezando por una letra.",
   "8adcfd90f83553fa": "Escribe el comando que inicia el servidor.",
   "e7a5f92008d567ce": "Escribe la URL del servidor.",
@@ -5809,8 +5776,6 @@
   "b069ded57ef01684": "Revisar los textos de bienvenida",
   "01f591cca48d38b4": "Actualizar el editor a la nueva API",
   "10205cfa484b5416": "Averiguar por qué la barra lateral salta al cambiar el tamaño de la ventana en vista dividida",
-  "654df89ca5d0cb31": "Los agentes de Saturn dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
-  "b29ec552c308203a": "Saturn cierra la sesión a menos que otra configuración la use.",
   "2cc08647bf57a097": [
     [
       "count",
@@ -5831,7 +5796,6 @@
       }
     ]
   ],
-  "934dbff92115ad4d": "Están en las configuraciones propias de los agentes, que Saturn nunca cambia.",
   "169e4fc028407576": "Al desactivarlo en un entorno, Claude, Codex y GitHub Copilot dejan de cargarlo allí. Los demás agentes siguen haciéndolo.",
   "be76cdbc306079a9": [
     "La pasarela MCP está desactivada en: ",
@@ -5842,7 +5806,6 @@
   ],
   "8deba54eb5e045d1": "No se pudieron leer las configuraciones de tus agentes",
   "01d3bf21b276a7dc": "No se pudieron comprobar tus servidores MCP",
-  "4f168b63675a02e1": "Los agentes dejan de recibirlo de Saturn.",
   "fa08b2e229482baf": [
     "Se mantiene en: ",
     [
@@ -5977,13 +5940,6 @@
     ],
     "."
   ],
-  "c74f5d4944999841": [
-    "Este cliente necesita un servidor más reciente. Actualiza Saturn en ",
-    [
-      "host"
-    ],
-    " para conectarte."
-  ],
   "061db4286660c980": "Este dispositivo no tiene conexión",
   "7ada273df5553bca": "Este dispositivo aún está cargando su inicio de sesión de T3 Connect",
   "bc1e9f13486ec3a5": [
@@ -5991,12 +5947,6 @@
       "host"
     ],
     " está esperando a que alguien apruebe este dispositivo"
-  ],
-  "48914c27b7c236c1": [
-    [
-      "host"
-    ],
-    " ejecuta una versión antigua de Saturn"
   ],
   "1264a8595d7f54c0": "El reloj de este dispositivo no está en hora",
   "7f1fbbeca06af652": [
@@ -6006,13 +5956,6 @@
     " no está vinculado a tu cuenta de T3 Connect"
   ],
   "a74cb03733de05dd": "T3 Connect devolvió un error",
-  "1c4e7e2f24933ff0": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " devolvió un error"
-  ],
   "9cb566bb725d2984": [
     "El túnel de ",
     [
@@ -6032,20 +5975,6 @@
       "host"
     ],
     " no tiene conexión"
-  ],
-  "ff7dd3aab2eb7853": [
-    "El túnel funciona, pero Saturn en ",
-    [
-      "host"
-    ],
-    " no respondió"
-  ],
-  "d5e292bd317ce0f5": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " envió una respuesta inesperada"
   ],
   "1eaee247ae41504e": [
     "No se pudo resolver la dirección del túnel de ",
@@ -6087,30 +6016,6 @@
       "host"
     ]
   ],
-  "51ae508ed80acee6": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " no aceptó este dispositivo"
-  ],
-  "0bdc021cb93821d7": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " no respondió"
-  ],
-  "bb54c41bcdcd711b": [
-    "En ",
-    [
-      "host"
-    ],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
-  ],
-  "b3fb340aca1c3cf1": "Conecta este dispositivo a internet. Saturn se vuelve a conectar solo.",
-  "6c121f1343c70355": "Espera un momento. Saturn lo reintenta solo.",
-  "50aa3d832d08ed63": "Si sigue esperando, recarga o reinicia Saturn en este dispositivo.",
   "d8acbd125d2486c5": [
     "En un dispositivo ya conectado a ",
     [
@@ -6129,19 +6034,12 @@
     ],
     ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
   ],
-  "f3e316ff9ac84c8f": [
-    "O ejecuta `t3 auth connect-device approve ",
+  "a3821ac804c8b5c9": [
+    "O ejecuta `saturn auth connect-device approve ",
     [
       "code"
     ],
     "` en ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "2cdb53a074eaf3e2": [
-    "Actualiza Saturn en ",
     [
       "host"
     ],
@@ -6162,43 +6060,13 @@
     ],
     ", abre Ajustes > Compartir y acceso y activa T3 Connect."
   ],
-  "5aa542d96a0586e4": "Espera un minuto. Saturn lo reintenta solo.",
-  "da20a85d67fc4a71": "Espera unos minutos. Saturn lo reintenta solo.",
   "e3f82d69d5f4af68": "Si sigue fallando, copia el diagnóstico e infórmalo.",
-  "4f2ace4d4e73132b": [
-    "Vuelve a intentarlo. Si sigue fallando, reinicia Saturn en ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "559fd34749ff5eb2": [
-    "Si eso no ayuda, copia el diagnóstico y busca el ID de traza en el registro de Saturn en ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "22c061bbf746d551": [
-    "Asegúrate de que ",
-    [
-      "host"
-    ],
-    " está activo y de que Saturn se está ejecutando en él."
-  ],
   "39eb7a38b5f05efa": [
     "Una VPN o un nodo de salida de Tailscale en ",
     [
       "host"
     ],
     " puede bloquear el túnel (puerto 7844). Desactívalo o permite el túnel."
-  ],
-  "3819e28f9f4791d8": [
-    "Abre o reinicia Saturn en ",
-    [
-      "host"
-    ],
-    "."
   ],
   "9bf7e48e6694d2cf": [
     "Asegúrate de que ",
@@ -6207,7 +6075,6 @@
     ],
     " está activo y conectado."
   ],
-  "66be29976146fa46": "Reinicia Saturn en este dispositivo.",
   "a06bdd94d9a766d7": [
     "Si sigue fallando, quita ",
     [
@@ -6231,23 +6098,10 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Asegúrate de que Saturn se está ejecutando en ",
-    [
-      "host"
-    ],
-    "."
-  ],
   "908211dc25baaa25": "Vuelve a intentarlo. Si sigue fallando, copia el diagnóstico.",
   "d794ec1b0592d85a": "Este dispositivo",
   "febd60fc49e52e52": [
     "Túnel de ",
-    [
-      "host"
-    ]
-  ],
-  "77cf0dd437e97fc8": [
-    "Saturn en ",
     [
       "host"
     ]
@@ -6281,17 +6135,6 @@
       "connectionId"
     ],
     " no está disponible."
-  ],
-  "14c3786a3f156c23": [
-    "Esta dirección ahora ejecuta otra instalación de Saturn (",
-    [
-      "actual"
-    ],
-    ", no ",
-    [
-      "expected"
-    ],
-    "). Elimina esta conexión y vuelve a añadirla."
   ],
   "6a7eefcdebd51956": "La credencial del entorno no es válida.",
   "0a923bdf389555ac": "La credencial del entorno no concede el acceso necesario.",
@@ -6335,13 +6178,6 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " estaba demasiado ocupado para responder."
-  ],
   "8abbb805af80b2a5": "Los datos de emparejamiento no son válidos.",
   "f0d1a3ad1f6a872f": [
     "Esa dirección lleva a ",
@@ -6353,19 +6189,6 @@
   "9e0bfb0117e752dd": "La URL del entorno no es válida.",
   "78b74c9039fcde9a": "Solo se pueden editar los entornos bearer guardados.",
   "3aebd53b885b54da": "La credencial bearer guardada no está disponible.",
-  "b621c5f18bf15dbe": [
-    "Actualiza Saturn en ",
-    [
-      "host"
-    ],
-    " manualmente; no puede actualizarse solo."
-  ],
-  "eb5348123c451d7e": [
-    [
-      "host"
-    ],
-    " no volvió con una versión compatible de Saturn."
-  ],
   "967e098b5f1cd486": "Disponible",
   "7ca97056e5a14fad": "Sin conexión",
   "e5178e2feb17b236": "Conectando...",
@@ -6644,7 +6467,6 @@
     ],
     " inesperado."
   ],
-  "9aaa21da01497d8d": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de T3 Connect. Inicia Saturn en ese equipo y actualízalo a la última versión para volver a conectar.",
   "2047a3b7ca77f365": "No se pudo cargar la clave de prueba DPoP del relay.",
   "9516251633488486": "Se agotó el tiempo del intercambio del token de acceso DPoP del relay.",
   "1860144bdea16f13": "Se agotó el tiempo al listar los entornos del relay.",
@@ -6919,7 +6741,6 @@
   "805d4132c9755233": "No se han comprobado las versiones. Vuelve a conectar el host y comprueba las versiones.",
   "ee8f10f9673d9aa2": "Actualización pendiente. Las herramientas requeridas se instalarán automáticamente la próxima vez que se usen. El host necesita acceso a la red; no se usa una instalación anterior como alternativa.",
   "97ecf466ac79272d": "Las herramientas requeridas se instalan automáticamente cuando hacen falta. Comprobar las versiones no instala ni inicia nada.",
-  "6f99299bcc321604": "El servidor T3 de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
   "eb6ece736b73c30b": "No hay ningún firmante DPoP disponible para autorizar la solicitud al entorno.",
   "1cc3606699b32265": "No se pudo crear la prueba de autorización de la solicitud al entorno.",
   "80f2e896f90df81a": "El entorno no está conectado.",
@@ -7386,12 +7207,9 @@
     ],
     " entradas de proyecto agrupadas."
   ],
-  "883dcb0264d65bf1": "Esos hilos y los hilos archivados se eliminan de Saturn. Las sesiones del proveedor se conservan.",
-  "f8991a490732b907": "Los hilos archivados se eliminan de Saturn. Las sesiones del proveedor se conservan.",
   "bebcd316dae945d9": "Esto solo quita las entradas del proyecto, no los archivos del disco.",
   "35dbd4fa0d95b57e": "Las demás entradas de este proyecto agrupado no se ven afectadas.",
   "0e54bead1984a4c7": "Esta acción no se puede deshacer.",
-  "fc2ffe5f298d89fa": "Esta sesión del entorno ya no es válida (invalid_credential). Actualiza la página o cierra y vuelve a abrir Saturn.",
   "f35ed412353e4761": "El entorno no respondió a la solicitud de la PR.",
   "fbd8f6c6e68baa18": "Se eliminó el entorno.",
   "d08ccb18ce9f350f": "La conexión HTTP del entorno no está lista.",
@@ -7416,37 +7234,37 @@
     ],
     " no está conectado."
   ],
-  "90164b8a5bf68c9f": [
-    "No se pudo confirmar que el servidor se reanudara en t3@",
+  "de38cf01a9d13173": [
+    "No se pudo confirmar que el servidor se reanudara en Saturn ",
     [
       "version"
     ],
     ". Vuelve a conectar para comprobar el resultado de la actualización."
   ],
-  "0c081aa150cccda2": [
-    "La actualización a t3@",
+  "70468402ac224040": [
+    "La actualización a Saturn ",
     [
       "version"
     ],
     " terminó antes de que el servidor aceptara el reinicio."
   ],
   "a21dc78925a16ea3": "La app de escritorio se reanudó sin instalar la actualización preparada.",
-  "a39fc2719a7760d6": [
-    "La actualización a t3@",
+  "f72ed9725eeacbf7": [
+    "La actualización a Saturn ",
     [
       "version"
     ],
     " se aplicó."
   ],
-  "94a4108f41bb9fa7": [
-    "La actualización a t3@",
+  "82448b87ccc6b4d7": [
+    "La actualización a Saturn ",
     [
       "version"
     ],
     " se revirtió."
   ],
-  "b0e78051d0f50f7d": [
-    "La actualización a t3@",
+  "5eb0cc54f92d2d31": [
+    "La actualización a Saturn ",
     [
       "version"
     ],
@@ -7493,7 +7311,6 @@
     "."
   ],
   "bea831d808c58a30": "Falló la actualización del servidor:",
-  "806f44c2bf6a1aa6": "Herramientas de Saturn",
   "4794fd5ae2302a97": [
     "Siempre permitidas: ",
     [
@@ -7942,7 +7759,6 @@
   "86fd5e56fce46f08": "Hook configurado",
   "983f531acc51c3c2": "¿Por qué se me pregunta esto?",
   "2f74dfe54d8347e3": "El acceso completo omite las aprobaciones, pero una regla de preguntar en los ajustes del propio agente coincide con esta acción, así que sigue preguntando. Quita o restringe esa regla para dejar de ver estas solicitudes.",
-  "ec72bcb7a2beb08b": "El acceso completo omite las aprobaciones, pero el agente sigue deteniéndose en algunas comprobaciones de seguridad propias que ningún ajuste puede omitir, como una eliminación cuya ruta no puede verificar. Saturn no puede desactivarlas, así que revisa la solicitud y apruébala si es lo que esperas.",
   "1c7d050a23500052": [
     [
       "count",
@@ -9391,90 +9207,6 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Creó hilos de T3",
-        "declined": "Se rechazó crear hilos de T3",
-        "failed": "No se pudo crear hilos de T3",
-        "inProgress": "Creando hilos de T3",
-        "other": "Creando hilos de T3",
-        "stopped": "Se dejó de crear hilos de T3"
-      }
-    ]
-  ],
-  "8cba2374c6af2325": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Inició un hilo de T3",
-        "declined": "Se rechazó iniciar un hilo de T3",
-        "failed": "No se pudo iniciar un hilo de T3",
-        "inProgress": "Iniciando un hilo de T3",
-        "other": "Iniciando un hilo de T3",
-        "stopped": "Se dejó de iniciar un hilo de T3"
-      }
-    ]
-  ],
-  "7143e444132a8d5a": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Listó hilos de T3",
-        "declined": "Se rechazó listar hilos de T3",
-        "failed": "No se pudo listar hilos de T3",
-        "inProgress": "Listando hilos de T3",
-        "other": "Listando hilos de T3",
-        "stopped": "Se dejó de listar hilos de T3"
-      }
-    ]
-  ],
-  "9361a5a94ab1a281": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Leyó un hilo de T3",
-        "declined": "Se rechazó leer un hilo de T3",
-        "failed": "No se pudo leer un hilo de T3",
-        "inProgress": "Leyendo un hilo de T3",
-        "other": "Leyendo un hilo de T3",
-        "stopped": "Se dejó de leer un hilo de T3"
-      }
-    ]
-  ],
-  "6a0a61799496d235": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Envió a un hilo de T3",
-        "declined": "Se rechazó enviar a un hilo de T3",
-        "failed": "No se pudo enviar a un hilo de T3",
-        "inProgress": "Enviando a un hilo de T3",
-        "other": "Enviando a un hilo de T3",
-        "stopped": "Se dejó de enviar a un hilo de T3"
-      }
-    ]
-  ],
-  "3632732db1ce1416": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Esperó a un hilo de T3",
-        "declined": "Se rechazó esperar a un hilo de T3",
-        "failed": "No se pudo esperar a un hilo de T3",
-        "inProgress": "Esperando a un hilo de T3",
-        "other": "Esperando a un hilo de T3",
-        "stopped": "Se dejó de esperar a un hilo de T3"
-      }
-    ]
-  ],
   "f4dc2a76137673b2": [
     [
       "status",
@@ -9500,20 +9232,6 @@
         "inProgress": "Actualizando esperas en segundo plano",
         "other": "Actualizando esperas en segundo plano",
         "stopped": "Se dejó de actualizar esperas en segundo plano"
-      }
-    ]
-  ],
-  "0f51af35ebc9e0b0": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Solicitó interrumpir un hilo de T3",
-        "declined": "Se rechazó interrumpir un hilo de T3",
-        "failed": "No se pudo interrumpir un hilo de T3",
-        "inProgress": "Interrumpiendo un hilo de T3",
-        "other": "Interrumpiendo un hilo de T3",
-        "stopped": "Se dejó de interrumpir un hilo de T3"
       }
     ]
   ],
@@ -10161,20 +9879,6 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Actualizó los metadatos del hilo de T3",
-        "declined": "Se rechazó actualizar los metadatos del hilo de T3",
-        "failed": "No se pudo actualizar los metadatos del hilo de T3",
-        "inProgress": "Actualizando los metadatos del hilo de T3",
-        "other": "Actualizando los metadatos del hilo de T3",
-        "stopped": "Se dejó de actualizar los metadatos del hilo de T3"
-      }
-    ]
-  ],
   "4324218013bcca9f": [
     [
       "status",
@@ -10799,17 +10503,7 @@
     ],
     " (al resolver)"
   ],
-  "1d532ae8b2574e59": [
-    "Este prompt tiene más de ",
-    [
-      "maxLength"
-    ],
-    " caracteres, así que Saturn no lo abrió."
-  ],
-  "6c259b0d84925fb1": "Este prompt solo tenía caracteres ocultos, así que puede ser malicioso. Saturn no lo abrió.",
-  "5ce2e1997e265e92": "Este enlace apunta a una pull request que Saturn no puede leer.",
   "7e2a2a42f64ae9aa": "Este enlace no tiene prompt.",
-  "a1c2c8fb58478ef7": "Este enlace apunta a un repositorio que Saturn no puede leer.",
   "f6dd82054d2c8b75": [
     "Cuando te detengas, ",
     [
@@ -10864,15 +10558,8 @@
   "40c8e225eed10ca7": "Actualizar una tarea programada",
   "0e50139ae52e8574": "Eliminar una tarea programada",
   "426e688beafeafb5": "Pedir un secreto",
-  "65c6ae1b8c479bd9": "Crear hilos de T3",
-  "0bf893cf81f4d690": "Iniciar un hilo de T3",
-  "991645bf3b64de7e": "Listar hilos de T3",
-  "fd3ad10da61be23e": "Leer un hilo de T3",
-  "a4ec28193a956093": "Enviar a un hilo de T3",
-  "aff5dac41c1f2c66": "Esperar a un hilo de T3",
   "6c0f36e93d8e8707": "Detener un flujo de trabajo",
   "ad9eee7524568002": "Actualizar esperas en segundo plano",
-  "19b48fcc52328f1a": "Interrumpir un hilo de T3",
   "c2df5bdda884d8bc": "Traspasar el hilo a un worktree de git",
   "d27ed5407327d529": "Obtener el estado del worktree del hilo",
   "fc504215ae399b8d": "Obtener el estado del navegador de vista previa",
@@ -10919,7 +10606,6 @@
   "b8f026420851a65e": "Buscar en el contenido de los hilos",
   "5f92fd5ae0997594": "Leer las transferencias de hilos",
   "51dba0dc3fafe4af": "Organizar un hilo",
-  "aabc7679b1936396": "Actualizar los metadatos del hilo de T3",
   "bfe15d7f26aa7012": "Listar ramas del espacio de trabajo",
   "509b376752a0aaac": "Listar pestañas de vista previa",
   "289a225a6b746ff3": "Cerrar una pestaña de vista previa",
@@ -13507,23 +13193,6 @@
   "c65de112b48a66ed": "Añadir enlace de emparejamiento",
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "0ba14e4e920cfa00": "O descarga la app de escritorio",
-  "0e79b7a6508a6286": "Después",
-  "363b9991fa23d36b": [
-    "Omite la instalación si ya tienes ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    ". Si no se encuentra",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
-  ],
   "ba27e7c4e7a7e907": "No se puede abrir el archivo de atajos de teclado",
   "36c667ef3056f8c7": "Error desconocido al abrir el archivo.",
   "72a2da9567734e5e": [
@@ -14279,8 +13948,8 @@
     ],
     "."
   ],
-  "a3bb3a0a88263cca": [
-    "Reconectado con t3@",
+  "b7200a7b3b84e2f1": [
+    "Reconectado con Saturn ",
     [
       "version"
     ],
@@ -14300,7 +13969,7 @@
   "4b615738deb70c94": "Actualizar todo",
   "fcd997c4fbc229c5": "Comando de actualización copiado",
   "8b21f11b7c0996f8": "Comando de reinicio copiado",
-  "9aebed060b7e8b35": [
+  "bf983bd947f9f8bf": [
     "Ejecuta `",
     [
       "command"
@@ -14309,10 +13978,10 @@
     [
       "serverLabel"
     ],
-    " y reinicia t3 con tus opciones habituales."
+    " y reinicia saturn con tus opciones habituales."
   ],
-  "966bdcf0e0beaf09": [
-    "Detén t3 en ",
+  "1e393e47ab0b6551": [
+    "Detén saturn en ",
     [
       "serverLabel"
     ],
@@ -14320,7 +13989,7 @@
     [
       "command"
     ],
-    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando t3 instalado."
+    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando saturn instalado."
   ],
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "0c7cddbee4539b14": [
@@ -15761,28 +15430,6 @@
     ],
     ", otra máquina. Añádelo como un entorno propio."
   ],
-  "522423440ad67c60": [
-    [
-      "label"
-    ],
-    " ejecuta Saturn ",
-    [
-      "serverVersion"
-    ],
-    ", pero este escritorio tiene la ",
-    [
-      "appVersion"
-    ],
-    ", y ese servidor no pudo aceptar su emparejamiento. Reinicia el servidor T3 en ",
-    [
-      "label"
-    ],
-    " para que ejecute la ",
-    [
-      "appVersion"
-    ],
-    " y vuelve a intentarlo."
-  ],
   "c491de1edb2de01a": "Inicia sesión en T3 Connect para conectar este entorno.",
   "1ffd2114f5398807": "La sesión de T3 Connect no está disponible.",
   "584160a2f4e6cbc8": [
@@ -16830,8 +16477,8 @@
   "1b97c33e42a717f1": "El entorno del borrador no está disponible para limpiar la transcripción.",
   "1db011556ef33d67": "Se añadió la transcripción original.",
   "6efe47ed9a984825": "Falló la limpieza de la transcripción",
-  "148bdf408bc16284": "El comando t3 no está disponible.",
-  "1fd1fd941607f813": "No se pudo cargar el estado del comando t3.",
+  "0ee645c1c68daedb": "El comando saturn no está disponible.",
+  "88c1ec2649ea3c6c": "No se pudo cargar el estado del comando saturn.",
   "9b0bc9933df21dd0": "El acceso a la red del escritorio no está disponible.",
   "cd762e21e23327b2": "No se pudo cargar el estado de exposición del servidor de escritorio.",
   "fdc822182cb2f080": "No se pudieron cargar los endpoints anunciados del escritorio.",
@@ -16887,22 +16534,8 @@
     ],
     ". Puedes añadirlo ahora y allí funcionará cuando lo esté."
   ],
-  "aa30d8b44a042e51": [
-    "Saturn comprueba si ",
-    [
-      "provider"
-    ],
-    " está instalado cuando lo añades."
-  ],
   "50a7509fbd1ffd51": "¿Cerrar mientras se añade?",
   "aa2eaad62af67d7b": "Se añadirá igualmente cuando termine.",
-  "d9fa5c9ce5143da4": [
-    "Saturn usa el nombre ",
-    [
-      "name"
-    ],
-    " para el propio proveedor. Elige otro para esta cuenta."
-  ],
   "d6e51caf0bf1df54": "Guardado",
   "964bf1f1730cb384": [
     [
@@ -16912,7 +16545,7 @@
   ],
   "32fc030f2962f0cf": "Conéctate a este servidor para comprobar las versiones.",
   "14cba9a2080ebbc9": "Este servidor no permite consultas al registro. Actualízalo antes de cambiar de canal.",
-  "5d381e48fec89417": "No se pudo comprobar el registro npm de este entorno. Revisa la conexión y los ajustes del registro.",
+  "357644c8ab02c9f9": "No se pudieron comprobar las versiones de Saturn. Comprueba la conexión de este entorno.",
   "86fc7cdafcf9b958": "Conéctate a un servidor para comprobar las versiones.",
   "b7aedb07ed89a954": "No se pudo saber si este entorno se ejecuta en este equipo.",
   "6f0b47519a5e3916": "El reenvío de puertos necesita la app de escritorio.",
@@ -16970,6 +16603,28 @@
   "516ba3b741c07f77": "Datos de inicio de terminal no válidos",
   "49413c094f376c9d": "Este entorno no pudo informar del uso.",
   "78a3c5c5e2ef4710": "Esta conexión no puede cambiar hilos ni proyectos.",
+  "1671312ed24d8bcc": "Conservar",
+  "25620efdabca0971": "No se pudo cerrar la ejecución",
+  "c8bce863ffcd12fb": "Ejecución cerrada",
+  "4a1b82d33d510e95": "Las comprobaciones se están ejecutando. Pueden tardar y continúan aunque cierres esta ventana.",
+  "def51f0365757389": "Las comprobaciones finales no se han superado.",
+  "259e6daae4fd327a": "Las comprobaciones finales se han superado.",
+  "d9b256b39ec54106": "Esta ejecución está cerrada.",
+  "59fab38a2c9666ee": "AgentMesh puede ejecutar la compilación, las pruebas y la revisión del proyecto antes de cerrar la ejecución.",
+  "1a8c80674775b291": "Marcar ejecución como terminada",
+  "6132e439bcfbaf04": "Cerrar sin comprobaciones",
+  "42c2baeba77affc3": "Repetir comprobaciones",
+  "d8b9c2d6d8b417c1": "Comprobar y cerrar",
+  "18093e3320538d45": "Ruta de navegación de AgentMesh",
+  "b07056ffb9028673": "No se pudo buscar agentes bloqueados",
+  "f3f5e1870b18b90d": "Se han buscado agentes bloqueados",
+  "b8ddcf77a5ed3ee9": "Ejecuciones abiertas",
+  "18a62fa3bf6c59f2": "Todas las ejecuciones",
+  "2e0ae71e0b6937b5": "No se pudieron listar las ejecuciones",
+  "5769b508b01f34ac": "No hay ejecuciones",
+  "f5822a00f66e487e": "Las ejecuciones aparecen aquí cuando un agente inicia una con AgentMesh.",
+  "a8d97937c948d0f9": "Ninguna ejecución tiene este estado.",
+  "387f90fe639f818a": "Vista de AgentMesh",
   "6299380f954608f7": "No se pudo acceder a este entorno. Vuelve a intentarlo.",
   "697606d455431465": "Este enlace de inicio de sesión está incompleto",
   "f3232d0fa98c4014": "Cierra esta página y vuelve a iniciar sesión desde tu agente.",
@@ -17008,14 +16663,14 @@
   ],
   "64a47e3d433dc74c": "Denegando…",
   "1017e5f07acb58b8": "Cierra esta página y vuelve a iniciar sesión desde tu agente.",
-  "6bb3737f6cec520c": [
+  "21d68cb4f0d51485": [
     "En un dispositivo ya conectado a este entorno, abre Ajustes → Compartir y acceso y aprueba el código. O ejecuta",
     " ",
     {
       "t": "code",
       "i": 1,
       "c": [
-        "t3 auth connect-device approve ",
+        "saturn auth connect-device approve ",
         {
           "i": 2,
           "v": "v"
@@ -17100,13 +16755,13 @@
   ],
   "c54cc9c75db9dc58": "Aprueba solo un inicio de sesión que acabes de iniciar.",
   "e9f4b93c4ec30453": "Código de inicio de sesión",
-  "e813e97237bc096b": [
+  "e3146fa638a888bb": [
     "Obtén uno en Usar Saturn en otra app (MCP), Ajustes → Compartir y acceso, o con",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "saturn auth pairing create"
     },
     " en esta máquina."
   ],
@@ -17316,6 +16971,38 @@
   "80391d61ed9e0839": "Reanudar hilo",
   "c15fea239e040477": "Abrir el cuadro de mensaje para compactar y enviar",
   "6ed1f6ebea9e3f63": "Enviar mensaje",
+  "6de69f985a5eb5dd": "Interrumpir",
+  "584d80a616103d2b": "Ejecución no encontrada",
+  "0c73e55b9635fc72": "AgentMesh ya no incluye esta ejecución.",
+  "90aecc1a9e782234": "No se pudo leer la ejecución",
+  "55d15da9e3f6c84f": [
+    "Mensaje para ",
+    [
+      "role"
+    ]
+  ],
+  "38f9ba0ef75954c8": "El agente lo lee durante su turno actual.",
+  "50520fb1de686787": "Este agente no está trabajando. Tu mensaje inicia un nuevo turno.",
+  "239e02315a53e240": "Mensaje",
+  "3c1b66a2c683daa3": "Enviar",
+  "d9829ff416cd9e16": "No se pudo enviar el mensaje",
+  "1bbecf7ef7f3ce31": "Mensaje enviado",
+  "4f4279eee2ab2bb6": "No se pudo interrumpir al agente",
+  "1e9178dd49cb8ae5": "No se pudo cambiar el estado",
+  "4f1832fb698f5427": [
+    "Responsable: ",
+    [
+      "lead"
+    ]
+  ],
+  "e4069c27c3532b77": "Comprobando",
+  "31267e9436f284dd": "Comprobaciones fallidas",
+  "f932f388907dace5": "Comprobaciones superadas",
+  "bece2bbf76578f18": "Cambiar estado",
+  "d7e0dc16918f3cfa": "Cambia la etiqueta, no los agentes",
+  "a881f20ee1d07f09": "Marcar como terminado",
+  "47ea959be516fd95": "No hay agentes trabajando en esta ejecución.",
+  "4ad9c747ac74f6b6": "Informe",
   "ec537f9a128255ed": "La instantánea ya no está disponible.",
   "ea6854b703167275": "La instantánea no está lista para copiarla.",
   "27462e1470f4846e": "Preparando la entrada de voz",
@@ -17423,6 +17110,10 @@
     ]
   ],
   "d3b340e769135606": "Save as Skill",
+  "9e75faad7d6c173c": "Escribe un SKILL.md reutilizable en .agents/skills para que cualquier agente pueda invocar este flujo.",
+  "9caed881c8b20a6f": "Nombre de la habilidad",
+  "02af58edead1ff39": "Resumen semanal de operaciones",
+  "65462f3c803ab354": "Identificador",
   "6776c8c65bce6d94": [
     "Nuevo hilo en ",
     {
@@ -18741,6 +18432,7 @@
   "83573caaca81c9e4": "Contraer el plan",
   "ab327fb1fdb92a79": "Expandir el plan",
   "0a9329ecdd07ae0d": "Guardando...",
+  "3a5eb0359bab8063": "Guardar SKILL.md",
   "ab72d114d0d156a9": "Guardar",
   "17a26127d9e6c769": "Crear grupo",
   "b1d47cb8da547ee1": "Los hilos se quedan en sus listas actuales.",
@@ -20082,7 +19774,6 @@
     ]
   ],
   "82bae19370780d87": "Volver a comprobar",
-  "e70e15600bd79a77": "Añadir",
   "d75da1327d7c4b27": "Añadir la copia propia de los agentes",
   "0019e97b2f3494a0": "Activar",
   "d9490cd0395a943f": "Desactivar",
@@ -21515,7 +21206,6 @@
   "5f22769ea6e0ca23": "Clientes móviles",
   "e3fdf96d0915cc82": "Dispositivos móviles que reciben notificaciones de tus entornos.",
   "fe4e834cd36123fe": "No hay clientes móviles",
-  "fdbd3d3802fb31a2": "Instala Saturn en tu teléfono e inicia sesión en T3 Connect para recibir notificaciones push y Actividades en directo.",
   "de111af2fe5653a6": "No se pudieron cargar los clientes móviles",
   "789f6d23627d33da": "Ajustes de T3 Connect",
   "095fd3460c161958": "Ya no está en tu cuenta de T3 Connect.",
@@ -21693,7 +21383,7 @@
   "c246e33dafd359cc": "Añadir",
   "6e9c8c936d00accd": "Solicitud de autorización",
   "574d77de110f6229": "Este enlace de conexión está incompleto",
-  "44a4ac4b96c80f53": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `t3 connect` en tu terminal y abre la URL que se acaba de imprimir.",
+  "07daada34c7b4573": "Al enlace le falta su solicitud de autorización. Vuelve a ejecutar `saturn connect` en tu terminal y abre la URL que se acaba de imprimir.",
   "07f8d431b51259fc": "Autorización del navegador",
   "4875506ed308b0d1": "Conectando tu terminal",
   "1bde34f41322fad2": "Redirigiendo para autorizar T3 Connect para tu CLI…",
@@ -23206,6 +22896,7 @@
   "d37430d49c7b81e2": "Asignados",
   "6c153c606975ca7d": "Para cambiar asignados se necesita acceso de triaje en este gestor de issues.",
   "43fd78982dfdb01f": "Descripción",
+  "f25a389ed5fef723": "¿Cuándo deben usar los agentes esta habilidad?",
   "5409427d66947407": "Editar descripción",
   "0b1272e86761a7d9": "_No se proporcionó ninguna descripción._",
   "7a35b2050efbd057": [
@@ -23441,6 +23132,17 @@
   ],
   "8997cba2abc2b94f": "Solo las apps que apruebes pueden usarla. Puedes desactivarla en Ajustes.",
   "e0ba31a8b02bd1a8": "Activar",
+  "f0bfc2f4382b2a6c": "¿Eliminar este borrador?",
+  "dda0b75fc5854fda": "Eliminar",
+  "2a1adc374948a52f": "Nada requiere tu atención",
+  "cbd68307832883ff": "Aquí aparecen las preguntas de ejecuciones y flujos de trabajo y los borradores de tareas de los agentes.",
+  "ada68ba0e84f64fe": "Faltan campos",
+  "51e9ac3763377a6b": "Rellena el nombre, el identificador, la descripción y las instrucciones.",
+  "b276a01ad989fddd": "No hay ningún espacio de trabajo seleccionado",
+  "bba77bf6ce623d78": "Cambia al ámbito global o abre un hilo dentro de un proyecto.",
+  "b4187d7bc6685787": "No se pudo guardar la habilidad",
+  "77d19898230f2b24": "No se pudo escribir SKILL.md en el disco.",
+  "fe946584c1dcdf65": "Habilidad guardada",
   "92fb7ae87f357ba8": "Gestionar túneles",
   "f035d15b725e7af5": "Cuando la app abra la página de inicio de sesión, elige lo que puede hacer y apruébalo con tu cuenta de T3 Connect.",
   "815797a8ec35954c": [
@@ -24032,10 +23734,7 @@
     ]
   ],
   "37594e7aadec2c39": "Teléfono",
-  "38b625a24c80fbda": "App de Saturn para iPhone y Android",
-  "d555ef79e7e50037": "Comprobar T3 Connect",
-  "13cf23e550bff7c3": "T3 Connect está activado, pero la app no puede acceder a este equipo.",
-  "2a87380f9cfca8b4": "Sesión iniciada. Comparte este equipo para que la app pueda acceder a él.",
+  "3582ffc3d3467774": "Abrir emparejamiento por LAN y Tailscale",
   "cbd74fb932556cd7": "Revisa el comando y pulsa Enter para ejecutarlo.",
   "e0d076c5eb27f9e9": "No se pudo abrir la terminal de configuración.",
   "3bc215a0bf819a72": "Preparando el comando...",
@@ -24128,27 +23827,7 @@
   ],
   "e91952ce5869d80c": "ahora",
   "216ab7514aea1d61": "Empezar sin agente",
-  "d61b3621a99dbb74": [
-    "Saturn recopila datos de uso del producto seudonimizados para mejorar la app. Para cambiar el nivel o desactivarlo, abre Ajustes. Para más detalles, consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
   "3ea437f214bc0c1d": "Volver",
-  "b33f35083757b42c": [
-    "Consulta la",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "política de privacidad"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Activar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
@@ -24188,11 +23867,7 @@
     }
   ],
   "ad1b2417624151e2": "Usa Saturn en tu teléfono",
-  "37c66042ce1906da": "Escanéalo con tu teléfono para obtener la app.",
-  "1b4364ef89b07f35": "No se pudo comprobar T3 Connect.",
-  "7b10d40dd15938e5": "Tu teléfono puede acceder a este equipo. Inicia sesión en la app con la misma cuenta.",
-  "8330812e7b81f020": "T3 Connect está activado en este equipo. Inicia sesión en la app con la misma cuenta.",
-  "b625d6ba3be34a56": "Inicia sesión en T3 Connect aquí y luego en la app con la misma cuenta.",
+  "b4545dfaa717e60d": "Conéctate directamente por tu red local (LAN) o Tailscale HTTPS con un enlace de emparejamiento o un código QR. No se necesita cuenta en la nube.",
   "fc05a3512bf05489": "Comprobando…",
   "8ea6b18a95b11d41": [
     "Ejecuta",
@@ -24209,7 +23884,7 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "cf0f6af764c149e2": [
+  "c841ce612c1f2f46": [
     "Añadido a ",
     {
       "i": 1,
@@ -24220,16 +23895,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "saturn"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "9789a229feaced5c": [
     "Usa ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "saturn"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",
@@ -27370,7 +27045,6 @@
   "20f3cb39c1f669d7": "No se pudo desactivar el proveedor ACP",
   "47d6ece51d3ebbb2": "No se pudo cerrar sesión en el agente ACP",
   "d625821545e3ae43": "Sesiones nativas",
-  "d92270ccb20ba9fd": "Reanuda las conversaciones del agente como hilos de T3.",
   "e516960215bf709e": "Añade un proyecto antes de importar sesiones.",
   "8b3cdd5bc557db66": "Cerrando sesión",
   "5271f62a8c9e39ef": "Cerrar sesión",
@@ -27477,12 +27151,12 @@
   ],
   "92d06a062c5b5236": "Añadir entorno",
   "57523972fdd8efe5": "Vuelve a emparejar esta máquina con otra dirección, como su nombre de Tailscale. Se une a las rutas existentes en lugar de añadir una segunda máquina.",
-  "063bcb497a48e505": [
+  "37506505989d7f69": [
     "Crea un código de emparejamiento en ",
     [
       "environment"
     ],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", en sus Ajustes → Compartir y acceso o con `saturn auth pairing create`, e introdúcelo aquí."
   ],
   "b8202934a70c3f04": "Empareja otro entorno con este cliente.",
   "6376c778fad07067": "Introduce un host de backend y un código de emparejamiento.",
@@ -27649,7 +27323,6 @@
   "b35256ca61016104": "Añadir origen",
   "27b770d3402abfa2": "Avanzado",
   "2f0c483a5aea8b35": "Ilustración",
-  "e1ade8e1d15f6e0d": "Ilustración de Nightly",
   "e37677a15b1dc4dc": "Ilustración de Dev",
   "83e9890e28774019": "Etiqueta de versión",
   "fa19d6dfe885a810": "Cómodo",
@@ -27658,10 +27331,6 @@
   "3030dbd27556b44d": "Igual que el chat",
   "6e884c1f8bd20472": "Palabra",
   "355a2fee28a2a337": "Barras",
-  "9d870d19f23c6721": "Solo los temas integrados muestran ilustración, así que este tema muestra la etiqueta de versión.",
-  "054c67007b708d88": "Solo los temas integrados muestran ilustración.",
-  "ad0aa38ee9fe8b32": "Elige cómo se identifican los entornos Dev y Nightly.",
-  "ae855c2abea26b43": "Muestra la ilustración de Dev o Nightly en la cabecera de la barra lateral.",
   "a995ac8a302b6845": "Colores y temas",
   "ae718f151c87307e": "Interfaz",
   "409e93ab18470e6c": "Ajusta el contraste de los colores y los bordes en toda la interfaz.",
@@ -28210,18 +27879,18 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "No se pudo instalar t3",
-  "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
-  "dda730d24a4034fa": [
-    "Otro t3 en ",
+  "c7ab30e7e0615deb": "No se pudo instalar saturn",
+  "8afeb7be5b65f083": "No se pudo quitar saturn",
+  "2c510ca602f505df": "No se pudo añadir saturn al PATH",
+  "7765e3b32bbe3fb2": [
+    "Otro saturn en ",
     [
       "path"
     ],
     " se ejecuta primero en una terminal nueva. Quítalo para usar el de Saturn."
   ],
-  "aede42102904f333": [
-    "Ejecuta la CLI de Saturn como `t3` desde cualquier terminal en WSL (",
+  "ef11beca1e805107": [
+    "Ejecuta la CLI de Saturn como `saturn` desde cualquier terminal en WSL (",
     [
       "distro"
     ],
@@ -28238,7 +27907,7 @@
     ],
     ". Abre una terminal de WSL nueva para usarlo."
   ],
-  "b5de56eab5cea1d8": [
+  "bee77a0653078eb6": [
     "Instalado en WSL (",
     [
       "distro"
@@ -28247,9 +27916,9 @@
     [
       "path"
     ],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `saturn`."
   ],
-  "28342dc289c8f7d3": "Ejecuta la CLI de Saturn como `t3` desde cualquier terminal.",
+  "8e0b1057ac5db976": "Ejecuta la CLI de Saturn como `saturn` desde cualquier terminal.",
   "497204e7b2dfae2d": [
     "Instalado en ",
     [
@@ -28275,15 +27944,15 @@
     ],
     ", que aún no está en tu PATH."
   ],
-  "06d1d1d6663b2bf2": [
+  "fba7ca526f7a52c6": [
     "Instalado en ",
     [
       "path"
     ],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `saturn`."
   ],
-  "9fcba6ab75be131d": "Quitar",
-  "5a7141d30e272792": "Instalar",
+  "cde7b8eebdce4a51": "Quitar",
+  "47abfd9455df61f2": "Instalar",
   "73076e4b1abe7154": "Modelo de OpenRouter",
   "3dd684fce2f7fd48": "Buscar modelos de transcripción",
   "d6a83a50104ff552": "No se pudo guardar este cambio. Comprueba tu conexión y vuelve a intentarlo.",
@@ -28466,17 +28135,8 @@
     ],
     "."
   ],
-  "8ab39dcbb580141d": [
-    "Gestionado por Saturn · v",
-    [
-      "version"
-    ],
-    "."
-  ],
   "b9c862d60252ffbd": "Actualizar Codex",
   "24e64c9fa03cebcc": "Usa el comando personalizado de abajo.",
-  "5c41a133a076f2d5": "Saturn no puede instalarlo aquí.",
-  "76b43259ce12e1d7": "Saturn descarga y gestiona Codex por ti.",
   "222f13f4adfb81ed": [
     "Continúa como ",
     [
@@ -28484,7 +28144,6 @@
     ],
     " en OpenAI."
   ],
-  "804b41d2d3ca3b23": "Desconecta también Saturn en los ajustes de ChatGPT.",
   "505101204c4bea25": "En OpenAI, inicia sesión con la cuenta que elijas aquí.",
   "ed66a38561f3551f": "Mostrar u ocultar el correo de la cuenta",
   "b7dfcbdfda54b4e4": "Clic para mostrar el correo",
@@ -28518,7 +28177,6 @@
   ],
   "7d2b415089bfa0a0": "Si el inicio de sesión no vuelve a Saturn, pega la URL de la última página de localhost.",
   "90f46dbf8782cfde": "Conectar",
-  "90ad13e5c4703e22": "Usa T3 para escritorio para volver automáticamente",
   "2f056879bcdd3ef5": "¿Problemas para iniciar sesión?",
   "6bc82694ee1b3f7b": "Reintentar conexión",
   "ee07cdc25d1562d0": "Actualizar Codex",
@@ -28678,7 +28336,7 @@
     "."
   ],
   "366db3049be070cc": "Expuesto en todas las interfaces.",
-  "f81210ecb91f54fd": "Solo se puede conectar esta máquina, y tus propios dispositivos cuando T3 Connect está activado.",
+  "9f6f5b0212b083a7": "Only this machine can connect. Turn on Network access or Tailscale HTTPS to pair your phone or other devices directly without an account.",
   "792ac45bbfe850bd": "Esta conexión no puede ver ni cambiar la exposición de red.",
   "95fdc73f6ac30759": "El acceso remoto ya está configurado. Cambia la exposición de red donde se inicia el servidor.",
   "a85d67300d52c648": "Solo esta máquina puede conectarse. Reinicia con un host que no sea de loopback para el emparejamiento remoto.",
@@ -29150,7 +28808,6 @@
     ]
   ],
   "ffdd21efa04271ce": "El proceso ya terminó",
-  "9dc8e988e685158a": "El proceso no es hijo del servidor de T3. Puede que ya haya terminado.",
   "ed33043f6024489c": "Conecta un entorno para ver el diagnóstico.",
   "09dcfad3da6317c4": "Comprobando el acceso al diagnóstico…",
   "3eb589386105b027": "Procesos activos",
@@ -29165,7 +28822,6 @@
   "d489f6ab9a0ef0cd": "Historial de recursos",
   "2f19f17367b3ab23": "Actualizar historial de recursos",
   "cb4cf9fd738f6d4d": "Tiempo de CPU",
-  "4721d7f4ca1f7953": "Tiempo de CPU activo aproximado del proceso raíz del servidor de T3 y sus descendientes en la ventana seleccionada. Solo aumenta mientras los procesos muestreados usan CPU, y las muestras antiguas salen a medida que avanza la ventana.",
   "683c45c1912cd9de": "Muestras",
   "c3b9d0afcb711282": "Muestras de procesos que el servidor guarda en memoria. El servidor solo toma muestras mientras el diagnóstico está abierto, y se reinician cuando el servidor se reinicia.",
   "6fc1033f8bf7f4ed": "Intervalo",
@@ -30404,7 +30060,6 @@
   "7649181bd2173f19": "Automático",
   "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
   "96f205b7747a60c2": "Cuando lo pides, los agentes te muestran un breve informe sobre Saturn y lo envían al equipo de T3 si lo apruebas.",
-  "973891de5fb220db": "Los agentes también informan por su cuenta de los problemas que encuentran en Saturn, como una herramienta de T3 que falla.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
   "36cb362e5532a52c": "Desactivar la barra lateral simple",
@@ -30422,7 +30077,6 @@
   "53d1365efb943e75": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en T3 Connect para usar enlaces de invitado.",
   "8d64869059ad6f90": "Enlaces de invitado",
   "1c1929d5704758d3": "Entornos vinculados",
-  "612cd1682e2c6ea7": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "b43641ed4dc3539a": "Flujos de trabajo",
   "1740c3938dd7faa9": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
   "a8db80235fa5f820": "Restablecer las ejecuciones omitidas conservadas al valor predeterminado",
@@ -30655,7 +30309,7 @@
     ],
     " con acceso total, así que obtiene el código de emparejamiento. No hay que pegar ningún código."
   ],
-  "d7417ba9f3a49bf5": "Desde Compartir y acceso allí, o t3 pair",
+  "49c0f98e3d0420e0": "Desde Compartir y acceso allí, o saturn pair",
   "6cb06b0b48367329": [
     "Vincular también ",
     [
@@ -30865,15 +30519,6 @@
   "0be6b2546df12f66": "Detener",
   "7dbd7e8943e8931f": "Abriendo micrófono…",
   "efa31f38b611e912": "No se pudo reproducir esta grabación. Vuelve a grabar.",
-  "5e863511e8af63b1": "iPhone y iPad",
-  "9c44d877725e13a7": "Conéctate a tu servidor desde el teléfono o la tableta.",
-  "a70037f5ab490816": [
-    "Enlace de ",
-    [
-      "store"
-    ]
-  ],
-  "cdcdc54a444a3636": "Escanéalo con la cámara del teléfono.",
   "8f3543ce0f2efc8f": "Las notificaciones requieren un navegador compatible con HTTPS, o la app de escritorio. Solo sonido sigue disponible.",
   "ef17f1556922239b": "Las notificaciones no están disponibles en este navegador. Solo sonido sigue disponible.",
   "9ee6f063bf6f5ed6": "Permite las notificaciones en los ajustes del navegador o del sistema y vuelve a elegir esta opción. Solo sonido sigue disponible.",
@@ -31245,20 +30890,6 @@
     "…"
   ],
   "c510b1a477fdfb55": "Comprobando cómo iniciar sesión…",
-  "444f5d5fd21901dd": [
-    "Inicia sesión en ",
-    [
-      "provider"
-    ],
-    " fuera de Saturn."
-  ],
-  "d6823b7a5a62daea": [
-    "Si ",
-    [
-      "provider"
-    ],
-    " necesita una cuenta, inicia sesión fuera de Saturn."
-  ],
   "a4122720df3b4983": [
     "Instala ",
     [
@@ -31266,7 +30897,6 @@
     ],
     " para iniciar sesión."
   ],
-  "660d877024608ca5": "Saturn no puede saber si has iniciado sesión.",
   "d8845dd7a67b22d2": "No conectado.",
   "2ff57f87e8109ebd": "Falló el inicio de sesión del proveedor. Inténtalo de nuevo.",
   "445d87468187ff0e": "Este enlace de inicio de sesión no es una dirección web, así que no se abrió.",
@@ -31605,7 +31235,6 @@
   "da416e6391e24b47": "Del ACP Registry, como devin.",
   "fcbc7f7fe0d10ae4": "Se ejecuta en lugar del programa del registro.",
   "b42f06e659480a8b": "ID de un método de inicio de sesión que ofrece el agente.",
-  "2ca0359ad643384d": "Déjalo vacío y Saturn inicia uno.",
   "6cc2a57cc714f6f8": "Solo si ese servidor la pide.",
   "f32851a69a452712": "Argumentos adicionales para pi --mode rpc.",
   "2a89ab4eaa034e67": "Requiere Kiro Pro o superior.",
@@ -31723,7 +31352,6 @@
     ]
   ],
   "aa0c68302867f8aa": "Proveedor quitado, pero quedan sus archivos instalados",
-  "1e152e52e1854268": "Este entorno no admite este ajuste. Actualiza Saturn en él.",
   "07d441d36e89e44a": "Falló la limpieza del binario gestionado.",
   "7e711a0ac38e9d8c": "Actualizar estado del proveedor",
   "7588f9ca8cb7e819": "Este proveedor ya no está disponible en este dispositivo.",
@@ -32044,7 +31672,6 @@
   "400a0f9306c4cf67": "Renderizador",
   "c087e1da0dc9378b": "Utilidad de Electron",
   "3cbac41eddac50a5": "Monitor",
-  "82d18b1120d49c38": "Proceso de T3",
   "addc78bb457301d6": "Bytes de almacenamiento",
   "dbcb24b060cb8669": "Bytes lógicos",
   "002cdca641ce0cb6": "Todos los bytes de E/S",
@@ -32269,7 +31896,6 @@
   "cd6fd6913adfa373": "Recuento",
   "4d05417a58dd4fc2": "Aún no se ha registrado E/S instrumentada de la aplicación.",
   "ca04162de1fbce83": "Actualizar instantánea de telemetría",
-  "2b067fba95e3312b": "Huella del sistema de T3",
   "68adbf70a881158a": "Contadores nativos en vivo del servidor, los proveedores, las terminales, los procesos de escritorio y el propio monitor.",
   "d8aa38c63052c605": "Reintentar monitor",
   "1486685f8451aff4": "Estado del host",
@@ -32289,6 +31915,8 @@
   "1f9cf5bf4b81c465": "Los contadores nativos identifican qué proceso lee o escribe. Estos contadores de nivel de aplicación identifican operaciones conocidas de T3 para poder relacionar los picos de procesos con rutas concretas de persistencia y registro.",
   "080160002915c666": "Requerir aprobación para dispositivos nuevos",
   "73dd0f86f5363431": "El dispositivo tiene que aprobarse aquí antes de poder volver a conectarse.",
+  "159f9d5adaa1f3d4": "Devices wait until someone already connected approves them.",
+  "88256054a30e24d3": "Remote tunnel access.",
   "7df42b68a7c35187": [
     "Reconectando: ",
     [
@@ -32304,8 +31932,8 @@
   "217b8df0fc8e3f8c": "La API del portapapeles no está disponible al copiar la URL de MCP.",
   "1cd9f4b9279781b9": "No se pudo copiar la URL de MCP al portapapeles.",
   "874677ba5dd6e121": "URL de MCP copiada",
-  "1c2db511899e1153": [
-    "Añádela a un agente, p. ej., claude mcp add --transport http t3 ",
+  "6686ea271ed097e3": [
+    "Añádela a un agente, p. ej., claude mcp add --transport http saturn ",
     [
       "url"
     ]
@@ -32343,12 +31971,6 @@
           " rutas"
         ]
       }
-    ]
-  ],
-  "356a351409aa54b5": [
-    "servidor ",
-    [
-      "label"
     ]
   ],
   "7c16da895b8f6c2a": "Actualizar",
@@ -32516,8 +32138,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect está activado, pero otros dispositivos no pueden llegar a este entorno.",
   "62af7bbbac72b205": "T3 Connect está activado. Aún no se ha comprobado la accesibilidad.",
   "fecead165d17a845": "T3 Connect no está sincronizado. Este entorno solo está vinculado para publicar la actividad de agentes, así que otros dispositivos no pueden conectarse. Activa T3 Connect para repararlo.",
-  "96c9afd98d0a44c0": "Este entorno se quitó de T3 Connect. Ejecuta `t3 connect link` en el host para volver a vincularlo.",
-  "52139d17887f92b4": "Ejecuta `t3 connect link` en el host y después reinicia Saturn allí.",
+  "f45391f5785b9fb6": "Este entorno se quitó de T3 Connect. Ejecuta `saturn connect link` en el host para volver a vincularlo.",
+  "aa03807bfc1769f2": "Ejecuta `saturn connect link` en el host y después reinicia Saturn allí.",
   "6e2e0ba1e1976ebf": "Inicia sesión para enviar la actividad a las notificaciones móviles y a las Actividades en directo.",
   "ca17332d83eb1bd3": "Envía la actividad a las notificaciones móviles y a las Actividades en directo sin T3 Connect.",
   "d7034d415686736e": "Publicar la actividad de agentes en los clientes móviles",
@@ -32667,6 +32289,26 @@
   "916cac37cfe13e64": "Esta acción no se puede deshacer.",
   "b0526919863fa87e": "No se pudo actualizar la tarea programada",
   "93efe2d31392f93f": "En pausa",
+  "f00059cf273f525c": "Esperando cuota",
+  "5664e5b41918f53b": "En revisión",
+  "b18e3e588eda37c4": "Aprobado",
+  "82cad9db6b9394db": "Ejecución de AgentMesh",
+  "e200c72d3878fcfe": "Borrador de tarea programada",
+  "94f0bbbc2972e28b": "No se pudieron cargar las aprobaciones",
+  "79bf4e28e482f3ab": "No se pudo resolver la aprobación",
+  "9a726dafca1759f6": "Responder",
+  "e57403cf31560e7d": "Tu respuesta",
+  "1b8cdaee0a049970": [
+    "Responder «",
+    [
+      "choice"
+    ],
+    "»"
+  ],
+  "7828e75710f16d8d": "Motivo (opcional)",
+  "e72fde0355deef79": "Enviar respuesta",
+  "de84e8a5e18fd40f": "Ver comprobaciones",
+  "bb53c53d1ef3df5f": "¿Cancelar esta ejecución?",
   "1c4e8f979f5fe1f0": "Escuchando",
   "9eef6c4b1c023fee": [
     "Activar ",
@@ -32734,6 +32376,9 @@
   "245d7f75e82193d6": "Cada ejecución continúa esta conversación, en su espacio de trabajo y con su modelo actual.",
   "a75a0689bcb3fae9": "Cada ejecución inicia una sesión nueva en este hilo, sin el contexto de las anteriores.",
   "1a1bbef01a4c2aaf": "Destino",
+  "7a1feb785caa4478": "Espacio de trabajo (.agents/skills)",
+  "0aad3431c3bd023c": "Global (~/.agents/skills)",
+  "b0f6dab9b7f853cb": "Instrucciones de SKILL.md",
   "5c4e7c23312b0d86": "Hilo de destino",
   "8b479a8cc85ec5d8": "Buscar hilos",
   "93b04434101c9bf1": "Buscar en todos los hilos...",
@@ -33264,7 +32909,6 @@
   "62510e88066336b3": "Restablecer el idioma al valor predeterminado",
   "3f671ca6449aa067": "Restablecer el formato de hora al valor predeterminado",
   "f2450e56e5c042ec": "Formato de marca de tiempo",
-  "63d8ab81051a8bf2": "Privacidad y telemetría",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -34483,7 +34127,6 @@
     ],
     " en todas las máquinas"
   ],
-  "a075d846d0c9faef": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
   "95e2dbc011342486": [
@@ -34869,6 +34512,11 @@
     ]
   ],
   "3d7bbc303ccd2dd1": "Más acciones",
+  "a7496f0f1ac62a81": "Buscar agentes bloqueados",
+  "680f602a2d33de2a": "Ajustes de Second Brain",
+  "a67a3939f32036aa": "Filtrar ejecuciones por estado",
+  "7e0dabfa8974c86e": "Selecciona una ejecución",
+  "cbbb07af5532101d": "Aquí verás sus agentes y su informe.",
   "5fc756f8de16e0cc": [
     [
       "provider"
@@ -35734,13 +35382,9 @@
   "eec7e1b8549e1395": "Ya está en Saturn.",
   "bc496be7fb02cd52": "Usa SSE, que Saturn no admite.",
   "62f675cebd956a18": "Desactivado",
-  "e2ee6e4a9f2bcaaa": "Desactivado en la configuración. Saturn mantiene su inicio de sesión.",
   "0462bb0803bc46c8": "Local",
-  "cc1a9b02fe13c9a9": "Se ejecuta en esta máquina. Saturn mantiene su inicio de sesión.",
   "4fb23f60717d69d3": "HTTP sin cifrar",
-  "507dc2d8e54de112": "HTTP sin cifrar a otra máquina; Saturn no le enviará un inicio de sesión. Saturn mantiene su inicio de sesión.",
   "500ee9f256ddaf2f": "Certificado no confiable",
-  "75bda118b81be0be": "Saturn no pudo verificar el certificado TLS del servidor MCP al comprobar las opciones de inicio de sesión. Si usas una autoridad de certificación privada, asigna la ruta de su archivo PEM a NODE_EXTRA_CA_CERTS y reinicia el servidor de Saturn.",
   "eb18941d08cbd941": "Inaccesible",
   "56f2dbd498ad43c7": "No se pudo contactar con él para comprobar si requiere inicio de sesión.",
   "6e26e63dc5feafca": "Usa encabezados",
@@ -35750,7 +35394,6 @@
   "9eac33b5dfe37339": "No necesita iniciar sesión. Todos los agentes lo reciben.",
   "c81395b5770debd2": "No necesita iniciar sesión. Todos los agentes de este proyecto lo reciben.",
   "ad480c858a398334": "Se ejecuta en esta máquina.",
-  "9707bea3eb79cb1a": "HTTP sin cifrar a otra máquina; Saturn no le enviará un inicio de sesión.",
   "87f474254f5564fe": "Desactivado en la configuración.",
   "d7bf7c4fdd617190": "Comprobando tus servidores MCP…",
   "0b5843cf39b250c2": "No se pudieron comprobar tus servidores MCP",
@@ -35799,13 +35442,6 @@
     [
       "title"
     ]
-  ],
-  "f185179de4cad4e1": [
-    "No se encontró la última versión de ",
-    [
-      "label"
-    ],
-    " en el registro npm de este entorno."
   ],
   "6809d46f90948c8f": "Comprobando versiones…",
   "9009d3dd5fa62bb6": [
@@ -36519,6 +36155,44 @@
   "a13bf104e9658b64": "Conecta los checkouts seleccionados, o actualiza sus entornos, para restablecer esta anulación.",
   "ccbf9b85953438d9": "Conecta los entornos para restablecer estas anulaciones.",
   "56f4343c0ad2011e": "Este ajuste ya no existe en la versión de Saturn que ejecuta este entorno.",
+  "b09c78eb82f783fc": "No se pudo actualizar el directorio de Second Brain",
+  "0945cffea26a2671": "Comprueba que la ruta sea válida y accesible en el host.",
+  "73cafac0ec812d8a": "Directorio de Second Brain actualizado",
+  "9ce604a86d382886": "Error al sincronizar Second Brain",
+  "8cb34d83b2b3d9c5": "No se pudo ejecutar agentmesh brain sync.",
+  "0f73c38031f065c8": "Second Brain sincronizado",
+  "af3bdf04d800fefe": "Sincronización terminada con advertencias",
+  "f831277d7a4d0af1": "Comprobación de sincronización completada.",
+  "1764d3eca6e5a56b": "Second Brain",
+  "69451f6bab867bd0": "Configura el directorio compartido de Second Brain y revisa el estado de sincronización Git.",
+  "fd48da4943b8752d": "Directorio de Second Brain",
+  "2d8c8340d0fd4875": "Conéctate a un entorno principal para configurar tu bóveda de Second Brain.",
+  "eaeae02dc3261c5c": "Cargando la configuración de Second Brain...",
+  "4a0dbffb94de2416": "Second Brain no disponible",
+  "9a9ea67b641da227": "La CLI de agentmesh del host no respondió.",
+  "5c9489d73e0954b5": "Directorio de la bóveda",
+  "8e0033e2b2d034c3": "Carpeta local donde viven las notas, decisiones y memoria compartidas de Second Brain.",
+  "9fcacda1142d5dba": "p. ej. C:\\Users\\tu\\SecondBrain o ~/second-brain",
+  "359bd24af2303428": "Ruta del directorio de Second Brain",
+  "a6ebf50689187273": "Estado de sincronización Git",
+  "bf842e095d476548": "La sincronización Git está activada para esta bóveda.",
+  "a2a9b20b10fe0e4d": "La sincronización Git no está configurada para esta bóveda.",
+  "6b3fe7583b5173a7": "Sync Git activado",
+  "cc318ae4a40cab5f": "Sync Git desactivado",
+  "11f861b45b2b3866": [
+    "Escrituras en cola: ",
+    [
+      "count"
+    ]
+  ],
+  "1deec7b29b6ffa12": [
+    "Conflictos: ",
+    [
+      "count"
+    ]
+  ],
+  "d16d493755f989e5": "Conflictos: 0",
+  "a093297f47342f14": "Sincronizar ahora",
   "bb07d11abf370eed": "Detalles de la política en segundo plano",
   "0a8e9faa011e7f80": [
     "Restablecer ",
@@ -36632,7 +36306,7 @@
   "87826b0c9c56666e": "ocultar llamadas a herramientas comandos ediciones búsquedas registro de trabajo actividad chat silencioso zen solo respuestas finales",
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "6a6e92b79568d715": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
-  "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
+  "cfefceec29616516": "beta compartir invitado invitar enlace compañero ver saturn connect túnel",
   "7e11663d5385e332": "Hilos compartidos",
   "7281db75fc850ed0": "enlace de invitado dejar de compartir revocar quitar acceso",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
@@ -36670,8 +36344,8 @@
   "06fc34ffaa476b64": "notificación sonido alerta finalización respuesta aprobación escritorio",
   "0aa70bdc67e51816": "notificación sonido silencio finalización terminado aprobación respuesta fallo",
   "e53926e46882fb86": "notificación aviso emergente finalización respuesta aprobación error",
+  "39b766935165f800": "second brain bóveda directorio carpeta ruta git sincronización estado escrituras en cola conflictos",
   "6cb68f069d92ec24": "Telemetría",
-  "5d54f2709400fd46": "privacidad analítica datos de uso seguimiento exclusión diagnósticos informes de fallos desactivada mínima completa",
   "5ac8ffe5a0115823": "locale traducción english inglés deutsch alemán español spanish français francés português portugués brasil brasileño chino 中文 japonés 日本語 coreano 한국어 ruso русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "marca de tiempo reloj configuración regional sistema navegador so 12 horas 24 horas",
   "91e5a5c66217e7d0": "salida token párrafo en búfer esperar turno heredado",
@@ -36704,15 +36378,12 @@
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
   "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
+  "dc56fb503148bc38": "Comando saturn",
   "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
-  "91b2507cf21becbe": "App móvil",
-  "9fd00997254ee3c0": "teléfono tableta iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Página de bienvenida",
   "52cc0414cbdbfbcf": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
   "c3bdc69d53bbc007": "Política de privacidad",
-  "0c46d104588a93ed": "telemetría analítica datos de uso seguimiento legal desactivar",
-  "4a235d1b7925d25e": "OTel OTLP telemetría exportar endpoints registros trazas métricas Grafana",
+  "45da342cdc26b192": "privacy policy legal",
   "ed563ada609c0b4a": "registros trazas procesos historial de recursos fallos spans cpu memoria",
   "6d39b0ef101b8992": "informe error problema t3 equipo enviar comentarios agentes herramientas automático cuando lo pida",
   "5201b8c26ff58c79": "atajos de teclado teclas rápidas comandos combinaciones json",
@@ -36777,15 +36448,15 @@
   "8e35418e7d8df684": "túnel gestionado nube otros dispositivos remoto túneles límite t3 chat",
   "cbd886a9eb4918dc": "URL de MCP",
   "7d0153532b939385": "agentes externos chatgpt claude codex alojado bot oauth servidor dirección copiar",
-  "837fdf5088c8882a": "t3 connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
+  "fab355bb304089c7": "saturn connect dispositivos aprobar denegar confiar revocar código de emparejamiento seguridad cuenta",
   "8ff171e5aaff7018": "Retener webhooks sin conexión",
-  "60669bf712200346": "webhook automatizaciones sin conexión cola buzón t3 connect",
+  "a7de4c43eeea1cc2": "webhook automatizaciones sin conexión cola buzón saturn connect",
   "2871d7ead7da3488": "móvil notificaciones push actividades en directo live activities nube túnel",
   "918229b38ab2c831": "Túnel de vista previa",
   "f3ad6fb1c4a347e5": "localhost loopback reenvío de puertos abrir en este dispositivo pestañas navegador transmitir seguridad port forwarding",
   "c9830652a255727f": "conexiones servidor backend local remoto acceso administrativo permisos ámbito enlaces de emparejamiento código qr clientes autorizados sesiones revocar endpoint",
   "7a08bf5ecf7df3eb": "vincular par otra máquina vps agentes trabajar allí traspaso código de emparejamiento",
-  "e20f0878193be8ee": "añadir emparejar backend host código ssh config agente túnel guardado t3 connect",
+  "1ad8dde256804600": "añadir emparejar backend host código ssh config agente túnel guardado saturn connect",
   "4bfcc5874edbfbc4": "Equilibrio de carga",
   "71d313d6073a3f20": "automático máquina entorno recursos cpu memoria capacidad preferencia peso proyectos compartidos",
   "27c0cd860622936f": "Compartir pull requests",
@@ -36874,6 +36545,13 @@
       "label"
     ],
     " ahora. Esto solo guarda el canal."
+  ],
+  "8cafefdbbf898712": [
+    "No se pudo encontrar la última versión ",
+    [
+      "label"
+    ],
+    "."
   ],
   "1591611d81463719": "Esta conexión no puede probar los hosts de dispositivos.",
   "abf442f5d96ccc55": "No se pudieron guardar las acciones del proyecto",
@@ -37019,13 +36697,6 @@
   ],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
-    "Quedan ",
-    [
-      "free"
-    ],
-    " donde Saturn guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
-  ],
   "a2ef71d438eccb33": "Algunas tareas esperan a que se libere una CPU.",
   "17fa2f20e4ca5c3f": "Algunas tareas esperan a que finalicen las lecturas o escrituras en disco.",
   "3bcac46e6636e88c": [
@@ -38806,6 +38477,7 @@
   "faddd2cd3785f761": "Nada espera tu respuesta.",
   "42db5ac20ca78625": "Ninguna pregunta coincide con el filtro.",
   "9df234c85ea4dd13": "Ejecuciones",
+  "688fefe633059e3b": "Aprobaciones",
   "cf89c8609f7d9be1": "Preguntas",
   "ddb4eff81475fcdd": "Cerrada en otro lugar",
   "53df0600313b6fc3": [
@@ -39067,6 +38739,7 @@
   "381cb077d77f652c": "Cancelada",
   "44d2da5f43eb82da": "Volver a la lista de ejecuciones",
   "653d4c0672c71cf7": "Cancelar ejecución",
+  "f574e91662aef3a8": "Rechazar",
   "d7d74ac6a9f96f6a": "Detener",
   "3ef72248aecef948": [
     "tardó ",
@@ -39322,6 +38995,11 @@
   "5a91caa9e89d9378": "Definiciones",
   "97c2f81dfd3f97c7": "Los flujos de trabajo están desactivados",
   "6b3d4937bd201f1a": "Ningún entorno conectado",
+  "b2a3994a69e1d57c": "Conecta un entorno para ver sus ejecuciones de AgentMesh.",
+  "0c6b78241625d1fd": "Marcar como en ejecución",
+  "9847a5d67d615ab5": "Marcar como que te necesita",
+  "a84b6dfe04066448": "Marcar como esperando cuota",
+  "07e750d2c41226a3": "Marcar como en pausa",
   "1f4cbbe2dbf718ea": "Conecta un entorno para ver sus ejecuciones de flujos de trabajo.",
   "2d6107cb78382d08": "Flujos de trabajo",
   "16f7df687349b399": "Definiciones",
@@ -40900,21 +40578,7 @@
     ],
     " fue revocado"
   ],
-  "2c0262f6931c8c4d": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " no recibió el inicio de sesión de este dispositivo"
-  ],
   "96b19540d3b0d48b": "T3 Connect rechazó la prueba de inicio de sesión de este dispositivo",
-  "133b5b6c6db541b9": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " rechazó la prueba de inicio de sesión de este dispositivo"
-  ],
   "99764ff16fb386f2": [
     "Este dispositivo no tiene permiso para acceder a ",
     [
@@ -40997,13 +40661,6 @@
       "host"
     ],
     " que incluya los permisos necesarios."
-  ],
-  "a424fe10a4cfed9d": [
-    "Saturn en ",
-    [
-      "host"
-    ],
-    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
   ],
   "57b997ea239b01eb": "El entorno no recibió credenciales para esta solicitud.",
   "4e35f20768655e8d": "La sesión del entorno ha caducado.",
@@ -41290,7 +40947,6 @@
   "8aa9ad39cfb09049": "El relay está limitando las actualizaciones de actividad del agente de este entorno.",
   "a00650204a67f954": "Solo se puede emparejar directamente una dirección que haya encontrado T3 Connect.",
   "3706b4712aa54731": "Conéctate a este entorno antes de emparejar directamente.",
-  "19ec7f443ee94399": "Actualiza Saturn en este entorno para emparejar directamente.",
   "2f27f3ecb9bf8c15": [
     "El entorno no pudo emitir un código de emparejamiento: ",
     [
@@ -41532,13 +41188,6 @@
     ],
     "."
   ],
-  "308d0f4d21435be5": [
-    [
-      "target"
-    ],
-    " no está en línea en Saturn."
-  ],
-  "8b02d3cdb4d6ac64": "Inicia Saturn allí y vuelve a conectar para vincular sin un código de emparejamiento.",
   "fa895ba7c209a3e5": [
     "Tu sesión en ",
     {
@@ -41741,64 +41390,6 @@
         "inProgress": "Redactando comentarios de T3",
         "other": "Redactando comentarios de T3",
         "stopped": "Se dejó de redactar comentarios de T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Buscó herramientas de T3 ",
-          [
-            "count"
-          ],
-          " vez"
-        ],
-        "other": [
-          "Buscó herramientas de T3 ",
-          [
-            "count"
-          ],
-          " veces"
-        ]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Intentó buscar herramientas de T3 ",
-          [
-            "count"
-          ],
-          " vez"
-        ],
-        "other": [
-          "Intentó buscar herramientas de T3 ",
-          [
-            "count"
-          ],
-          " veces"
-        ]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Buscó herramientas de T3",
-        "declined": "Se rechazó buscar herramientas de T3",
-        "failed": "No se pudieron buscar herramientas de T3",
-        "inProgress": "Buscando herramientas de T3",
-        "other": "Buscando herramientas de T3",
-        "stopped": "Se dejó de buscar herramientas de T3"
       }
     ]
   ],
@@ -42074,7 +41665,6 @@
   "d474542c17ada902": "Añadir anulación",
   "76d971e4bb0bb02c": "El inicio de sesión de T3 Connect no se cargó.",
   "55253b2649fa3c7a": "El inicio de sesión de T3 Connect de este dispositivo no se cargó",
-  "c2ab471c74abf17c": "Recarga o reinicia Saturn en este dispositivo.",
   "9e2a4250338e7b0b": "Si sigue sin cargarse, vuelve a iniciar sesión en T3 Connect en Ajustes.",
   "b32762d16cdfa7a3": "El inicio de sesión de T3 Connect no se cargó",
   "1ac67990326d3510": [
@@ -42805,14 +42395,10 @@
   "5f6b022c19233280": "No se pudo descargar el agente. Inténtalo de nuevo.",
   "0513507264b264c3": "Requerir aprobación",
   "14ed820c14822664": "Los dispositivos nuevos esperan",
-  "37f8524dd30c3934": "Los dispositivos que inician sesión en tu cuenta de T3 Connect esperan hasta que alguien ya conectado los apruebe.",
-  "84c5b67dab5b9144": "Hace que los entornos estén disponibles para tus otros dispositivos mediante T3 Connect.",
   "aa2bb35cec64b218": "Permite que otros dispositivos abran los servidores locales de un entorno. Desactivado: las pestañas del navegador se transmiten desde él.",
-  "c445f8b9be0a7fe0": "Envía la actividad a las notificaciones móviles y Actividades en Vivo. Funciona sin T3 Connect.",
+  "9cd6513c8759742b": "Sends activity to mobile notifications and Live Activities over direct LAN or Tailscale connections.",
   "09f5d96f9361bdd8": "Guarda las solicitudes de webhook hasta 24 horas mientras un entorno está sin conexión y luego las entrega.",
   "3b9afc126e12469b": "Un cambio se aplica a todos los entornos conectados que lo permitan.",
-  "0a570a74e01a6da5": "El túnel no funciona",
-  "19bceaa4b0a695ee": "No se pudo comprobar T3 Connect",
   "78901263cee625c0": "Tus permisos",
   "1937be30afd0bde8": "Lo que este cliente puede hacer en cada entorno.",
   "bea57df90163628b": "Abre servidores locales fuera",
@@ -42855,5 +42441,520 @@
       "machines"
     ],
     "."
-  ]
+  ],
+  "bb006dd436ec3183": [
+    [
+      "organization"
+    ],
+    " gestiona las actualizaciones de Saturn."
+  ],
+  "30095e936babb65a": [
+    [
+      "organization"
+    ],
+    " gestiona las actualizaciones de Saturn. Solo se pueden instalar versiones estables."
+  ],
+  "904404ad3fad08bc": [
+    "Prepara el contexto mientras el agente trabaja con ",
+    [
+      "providers"
+    ],
+    ". En ",
+    [
+      "openCode"
+    ],
+    ", los cambios se aplican la próxima vez que Saturn inicia el servidor. En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
+  ],
+  "3f300f041389ce91": "Concede a Saturn acceso total al disco en Ajustes del Sistema → Privacidad y seguridad y vuelve a intentarlo.",
+  "736a46d7ca016a1d": "Están en las configuraciones propias de los agentes, que Saturn nunca cambia.",
+  "ae839f8b8ea88dd0": "Los agentes de Saturn dejarán de cargar este servidor. Se conserva la configuración original. Puedes volver a activarlo en «Encontrados en tus agentes».",
+  "0c91904fccc790d7": "Saturn cierra la sesión a menos que otra configuración la use.",
+  "68b954bd44cc446d": [
+    "Este cliente necesita un servidor más reciente. Actualiza Saturn en ",
+    [
+      "host"
+    ],
+    " para conectarte."
+  ],
+  "755acd7a996f0ce6": [
+    [
+      "host"
+    ],
+    " ejecuta una versión antigua de Saturn"
+  ],
+  "bb9b8c863de78314": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " devolvió un error"
+  ],
+  "2a7c8f42c23144db": [
+    "El túnel funciona, pero Saturn en ",
+    [
+      "host"
+    ],
+    " no respondió"
+  ],
+  "0e084c994949779e": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " envió una respuesta inesperada"
+  ],
+  "0e32fe7e224d2ce5": "Conecta este dispositivo a internet. Saturn se vuelve a conectar solo.",
+  "18a0299389db3f90": "Espera un momento. Saturn lo reintenta solo.",
+  "5f240cfbc25f0ab6": "Si sigue esperando, recarga o reinicia Saturn en este dispositivo.",
+  "9af0df54a06d46ca": "Recarga o reinicia Saturn en este dispositivo.",
+  "b2c050f52a7f06d0": [
+    "Actualiza Saturn en ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "1ff315b270e96c6f": "Espera un minuto. Saturn lo reintenta solo.",
+  "9f8c18ac0ef4eca1": "Espera unos minutos. Saturn lo reintenta solo.",
+  "2e5ece0452b39eb9": [
+    "Vuelve a intentarlo. Si sigue fallando, reinicia Saturn en ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "60efd7206b082824": [
+    "Si eso no ayuda, copia el diagnóstico y busca el ID de traza en el registro de Saturn en ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "6322b50179b742ed": [
+    "Asegúrate de que ",
+    [
+      "host"
+    ],
+    " está activo y de que Saturn se está ejecutando en él."
+  ],
+  "c2ef048c27c4da26": [
+    "Abre o reinicia Saturn en ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "6af1e01f3875dece": "Reinicia Saturn en este dispositivo.",
+  "d220f61ca4ef9af7": [
+    "Asegúrate de que Saturn se está ejecutando en ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "0afe7bf927343554": [
+    "Saturn en ",
+    [
+      "host"
+    ]
+  ],
+  "739b1082126bfb44": [
+    "Esta dirección ahora ejecuta otra instalación de Saturn (",
+    [
+      "actual"
+    ],
+    ", no ",
+    [
+      "expected"
+    ],
+    "). Elimina esta conexión y vuelve a añadirla."
+  ],
+  "6933f0ca82108506": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " estaba demasiado ocupado para responder."
+  ],
+  "4079f0c8f4184d85": [
+    "Actualiza Saturn en ",
+    [
+      "host"
+    ],
+    " manualmente; no puede actualizarse solo."
+  ],
+  "6629eab9b7a2eba9": [
+    [
+      "host"
+    ],
+    " no volvió con una versión compatible de Saturn."
+  ],
+  "ab1ce5eef7dc2357": "Estuvo sin conexión un tiempo, así que se eliminó su túnel de T3 Connect. Inicia Saturn en ese equipo y actualízalo a la última versión para volver a conectar.",
+  "c6c0a28e60e7ec9e": "El servidor Saturn de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
+  "5c1850da09dcd42c": "Esos hilos y los hilos archivados se eliminan de Saturn. Las sesiones del proveedor se conservan.",
+  "500cde039d623164": "Los hilos archivados se eliminan de Saturn. Las sesiones del proveedor se conservan.",
+  "6357cad67e26cb7d": "Herramientas de Saturn",
+  "95a9ba0349a1cb48": "El acceso completo omite las aprobaciones, pero el agente sigue deteniéndose en algunas comprobaciones de seguridad propias que ningún ajuste puede omitir, como una eliminación cuya ruta no puede verificar. Saturn no puede desactivarlas, así que revisa la solicitud y apruébala si es lo que esperas.",
+  "9ec3483aa699ce9e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Creó hilos de Saturn",
+        "declined": "Se rechazó crear hilos de Saturn",
+        "failed": "No se pudo crear hilos de Saturn",
+        "inProgress": "Creando hilos de Saturn",
+        "other": "Creando hilos de Saturn",
+        "stopped": "Se dejó de crear hilos de Saturn"
+      }
+    ]
+  ],
+  "6ed6beec4a088676": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Inició un hilo de Saturn",
+        "declined": "Se rechazó iniciar un hilo de Saturn",
+        "failed": "No se pudo iniciar un hilo de Saturn",
+        "inProgress": "Iniciando un hilo de Saturn",
+        "other": "Iniciando un hilo de Saturn",
+        "stopped": "Se dejó de iniciar un hilo de Saturn"
+      }
+    ]
+  ],
+  "0cdaec9b24528b07": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listó hilos de Saturn",
+        "declined": "Se rechazó listar hilos de Saturn",
+        "failed": "No se pudo listar hilos de Saturn",
+        "inProgress": "Listando hilos de Saturn",
+        "other": "Listando hilos de Saturn",
+        "stopped": "Se dejó de listar hilos de Saturn"
+      }
+    ]
+  ],
+  "24ab401cf4e14d62": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Leyó un hilo de Saturn",
+        "declined": "Se rechazó leer un hilo de Saturn",
+        "failed": "No se pudo leer un hilo de Saturn",
+        "inProgress": "Leyendo un hilo de Saturn",
+        "other": "Leyendo un hilo de Saturn",
+        "stopped": "Se dejó de leer un hilo de Saturn"
+      }
+    ]
+  ],
+  "01c5c8223b1b968a": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Envió a un hilo de Saturn",
+        "declined": "Se rechazó enviar a un hilo de Saturn",
+        "failed": "No se pudo enviar a un hilo de Saturn",
+        "inProgress": "Enviando a un hilo de Saturn",
+        "other": "Enviando a un hilo de Saturn",
+        "stopped": "Se dejó de enviar a un hilo de Saturn"
+      }
+    ]
+  ],
+  "72f7fe3e96b1589c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Esperó a un hilo de Saturn",
+        "declined": "Se rechazó esperar a un hilo de Saturn",
+        "failed": "No se pudo esperar a un hilo de Saturn",
+        "inProgress": "Esperando a un hilo de Saturn",
+        "other": "Esperando a un hilo de Saturn",
+        "stopped": "Se dejó de esperar a un hilo de Saturn"
+      }
+    ]
+  ],
+  "09e0c71f7074a56f": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Solicitó interrumpir un hilo de Saturn",
+        "declined": "Se rechazó interrumpir un hilo de Saturn",
+        "failed": "No se pudo interrumpir un hilo de Saturn",
+        "inProgress": "Interrumpiendo un hilo de Saturn",
+        "other": "Interrumpiendo un hilo de Saturn",
+        "stopped": "Se dejó de interrumpir un hilo de Saturn"
+      }
+    ]
+  ],
+  "879ff07bd22b1016": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Actualizó los metadatos del hilo de Saturn",
+        "declined": "Se rechazó actualizar los metadatos del hilo de Saturn",
+        "failed": "No se pudo actualizar los metadatos del hilo de Saturn",
+        "inProgress": "Actualizando los metadatos del hilo de Saturn",
+        "other": "Actualizando los metadatos del hilo de Saturn",
+        "stopped": "Se dejó de actualizar los metadatos del hilo de Saturn"
+      }
+    ]
+  ],
+  "ed9168cd40d6c733": [
+    "Este prompt tiene más de ",
+    [
+      "maxLength"
+    ],
+    " caracteres, así que Saturn no lo abrió."
+  ],
+  "e6a39324594bd8d9": "Este prompt solo tenía caracteres ocultos, así que puede ser malicioso. Saturn no lo abrió.",
+  "d1a8a71c9f6b02ca": "Este enlace apunta a una pull request que Saturn no puede leer.",
+  "474c804641d8c4e4": "Este enlace apunta a un repositorio que Saturn no puede leer.",
+  "882585151029ed51": "Crear hilos de Saturn",
+  "39695f178b2192e4": "Iniciar un hilo de Saturn",
+  "87fd96729fe16b69": "Listar hilos de Saturn",
+  "e4d279c8588c48f8": "Leer un hilo de Saturn",
+  "b1cd9a8b8f3b76ce": "Enviar a un hilo de Saturn",
+  "08b46af62118f4a3": "Esperar a un hilo de Saturn",
+  "6ae78b7a86beae38": "Interrumpir un hilo de Saturn",
+  "321ae96364ae8590": "Actualizar los metadatos del hilo de Saturn",
+  "8ddcab97722e9f78": [
+    "Instala Saturn en ese equipo desde la",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "página de versiones"
+    },
+    " y después ejecuta:"
+  ],
+  "33e9fcd6d46ff578": [
+    "Saturn añade el comando ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "saturn"
+    },
+    ". Si no se encuentra, añádelo desde los Ajustes de Saturn."
+  ],
+  "f0ea545a5c6f24ba": [
+    [
+      "label"
+    ],
+    " ejecuta Saturn ",
+    [
+      "serverVersion"
+    ],
+    ", pero este escritorio tiene la ",
+    [
+      "appVersion"
+    ],
+    ", y ese servidor no pudo aceptar su emparejamiento. Reinicia el servidor Saturn en ",
+    [
+      "label"
+    ],
+    " para que ejecute la ",
+    [
+      "appVersion"
+    ],
+    " y vuelve a intentarlo."
+  ],
+  "5bc5795a4fd77f5d": [
+    "Saturn comprueba si ",
+    [
+      "provider"
+    ],
+    " está instalado cuando lo añades."
+  ],
+  "3aa416bcc114e48d": "Añadir",
+  "ccf167439f511aee": "Los agentes dejan de recibirlo de Saturn.",
+  "45b0ac0a376519ee": "Los teléfonos con sesión iniciada en T3 Connect aparecen aquí y reciben notificaciones push y Actividades en directo.",
+  "ff156d19323d7cb2": "Reanuda las conversaciones del agente como hilos de Saturn.",
+  "a86ecdf2e3527f4d": "Cielo nocturno",
+  "662e57cbea76b8ea": "Solo los temas integrados muestran ilustraciones, así que este tema muestra en su lugar la etiqueta de versión.",
+  "dc7588f978837939": "Elige la ilustración de la cabecera de la barra lateral y del botón de enviar.",
+  "40da9392ab68b10b": "Saturn descarga y gestiona Codex por ti.",
+  "242bcd1e2b3b5e99": [
+    "Gestionado por Saturn · v",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "7bca126cf366ef24": "Saturn no puede instalarlo aquí.",
+  "5d34e0f6f195d860": "Desconecta también Saturn en los ajustes de ChatGPT.",
+  "4aa374bc50e52cad": "Usa Saturn para escritorio para volver automáticamente",
+  "5d7eb090806501b4": "El proceso no es hijo del servidor de Saturn. Puede que ya haya terminado.",
+  "2f2e6500bd02d94e": "Tiempo de CPU activo aproximado del proceso raíz del servidor de Saturn y sus descendientes en la ventana seleccionada. Solo aumenta mientras los procesos muestreados usan CPU, y las muestras antiguas salen a medida que avanza la ventana.",
+  "42fa7769c4c6c6b6": "Los agentes también informan por su cuenta de los problemas que encuentran en Saturn, como una herramienta de Saturn que falla.",
+  "702314974997997f": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio Saturn de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
+  "2de02373fbfc1733": [
+    "Inicia sesión en ",
+    [
+      "provider"
+    ],
+    " fuera de Saturn."
+  ],
+  "c04bdd158d783413": [
+    "Si ",
+    [
+      "provider"
+    ],
+    " necesita una cuenta, inicia sesión fuera de Saturn."
+  ],
+  "7db97de8925ea1b6": "Saturn no puede saber si has iniciado sesión.",
+  "7742df7dff7c76ce": "Déjalo vacío y Saturn inicia uno.",
+  "9cb5b921fd870932": "Proceso de Saturn",
+  "2a428522de311751": "Huella del sistema de Saturn",
+  "ee23e1172410c976": [
+    "servidor ",
+    [
+      "label"
+    ]
+  ],
+  "24426973407963d4": [
+    "Saturn usa el nombre ",
+    [
+      "name"
+    ],
+    " para el propio proveedor. Elige otro para esta cuenta."
+  ],
+  "cf5387bca1a44bd8": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de Saturn.",
+  "72a89aeabba4145a": "Desactivado en la configuración. Saturn mantiene su inicio de sesión.",
+  "4f4c6d9acfaa9305": "Se ejecuta en esta máquina. Saturn mantiene su inicio de sesión.",
+  "773907a43f77e8bb": "HTTP sin cifrar a otra máquina; Saturn no le enviará un inicio de sesión. Saturn mantiene su inicio de sesión.",
+  "6232aff8cbfc0c7b": "Saturn no pudo verificar el certificado TLS del servidor MCP al comprobar las opciones de inicio de sesión. Si usas una autoridad de certificación privada, asigna la ruta de su archivo PEM a NODE_EXTRA_CA_CERTS y reinicia el servidor de Saturn.",
+  "bbe2e7db305c6aac": "HTTP sin cifrar a otra máquina; Saturn no le enviará un inicio de sesión.",
+  "70f808d72df1486d": [
+    "Quedan ",
+    [
+      "free"
+    ],
+    " donde Saturn guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
+  ],
+  "c4e8dd93bd857e9f": "macOS puede incluir los agentes locales y sus herramientas en el consumo de memoria de Saturn.",
+  "0d25be68570bf9e5": [
+    "Los agentes locales y sus herramientas usan unos ",
+    [
+      "usage"
+    ],
+    ". macOS puede incluirlos en el consumo de memoria de Saturn."
+  ],
+  "1b3b44b0d7fb2890": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " no recibió el inicio de sesión de este dispositivo"
+  ],
+  "41c273716c063b14": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " rechazó la prueba de inicio de sesión de este dispositivo"
+  ],
+  "ddb4650b185e87a2": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " no aceptó este dispositivo"
+  ],
+  "df0ec1d05a3e22db": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " no respondió"
+  ],
+  "b39c64465b3e062b": [
+    "En ",
+    [
+      "host"
+    ],
+    ", revisa Ajustes > Compartir y acceso o ejecuta `saturn connect status`."
+  ],
+  "79ddeca515b6ab54": [
+    "Saturn en ",
+    [
+      "host"
+    ],
+    " no aceptó el inicio de sesión de este dispositivo. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."
+  ],
+  "e39517d3c4130fdd": "Esta sesión del entorno ya no es válida (invalid_credential). Actualiza la página o cierra y vuelve a abrir Saturn.",
+  "b7ab8dd4ad7c2259": "Actualiza Saturn en este entorno para emparejar directamente.",
+  "164239a043851deb": [
+    [
+      "target"
+    ],
+    " no está en línea en Saturn."
+  ],
+  "ff8cce0139dbb647": "Inicia Saturn allí y vuelve a conectar para vincular sin un código de emparejamiento.",
+  "79013740c988d943": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Buscó herramientas de Saturn ",
+          [
+            "count"
+          ],
+          " vez"
+        ],
+        "other": [
+          "Buscó herramientas de Saturn ",
+          [
+            "count"
+          ],
+          " veces"
+        ]
+      }
+    ]
+  ],
+  "6489ccf7ebd6139e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Intentó buscar herramientas de Saturn ",
+          [
+            "count"
+          ],
+          " vez"
+        ],
+        "other": [
+          "Intentó buscar herramientas de Saturn ",
+          [
+            "count"
+          ],
+          " veces"
+        ]
+      }
+    ]
+  ],
+  "d03c40b875c53ddc": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Buscó herramientas de Saturn",
+        "declined": "Se rechazó buscar herramientas de Saturn",
+        "failed": "No se pudieron buscar herramientas de Saturn",
+        "inProgress": "Buscando herramientas de Saturn",
+        "other": "Buscando herramientas de Saturn",
+        "stopped": "Se dejó de buscar herramientas de Saturn"
+      }
+    ]
+  ],
+  "4b1ed2a5aa6329a2": "Saturn ya tiene un servidor con este nombre."
 }

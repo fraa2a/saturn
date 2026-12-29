@@ -1,8 +1,10 @@
 import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
 
-const FALLBACK_TRIAGE_COMMAND = "npx t3 triage";
-const DOWNLOAD_URL = "https://t3.codes/download";
-const ISSUE_URL = "https://github.com/pingdotgg/t3code/issues/new";
+// Literals only: this runs in the bootstrap chunk, before any package is loaded.
+const FALLBACK_TRIAGE_COMMAND =
+  "npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz triage";
+const DOWNLOAD_URL = "https://github.com/fraa2a/saturn/releases/latest";
+const ISSUE_URL = "https://github.com/fraa2a/saturn/issues/new";
 const LAST_FAILURE_KEY = "t3code:boot-failed-at";
 const REPEAT_FAILURE_MS = 5 * 60_000;
 const MAX_CAUSES = 3;
@@ -31,7 +33,7 @@ export async function resolveTriageCommand(bridge: DesktopBridge | undefined) {
     if (state?.launcherPath) {
       // In WSL-only mode onPath describes the distro, not the host shell this command is pasted into.
       return state.onPath && state.wslDistro === undefined
-        ? "t3 triage"
+        ? "saturn triage"
         : `${launcherCommand(state.launcherPath)} triage`;
     }
   } catch (error) {

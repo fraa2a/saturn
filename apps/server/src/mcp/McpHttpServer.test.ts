@@ -723,7 +723,10 @@ it.effect("keeps the snapshot text under the agent's output ceiling", () =>
       expect(Buffer.byteLength(body, "utf8")).toBeLessThanOrEqual(
         McpHttpServer.MAX_SNAPSHOT_TEXT_BYTES,
       );
-      const parsed = decodeJsonText(body) as {
+      // Agents read the text in the output filter's compact form, so the data is checked on the result.
+      expect(body).toContain("entry 60");
+      expect(body).not.toContain("nodeId");
+      const parsed = snapshot.structuredContent as {
         readonly accessibilityTree?: unknown;
         readonly visibleText: string;
         readonly consoleEntries: ReadonlyArray<{ readonly text: string }>;
@@ -734,8 +737,7 @@ it.effect("keeps the snapshot text under the agent's output ceiling", () =>
       expect(parsed.consoleEntries[0]?.text).toBe("entry 60");
       expect(notice?.type === "text" ? notice.text : "").toContain("accessibilityTree");
       expect(notice?.type === "text" ? notice.text : "").toContain("60 older console entries");
-      expect(snapshot.structuredContent).toEqual({
-        ...parsed,
+      expect(snapshot.structuredContent).toMatchObject({
         omitted: expect.arrayContaining(["60 older console entries"]),
       });
     }),
@@ -1368,7 +1370,7 @@ it.effect("offers agent feedback tools only while the setting is on, to every cl
         capabilities: new Set(["orchestration"]),
       });
       const agentToken = agentIssued.config.authorizationHeader.slice("Bearer ".length);
-      // Any OAuth client can register under the label `t3 feedback` signs in with.
+      // Any OAuth client can register under the label `saturn feedback` signs in with.
       const cliScope: McpInvocationContext.McpInvocationScope = {
         environmentId,
         requestNamespace: "cliToken",
@@ -1477,7 +1479,7 @@ it.effect("offers agent feedback tools only while the setting is on, to every cl
       expect(yield* found).toEqual([]);
       for (const token of [agentToken, "cliToken"]) {
         expect(yield* listed(token)).toEqual([]);
-        // `t3 feedback` turns exactly this answer into the feedback-off message.
+        // `saturn feedback` turns exactly this answer into the feedback-off message.
         expect(yield* report(token)).toMatchObject({
           error: { code: -32602, message: "Tool 't3_feedback' not found" },
         });
@@ -1693,7 +1695,7 @@ it.effect(
           environmentId,
           requestNamespace: "client:linked",
           thread: undefined,
-          client: { sessionId: "linked", label: "T3 Code · laptop", access: "auto" },
+          client: { sessionId: "linked", label: "Saturn · laptop", access: "auto" },
           capabilities: new Set(["orchestration"]),
           issuedAt: 1,
         };

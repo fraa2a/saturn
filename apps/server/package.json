@@ -1,14 +1,14 @@
 {
   "name": "t3",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/pingdotgg/t3code",
+    "url": "https://github.com/fraa2a/saturn",
     "directory": "apps/server"
   },
   "bin": {
-    "t3": "./dist/bin.mjs"
+    "saturn": "./dist/bin.mjs"
   },
   "files": [
     "dist"

@@ -269,7 +269,7 @@ export function McpConsent({
               On a device already connected to this environment, open Settings → Sharing & access
               and approve the code. Or run{" "}
               <code>
-                t3 auth connect-device approve <Var>{loaded.deviceCode}</Var>
+                saturn auth connect-device approve <Var>{loaded.deviceCode}</Var>
               </code>{" "}
               on the environment's machine. Then reload this page.
             </T>
@@ -379,7 +379,7 @@ export function McpConsent({
             <p className="text-xs text-muted-foreground">
               <T>
                 Get one from Use Saturn in another app (MCP), Settings → Sharing & access, or{" "}
-                <code>t3 auth pairing create</code> on this machine.
+                <code>saturn auth pairing create</code> on this machine.
               </T>
             </p>
           </div>

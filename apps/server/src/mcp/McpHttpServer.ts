@@ -164,7 +164,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid T3 Code MCP credential is required.",
+      message: "A valid Saturn MCP credential is required.",
     },
     {
       status: 401,
@@ -1522,9 +1522,10 @@ const withSaturnMcpOutputFilter = Effect.fn("McpHttpServer.withSaturnMcpOutputFi
         ...options,
         handle: Effect.fnUntraced(function* (payload) {
           const result = yield* options.handle(payload);
-          return yield* Effect.tryPromise(() => compressMcpToolResult(result)).pipe(
-            Effect.catch(() => Effect.succeed(result)),
-          );
+          // A linked environment parses the text as JSON; only agents read the compressed form.
+          const invocation = yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext);
+          if (Option.getOrUndefined(invocation)?.client?.linked === true) return result;
+          return yield* Effect.promise(() => compressMcpToolResult(result).catch(() => result));
         }),
       });
     }),
@@ -1650,7 +1651,10 @@ export const toolkitRegistration = <Tools extends Record<string, Tool.Any>, EX, 
         withSaturnMcpOutputFilter(
           withToolSpans(
             withClientInput(
-              withAdvertisedSchemas(toolkit, McpServer.registerToolkit(decodeAsAdvertised(toolkit))),
+              withAdvertisedSchemas(
+                toolkit,
+                McpServer.registerToolkit(decodeAsAdvertised(toolkit)),
+              ),
             ),
           ),
         ),
@@ -1683,9 +1687,7 @@ const imageToolRegistration = <Tools extends Record<string, Tool.Any>, A, E, R, 
 ) =>
   Layer.effectDiscard(
     withToolAnalytics(withToolResultCapture(withSaturnMcpOutputFilter(withToolSpans(register)))),
-  ).pipe(
-    Layer.provide(McpToolAccess.HandlersLayer.layer(handlers)),
-  );
+  ).pipe(Layer.provide(McpToolAccess.HandlersLayer.layer(handlers)));
 
 export const layerHtmlToolkit = Layer.mergeAll(
   servedToolkitRegistration(HtmlRenderToolkit, HtmlHandlers.layerRender),
@@ -1812,7 +1814,7 @@ export const layerInProcessMcpServer = McpServer.middleware<{
 
 export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE, RR>) =>
   McpServer.layerHttp({
-    name: "T3 Code",
+    name: "Saturn",
     version: packageJson.version,
     path: MCP_HTTP_PATH,
     protocols: mcpProtocols,
@@ -1911,7 +1913,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
     tool: new McpSchema.Tool({
       name: McpToolExposure.TOOL_CALL,
       description:
-        "Invoke any T3 Code MCP tool by exact name (find schemas with tool_search first).",
+        "Invoke any Saturn MCP tool by exact name (find schemas with tool_search first).",
       inputSchema: {
         type: "object",
         properties: {
@@ -1935,7 +1937,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
         if (invocation?.thread === undefined) {
           return Effect.fail(
             new McpSchema.InvalidParams({
-              message: "tool_call requires an active T3 thread session.",
+              message: "tool_call requires an active Saturn thread session.",
             }),
           );
         }

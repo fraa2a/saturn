@@ -1,6 +1,6 @@
 {
   "faafa689ab718f25": "Nie udało się uruchomić Saturn",
-  "eb7a98801da6a8d7": "Ten katalog domowy T3 jest niedostępny",
+  "71886c8050668b09": "Ten katalog domowy Saturn jest niedostępny",
   "a296e790f9a214aa": [
     "Przełączyć na ",
     [
@@ -108,16 +108,16 @@
   "06e5e2a4155c5544": "Przy tym uruchomieniu Saturn użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "d798591393a13268": "Przechodzimy na backend Windows, aby Saturn mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "1021b5e8a92ce920": "Inny serwer Saturn, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym T3 usługi. Następnie otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "7f2d1fbcdbbd5ca2": [
-    "Inny serwer Saturn, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+  "1cf0b3f97cb99add": "Inny serwer Saturn, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `saturn update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `saturn service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `saturn service install` z aktualnego interfejsu CLI. Użyj `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`, jeśli polecenie `saturn` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Saturn usługi. Następnie otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
+  "c2375c6887a1ebd2": [
+    "Inny serwer Saturn, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `saturn update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `saturn service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `saturn service install` z aktualnego interfejsu CLI. Użyj `npx https://github.com/fraa2a/saturn/releases/latest/download/saturn.tgz`, jeśli polecenie `saturn` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
     [
       "flag"
     ],
     "`. Następnie otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "b26c824c53e240e7": [
-    "Usługa w tle Saturn korzysta z tego katalogu domowego T3 (PID ",
+  "d316fa6efa581d40": [
+    "Usługa w tle Saturn korzysta z tego katalogu domowego Saturn (PID ",
     [
       "pid"
     ],
@@ -135,8 +135,8 @@
     ],
     "`, a następnie otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "04ec391a69d4c636": [
-    "Usługa w tle Saturn korzysta z tego katalogu domowego T3 (PID ",
+  "c1620393926197ee": [
+    "Usługa w tle Saturn korzysta z tego katalogu domowego Saturn (PID ",
     [
       "pid"
     ],
@@ -150,8 +150,8 @@
     ],
     "`, a następnie otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "b655837eac4a3786": [
-    "Inny serwer Saturn (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego T3 (PID ",
+  "d54bd19e7020cd9f": [
+    "Inny serwer Saturn (na przykład `saturn serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Saturn (PID ",
     [
       "pid"
     ],
@@ -165,8 +165,8 @@
     ],
     "). Jeśli aplikacja Saturn na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Saturn ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "75907d5dfd48c1d0": [
-    "Inny serwer Saturn (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego T3 (PID ",
+  "4ea1117fdcb8b7d8": [
+    "Inny serwer Saturn (na przykład `saturn serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Saturn (PID ",
     [
       "pid"
     ],
@@ -436,7 +436,7 @@
   "d0e24bc088b596e9": "Przeglądaj…",
   "823f1de841139edb": "Używaj tylko zaufanego kodu.",
   "bcc8af7701664bbc": "Ten interfejs i jego przyszłe wersje mogą uzyskiwać dostęp do połączonych środowisk i uruchamiać polecenia z Twoimi uprawnieniami.",
-  "913be9aaf7c9ef7c": "Używasz na własne ryzyko. Odpowiedzialność T3 Tools jest ograniczona.",
+  "77a519d9f5171246": "Używasz na własne ryzyko. Odpowiedzialność autorów jest ograniczona.",
   "5b9857a9cd0e7a6f": "Warunki korzystania z usługi",
   "da5fddb339325f89": "Przewodnik po własnych interfejsach",
   "cb27bf7770f47446": "Zaufaj i użyj",

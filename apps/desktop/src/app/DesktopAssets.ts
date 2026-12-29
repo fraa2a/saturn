@@ -79,13 +79,14 @@ function resolveSourceTreeIconPath(
   ext: keyof DesktopIconPaths,
 ): string | undefined {
   if (environment.isPackaged || ext === "icns") return undefined;
-  if (ext === "ico") {
-    return environment.path.join(environment.rootDir, "assets", "saturn", "icon.ico");
-  }
   const brand = environment.isDevelopment ? "dev" : "prod";
   const fileNames = sourceTreeIconFileNames[brand];
   const fileName =
-    environment.platform === "darwin" ? fileNames.macPng : fileNames.universalPng;
+    ext === "ico"
+      ? fileNames.ico
+      : environment.platform === "darwin"
+        ? fileNames.macPng
+        : fileNames.universalPng;
   return environment.path.join(environment.rootDir, "assets", brand, fileName);
 }
 

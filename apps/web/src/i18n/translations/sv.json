@@ -41,18 +41,6 @@
   "ece7c59acc26a52f": "Löser deltan",
   "72ff7998c0bc5796": "Checkar ut filer",
   "f999afca00c8768e": "Har stannat",
-  "1c0b60942485e277": [
-    [
-      "organization"
-    ],
-    " hanterar uppdateringar av Saturn."
-  ],
-  "3790963245580be2": [
-    [
-      "organization"
-    ],
-    " hanterar uppdateringar av Saturn. Bara stabila versioner kan installeras."
-  ],
   "78f24f0bffc911e5": [
     [
       "organization"
@@ -122,17 +110,6 @@
     ],
     " tillåter inte projekts layoutkommandon för worktrees."
   ],
-  "b13dfb8a465528df": [
-    "Förbered kontexten medan agenten arbetar med ",
-    [
-      "providers"
-    ],
-    ". För ",
-    [
-      "openCode"
-    ],
-    " börjar ändringarna gälla nästa gång Saturn startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
-  ],
   "5d32a2f2dc3fa825": "Använd standard",
   "9166fb07e13f1ba7": "När du kommer tillbaka",
   "6df173423afc9e8e": "Innan cachen går ut (beta)",
@@ -140,7 +117,6 @@
   "173fdc5b4643db9d": "Inte installerad på den här datorn.",
   "844111bf06abda7b": "Behöver åtkomst till nyckelringen för att läsa sina cookies.",
   "5200d1e06ba2b6af": "Ingen krypteringsnyckel i nyckelringen. Logga in i webbläsaren en gång och försök sedan igen.",
-  "5ca851d41763ed6e": "Ge Saturn Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
   "0014fd338f658c7e": "Avsluta webbläsaren först så att dess cookie-databas kan läsas.",
   "a9c9b92f663fa340": "Import från den här webbläsaren går inte på den här plattformen.",
   "d8429a8868b599d8": "Systemets nyckelring kunde inte nås. Kontrollera att skrivbordets nyckelring körs och är upplåst och försök sedan igen.",
@@ -411,14 +387,6 @@
   ],
   "9438f05ee269d191": "Avböjd",
   "d507ee6caf81d7fd": "Stängd",
-  "127f416f5b8ac336": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för Saturn.",
-  "0720c6a62e83b5b4": [
-    "Lokala agenter och deras verktyg använder cirka ",
-    [
-      "usage"
-    ],
-    ". macOS kan räkna in detta i minnesanvändningen för Saturn."
-  ],
   "cd1f04ec5213bc69": [
     "stängde det här som ",
     [
@@ -671,7 +639,6 @@
   ],
   "02e51bc910b0155a": "Alla agenter i den här miljön får den.",
   "bf4c74081225126d": "Bara agenter som arbetar i det här projektet får den.",
-  "c11300489c517d29": "Saturn har redan en server med det här namnet.",
   "4c8fdccc2aa47bd4": "Använd gemener, siffror, - och _, och börja med en bokstav.",
   "8adcfd90f83553fa": "Ange kommandot som startar servern.",
   "e7a5f92008d567ce": "Ange serverns URL.",
@@ -5802,8 +5769,6 @@
   "b069ded57ef01684": "Granska introduktionstexterna",
   "01f591cca48d38b4": "Uppgradera redigeraren till nya API:et",
   "10205cfa484b5416": "Ta reda på varför sidofältet hoppar när fönstret ändrar storlek i delad vy",
-  "654df89ca5d0cb31": "Agenter i Saturn slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
-  "b29ec552c308203a": "Saturn loggar ut dig om ingen annan konfiguration använder inloggningen.",
   "2cc08647bf57a097": [
     [
       "count",
@@ -5824,7 +5789,6 @@
       }
     ]
   ],
-  "934dbff92115ad4d": "De finns i agenternas egna konfigurationer, som Saturn aldrig ändrar.",
   "169e4fc028407576": "Om du stänger av den i en miljö slutar Claude, Codex och GitHub Copilot läsa in den där. Andra agenter gör det fortfarande.",
   "be76cdbc306079a9": [
     "MCP-gatewayen är avstängd på: ",
@@ -5835,7 +5799,6 @@
   ],
   "8deba54eb5e045d1": "Det gick inte att läsa dina agenters konfigurationer",
   "01d3bf21b276a7dc": "Kunde inte kontrollera dina MCP-servrar",
-  "4f168b63675a02e1": "Agenterna slutar få den från Saturn.",
   "fa08b2e229482baf": [
     "Den finns kvar på: ",
     [
@@ -5970,13 +5933,6 @@
     ],
     "."
   ],
-  "c74f5d4944999841": [
-    "Den här klienten kräver en nyare server. Uppdatera Saturn på ",
-    [
-      "host"
-    ],
-    " för att ansluta."
-  ],
   "061db4286660c980": "Den här enheten är offline",
   "7ada273df5553bca": "Den här enheten läser fortfarande in sin T3 Connect-inloggning",
   "bc1e9f13486ec3a5": [
@@ -5984,12 +5940,6 @@
       "host"
     ],
     " väntar på att någon ska godkänna den här enheten"
-  ],
-  "48914c27b7c236c1": [
-    [
-      "host"
-    ],
-    " kör en äldre Saturn"
   ],
   "1264a8595d7f54c0": "Den här enhetens klocka går fel",
   "7f1fbbeca06af652": [
@@ -5999,13 +5949,6 @@
     " är inte länkad till ditt T3 Connect-konto"
   ],
   "a74cb03733de05dd": "T3 Connect returnerade ett fel",
-  "1c4e7e2f24933ff0": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " returnerade ett fel"
-  ],
   "9cb566bb725d2984": [
     "Tunneln för ",
     [
@@ -6025,20 +5968,6 @@
       "host"
     ],
     " är offline"
-  ],
-  "ff7dd3aab2eb7853": [
-    "Tunneln fungerar, men Saturn på ",
-    [
-      "host"
-    ],
-    " svarade inte"
-  ],
-  "d5e292bd317ce0f5": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " skickade ett oväntat svar"
   ],
   "1eaee247ae41504e": [
     "Tunneladressen för ",
@@ -6082,30 +6011,6 @@
       "host"
     ]
   ],
-  "51ae508ed80acee6": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " godtog inte den här enheten"
-  ],
-  "0bdc021cb93821d7": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " svarade inte"
-  ],
-  "bb54c41bcdcd711b": [
-    "Öppna Inställningar > Delning och åtkomst på ",
-    [
-      "host"
-    ],
-    " eller kör `t3 connect status`."
-  ],
-  "b3fb340aca1c3cf1": "Anslut den här enheten till internet. Saturn återansluter av sig själv.",
-  "6c121f1343c70355": "Vänta en stund. Saturn försöker igen av sig själv.",
-  "50aa3d832d08ed63": "Om den fortsätter att vänta, läs in igen eller starta om Saturn på den här enheten.",
   "d8acbd125d2486c5": [
     "Öppna Inställningar > Delning och åtkomst på en enhet som redan är ansluten till ",
     [
@@ -6124,19 +6029,12 @@
     ],
     " och godkänn den här enheten."
   ],
-  "f3e316ff9ac84c8f": [
-    "Eller kör `t3 auth connect-device approve ",
+  "a3821ac804c8b5c9": [
+    "Eller kör `saturn auth connect-device approve ",
     [
       "code"
     ],
     "` på ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "2cdb53a074eaf3e2": [
-    "Uppdatera Saturn på ",
     [
       "host"
     ],
@@ -6157,43 +6055,13 @@
     ],
     " och aktivera T3 Connect."
   ],
-  "5aa542d96a0586e4": "Vänta en minut. Saturn försöker igen av sig själv.",
-  "da20a85d67fc4a71": "Vänta några minuter. Saturn försöker igen av sig själv.",
   "e3f82d69d5f4af68": "Om det fortsätter att misslyckas, kopiera diagnostiken och rapportera det.",
-  "4f2ace4d4e73132b": [
-    "Försök igen. Om det fortsätter att misslyckas, starta om Saturn på ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "559fd34749ff5eb2": [
-    "Om det inte hjälper, kopiera diagnostiken och sök efter spårnings-ID:t i Saturns logg på ",
-    [
-      "host"
-    ],
-    "."
-  ],
-  "22c061bbf746d551": [
-    "Se till att ",
-    [
-      "host"
-    ],
-    " är vaken och att Saturn körs på den."
-  ],
   "39eb7a38b5f05efa": [
     "Ett VPN eller en Tailscale-exitnod på ",
     [
       "host"
     ],
     " kan blockera tunneln (port 7844). Stäng av det eller tillåt tunneln."
-  ],
-  "3819e28f9f4791d8": [
-    "Öppna eller starta om Saturn på ",
-    [
-      "host"
-    ],
-    "."
   ],
   "9bf7e48e6694d2cf": [
     "Se till att ",
@@ -6202,7 +6070,6 @@
     ],
     " är vaken och online."
   ],
-  "66be29976146fa46": "Starta om Saturn på den här enheten.",
   "a06bdd94d9a766d7": [
     "Om det fortsätter att misslyckas, ta bort ",
     [
@@ -6226,23 +6093,10 @@
     ],
     "."
   ],
-  "af6e26f55b8534f4": [
-    "Se till att Saturn körs på ",
-    [
-      "host"
-    ],
-    "."
-  ],
   "908211dc25baaa25": "Försök igen. Om det fortsätter att misslyckas, kopiera diagnostiken.",
   "d794ec1b0592d85a": "Den här enheten",
   "febd60fc49e52e52": [
     "Tunnel för ",
-    [
-      "host"
-    ]
-  ],
-  "77cf0dd437e97fc8": [
-    "Saturn på ",
     [
       "host"
     ]
@@ -6276,17 +6130,6 @@
       "connectionId"
     ],
     " är inte tillgänglig."
-  ],
-  "14c3786a3f156c23": [
-    "Den här adressen kör nu en annan Saturn-installation (",
-    [
-      "actual"
-    ],
-    ", inte ",
-    [
-      "expected"
-    ],
-    "). Ta bort anslutningen och lägg till den igen."
   ],
   "6a7eefcdebd51956": "Miljöns autentiseringsuppgift är ogiltig.",
   "0a923bdf389555ac": "Miljöns autentiseringsuppgift ger inte den åtkomst som krävs.",
@@ -6330,13 +6173,6 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " var för upptagen för att svara."
-  ],
   "8abbb805af80b2a5": "Uppgifterna för parkopplingen är ogiltiga.",
   "f0d1a3ad1f6a872f": [
     "Den adressen leder till ",
@@ -6348,19 +6184,6 @@
   "9e0bfb0117e752dd": "Miljöns URL är ogiltig.",
   "78b74c9039fcde9a": "Bara sparade bearer-miljöer kan redigeras.",
   "3aebd53b885b54da": "Den sparade bearer-uppgiften är inte tillgänglig.",
-  "b621c5f18bf15dbe": [
-    "Uppdatera Saturn på ",
-    [
-      "host"
-    ],
-    " manuellt; det kan inte uppdatera sig självt."
-  ],
-  "eb5348123c451d7e": [
-    [
-      "host"
-    ],
-    " kom inte tillbaka med en kompatibel version av Saturn."
-  ],
   "967e098b5f1cd486": "Tillgänglig",
   "7ca97056e5a14fad": "Offline",
   "e5178e2feb17b236": "Ansluter...",
@@ -6639,7 +6462,6 @@
     ],
     "."
   ],
-  "9aaa21da01497d8d": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta Saturn på den datorn och uppdatera till den senaste versionen för att återansluta.",
   "2047a3b7ca77f365": "Kunde inte läsa in reläets DPoP-bevisnyckel.",
   "9516251633488486": "Tidsgränsen nåddes vid utbyte av reläets DPoP-åtkomsttoken.",
   "1860144bdea16f13": "Tidsgränsen nåddes vid listning av reläets miljöer.",
@@ -6914,7 +6736,6 @@
   "805d4132c9755233": "Versionerna har inte kontrollerats. Återanslut värden och kontrollera versionerna.",
   "ee8f10f9673d9aa2": "Uppdatering väntar. Nödvändiga verktyg installeras automatiskt nästa gång de används. Värden behöver nätverksåtkomst; en äldre installation används inte som reserv.",
   "97ecf466ac79272d": "Nödvändiga verktyg installeras automatiskt när de behövs. Att kontrollera versioner installerar eller startar ingenting.",
-  "6f99299bcc321604": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "eb6ece736b73c30b": "Ingen DPoP-signerare finns för att auktorisera miljöbegäran.",
   "1cc3606699b32265": "Kunde inte skapa auktoriseringsbeviset för miljöbegäran.",
   "80f2e896f90df81a": "Miljön är inte ansluten.",
@@ -7381,12 +7202,9 @@
     ],
     " grupperade projektposter."
   ],
-  "883dcb0264d65bf1": "De trådarna och eventuella arkiverade trådar tas bort från Saturn. Leverantörssessioner behålls.",
-  "f8991a490732b907": "Eventuella arkiverade trådar tas bort från Saturn. Leverantörssessioner behålls.",
   "bebcd316dae945d9": "Det här tar bara bort projektposterna, inte filerna på disken.",
   "35dbd4fa0d95b57e": "Andra poster i det här grupperade projektet påverkas inte.",
   "0e54bead1984a4c7": "Den här åtgärden kan inte ångras.",
-  "fc2ffe5f298d89fa": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Saturn igen.",
   "f35ed412353e4761": "Miljön svarade inte på PR-begäran.",
   "fbd8f6c6e68baa18": "Miljön togs bort.",
   "d08ccb18ce9f350f": "Miljöns HTTP-anslutning är inte klar.",
@@ -7411,37 +7229,37 @@
     ],
     " är inte ansluten."
   ],
-  "90164b8a5bf68c9f": [
-    "Kunde inte bekräfta att servern startade igen på t3@",
+  "de38cf01a9d13173": [
+    "Kunde inte bekräfta att servern startade igen på Saturn ",
     [
       "version"
     ],
     ". Anslut igen för att kontrollera resultatet av uppdateringen."
   ],
-  "0c081aa150cccda2": [
-    "Uppdateringen till t3@",
+  "70468402ac224040": [
+    "Uppdateringen till Saturn ",
     [
       "version"
     ],
     " avslutades innan servern godkände omstarten."
   ],
   "a21dc78925a16ea3": "Skrivbordsappen startade igen utan att installera den förberedda uppdateringen.",
-  "a39fc2719a7760d6": [
-    "Uppdateringen till t3@",
+  "f72ed9725eeacbf7": [
+    "Uppdateringen till Saturn ",
     [
       "version"
     ],
     " genomfördes."
   ],
-  "94a4108f41bb9fa7": [
-    "Uppdateringen till t3@",
+  "82448b87ccc6b4d7": [
+    "Uppdateringen till Saturn ",
     [
       "version"
     ],
     " återställdes."
   ],
-  "b0e78051d0f50f7d": [
-    "Uppdateringen till t3@",
+  "5eb0cc54f92d2d31": [
+    "Uppdateringen till Saturn ",
     [
       "version"
     ],
@@ -7488,7 +7306,6 @@
     " igen."
   ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
-  "806f44c2bf6a1aa6": "Saturn-verktyg",
   "4794fd5ae2302a97": [
     "Alltid tillåtna: ",
     [
@@ -7937,7 +7754,6 @@
   "86fd5e56fce46f08": "Konfigurerad hook",
   "983f531acc51c3c2": "Varför får jag den här frågan?",
   "2f74dfe54d8347e3": "Full åtkomst hoppar över godkännanden, men en fråga-regel i agentens egna inställningar matchar den här åtgärden, så den frågar ändå. Ta bort eller begränsa regeln för att slippa de här frågorna.",
-  "ec72bcb7a2beb08b": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. Saturn kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
   "1c7d050a23500052": [
     [
       "count",
@@ -9371,90 +9187,6 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skapade T3-trådar",
-        "declined": "Avböjde att skapa T3-trådar",
-        "failed": "Kunde inte skapa T3-trådar",
-        "inProgress": "Skapar T3-trådar",
-        "other": "Skapar T3-trådar",
-        "stopped": "Slutade skapa T3-trådar"
-      }
-    ]
-  ],
-  "8cba2374c6af2325": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Startade en T3-tråd",
-        "declined": "Avböjde att starta en T3-tråd",
-        "failed": "Kunde inte starta en T3-tråd",
-        "inProgress": "Startar en T3-tråd",
-        "other": "Startar en T3-tråd",
-        "stopped": "Slutade starta en T3-tråd"
-      }
-    ]
-  ],
-  "7143e444132a8d5a": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Listade T3-trådar",
-        "declined": "Avböjde att lista T3-trådar",
-        "failed": "Kunde inte lista T3-trådar",
-        "inProgress": "Listar T3-trådar",
-        "other": "Listar T3-trådar",
-        "stopped": "Slutade lista T3-trådar"
-      }
-    ]
-  ],
-  "9361a5a94ab1a281": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Läste en T3-tråd",
-        "declined": "Avböjde att läsa en T3-tråd",
-        "failed": "Kunde inte läsa en T3-tråd",
-        "inProgress": "Läser en T3-tråd",
-        "other": "Läser en T3-tråd",
-        "stopped": "Slutade läsa en T3-tråd"
-      }
-    ]
-  ],
-  "6a0a61799496d235": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skickade till en T3-tråd",
-        "declined": "Avböjde att skicka till en T3-tråd",
-        "failed": "Kunde inte skicka till en T3-tråd",
-        "inProgress": "Skickar till en T3-tråd",
-        "other": "Skickar till en T3-tråd",
-        "stopped": "Slutade skicka till en T3-tråd"
-      }
-    ]
-  ],
-  "3632732db1ce1416": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Väntade på en T3-tråd",
-        "declined": "Avböjde att vänta på en T3-tråd",
-        "failed": "Kunde inte vänta på en T3-tråd",
-        "inProgress": "Väntar på en T3-tråd",
-        "other": "Väntar på en T3-tråd",
-        "stopped": "Slutade vänta på en T3-tråd"
-      }
-    ]
-  ],
   "f4dc2a76137673b2": [
     [
       "status",
@@ -9480,20 +9212,6 @@
         "inProgress": "Uppdaterar bakgrundsväntan",
         "other": "Uppdaterar bakgrundsväntan",
         "stopped": "Slutade uppdatera bakgrundsväntan"
-      }
-    ]
-  ],
-  "0f51af35ebc9e0b0": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Begärde avbrott av en T3-tråd",
-        "declined": "Avböjde att avbryta en T3-tråd",
-        "failed": "Kunde inte avbryta en T3-tråd",
-        "inProgress": "Avbryter en T3-tråd",
-        "other": "Avbryter en T3-tråd",
-        "stopped": "Slutade försöka avbryta en T3-tråd"
       }
     ]
   ],
@@ -10141,20 +9859,6 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Uppdaterade T3-trådens metadata",
-        "declined": "Avböjde att uppdatera T3-trådens metadata",
-        "failed": "Kunde inte uppdatera T3-trådens metadata",
-        "inProgress": "Uppdaterar T3-trådens metadata",
-        "other": "Uppdaterar T3-trådens metadata",
-        "stopped": "Slutade uppdatera T3-trådens metadata"
-      }
-    ]
-  ],
   "4324218013bcca9f": [
     [
       "status",
@@ -10779,17 +10483,7 @@
     ],
     " (när klar)"
   ],
-  "1d532ae8b2574e59": [
-    "Den här prompten är längre än ",
-    [
-      "maxLength"
-    ],
-    " tecken, så Saturn öppnade den inte."
-  ],
-  "6c259b0d84925fb1": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Saturn öppnade den inte.",
-  "5ce2e1997e265e92": "Den här länken pekar på en pull request som Saturn inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
-  "a1c2c8fb58478ef7": "Den här länken pekar på ett repo som Saturn inte kan läsa.",
   "f6dd82054d2c8b75": [
     "När du stoppar skickar ",
     [
@@ -10844,15 +10538,8 @@
   "40c8e225eed10ca7": "Uppdatera en schemalagd uppgift",
   "0e50139ae52e8574": "Ta bort en schemalagd uppgift",
   "426e688beafeafb5": "Be om en hemlighet",
-  "65c6ae1b8c479bd9": "Skapa T3-trådar",
-  "0bf893cf81f4d690": "Starta en T3-tråd",
-  "991645bf3b64de7e": "Lista T3-trådar",
-  "fd3ad10da61be23e": "Läs en T3-tråd",
-  "a4ec28193a956093": "Skicka till en T3-tråd",
-  "aff5dac41c1f2c66": "Vänta på en T3-tråd",
   "6c0f36e93d8e8707": "Stoppa ett arbetsflöde",
   "ad9eee7524568002": "Uppdatera bakgrundsväntan",
-  "19b48fcc52328f1a": "Avbryt en T3-tråd",
   "c2df5bdda884d8bc": "Lämna över tråden till en git-worktree",
   "d27ed5407327d529": "Hämta trådens worktree-status",
   "fc504215ae399b8d": "Hämta förhandsvisningswebbläsarens status",
@@ -10899,7 +10586,6 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "aabc7679b1936396": "Uppdatera T3-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
   "289a225a6b746ff3": "Stäng en förhandsvisningsflik",
@@ -13466,23 +13152,6 @@
   "c65de112b48a66ed": "Lägg till parkopplingslänk",
   "bc8ab792af1d656f": "Kör på din dator:",
   "0ba14e4e920cfa00": "Eller ladda ned skrivbordsappen",
-  "0e79b7a6508a6286": "Sedan",
-  "363b9991fa23d36b": [
-    "Hoppa över installationen om du redan har ",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "t3"
-    },
-    ". Om",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "t3"
-    },
-    " inte hittas efter installationen, lägg till mappen som installationsprogrammet anger i din PATH."
-  ],
   "ba27e7c4e7a7e907": "Det gick inte att öppna filen med kortkommandon",
   "36c667ef3056f8c7": "Okänt fel när filen öppnades.",
   "72a2da9567734e5e": [
@@ -14235,8 +13904,8 @@
     ],
     "."
   ],
-  "a3bb3a0a88263cca": [
-    "Återansluten med t3@",
+  "b7200a7b3b84e2f1": [
+    "Återansluten med Saturn ",
     [
       "version"
     ],
@@ -14256,7 +13925,7 @@
   "4b615738deb70c94": "Uppdatera alla",
   "fcd997c4fbc229c5": "Uppdateringskommandot kopierades",
   "8b21f11b7c0996f8": "Omstartskommandot kopierades",
-  "9aebed060b7e8b35": [
+  "bf983bd947f9f8bf": [
     "Kör `",
     [
       "command"
@@ -14265,10 +13934,10 @@
     [
       "serverLabel"
     ],
-    " och starta sedan om t3 med dina vanliga alternativ."
+    " och starta sedan om saturn med dina vanliga alternativ."
   ],
-  "966bdcf0e0beaf09": [
-    "Stoppa t3 på ",
+  "1e393e47ab0b6551": [
+    "Stoppa saturn på ",
     [
       "serverLabel"
     ],
@@ -15718,28 +15387,6 @@
     ],
     ", en annan dator. Lägg till den som en egen miljö i stället."
   ],
-  "522423440ad67c60": [
-    [
-      "label"
-    ],
-    " kör Saturn ",
-    [
-      "serverVersion"
-    ],
-    ", men den här skrivbordsappen är ",
-    [
-      "appVersion"
-    ],
-    ", och servern kunde inte ta emot parkopplingen. Starta om T3-servern på ",
-    [
-      "label"
-    ],
-    " så att den kör ",
-    [
-      "appVersion"
-    ],
-    " och försök sedan igen."
-  ],
   "c491de1edb2de01a": "Logga in på T3 Connect för att ansluta den här miljön.",
   "1ffd2114f5398807": "T3 Connect-sessionen är inte tillgänglig.",
   "584160a2f4e6cbc8": [
@@ -16777,8 +16424,8 @@
   "1b97c33e42a717f1": "Utkastets miljö är inte tillgänglig för att städa transkriptionen.",
   "1db011556ef33d67": "Den ursprungliga transkriptionen lades till.",
   "6efe47ed9a984825": "Det gick inte att städa transkriptionen",
-  "148bdf408bc16284": "Kommandot t3 är inte tillgängligt.",
-  "1fd1fd941607f813": "Det gick inte att läsa in statusen för kommandot t3.",
+  "0ee645c1c68daedb": "Kommandot saturn är inte tillgängligt.",
+  "88c1ec2649ea3c6c": "Det gick inte att läsa in statusen för kommandot saturn.",
   "9b0bc9933df21dd0": "Skrivbordsappens nätverksåtkomst är inte tillgänglig.",
   "cd762e21e23327b2": "Det gick inte att läsa in skrivbordsserverns exponeringsstatus.",
   "fdc822182cb2f080": "Det gick inte att läsa in skrivbordsappens annonserade slutpunkter.",
@@ -16834,22 +16481,8 @@
     ],
     ". Du kan lägga till det nu, och det fungerar där när det har installerats."
   ],
-  "aa30d8b44a042e51": [
-    "Saturn kontrollerar om ",
-    [
-      "provider"
-    ],
-    " är installerat när du har lagt till det."
-  ],
   "50a7509fbd1ffd51": "Stänga medan det läggs till?",
   "aa2eaad62af67d7b": "Det läggs ändå till när det är klart.",
-  "d9fa5c9ce5143da4": [
-    "Saturn använder namnet ",
-    [
-      "name"
-    ],
-    " för själva leverantören. Välj ett annat för det här kontot."
-  ],
   "d6e51caf0bf1df54": "Sparat",
   "964bf1f1730cb384": [
     [
@@ -16859,7 +16492,7 @@
   ],
   "32fc030f2962f0cf": "Anslut till den här servern för att söka efter versioner.",
   "14cba9a2080ebbc9": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
-  "5d381e48fec89417": "Kunde inte kontrollera den här miljöns npm-register. Kontrollera anslutningen och registerinställningarna.",
+  "357644c8ab02c9f9": "Det gick inte att kontrollera Saturns utgåvor. Kontrollera anslutningen för den här miljön.",
   "86fc7cdafcf9b958": "Anslut till en server för att söka efter versioner.",
   "b7aedb07ed89a954": "Det gick inte att avgöra om den här miljön körs på den här datorn.",
   "6f0b47519a5e3916": "Portvidarebefordring kräver skrivbordsappen.",
@@ -16917,6 +16550,28 @@
   "516ba3b741c07f77": "Ogiltig indata för terminalstart",
   "49413c094f376c9d": "Den här miljön kunde inte rapportera användning.",
   "78a3c5c5e2ef4710": "Den här anslutningen kan inte ändra trådar eller projekt.",
+  "1671312ed24d8bcc": "Behåll",
+  "25620efdabca0971": "Det gick inte att stänga körningen",
+  "c8bce863ffcd12fb": "Körningen stängd",
+  "4a1b82d33d510e95": "Kontrollerna körs. Det kan ta en stund och de fortsätter även om du stänger fönstret.",
+  "def51f0365757389": "Slutkontrollerna godkändes inte.",
+  "259e6daae4fd327a": "Slutkontrollerna godkändes.",
+  "d9b256b39ec54106": "Den här körningen är stängd.",
+  "59fab38a2c9666ee": "AgentMesh kan köra projektets bygge, tester och granskning innan körningen stängs.",
+  "1a8c80674775b291": "Markera körningen som klar",
+  "6132e439bcfbaf04": "Stäng utan kontroller",
+  "42c2baeba77affc3": "Kör kontrollerna igen",
+  "d8b9c2d6d8b417c1": "Kontrollera och stäng",
+  "18093e3320538d45": "AgentMesh-sökväg",
+  "b07056ffb9028673": "Det gick inte att söka efter agenter som fastnat",
+  "f3f5e1870b18b90d": "Sökte efter agenter som fastnat",
+  "b8ddcf77a5ed3ee9": "Öppna körningar",
+  "18a62fa3bf6c59f2": "Alla körningar",
+  "2e0ae71e0b6937b5": "Det gick inte att lista körningar",
+  "5769b508b01f34ac": "Inga körningar",
+  "f5822a00f66e487e": "Körningar visas här när en agent startar en med AgentMesh.",
+  "a8d97937c948d0f9": "Ingen körning har den här statusen.",
+  "387f90fe639f818a": "AgentMesh-vy",
   "6299380f954608f7": "Kunde inte nå den här miljön. Försök igen.",
   "697606d455431465": "Den här inloggningslänken är ofullständig",
   "f3232d0fa98c4014": "Stäng den här sidan och starta inloggningen igen från din agent.",
@@ -16955,14 +16610,14 @@
   ],
   "64a47e3d433dc74c": "Nekar…",
   "1017e5f07acb58b8": "Stäng den här sidan och starta inloggningen igen från din agent.",
-  "6bb3737f6cec520c": [
+  "21d68cb4f0d51485": [
     "Öppna Inställningar → Delning och åtkomst på en enhet som redan är ansluten till den här miljön och godkänn koden. Eller kör",
     " ",
     {
       "t": "code",
       "i": 1,
       "c": [
-        "t3 auth connect-device approve ",
+        "saturn auth connect-device approve ",
         {
           "i": 2,
           "v": "v"
@@ -17047,13 +16702,13 @@
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
   "e9f4b93c4ec30453": "Inloggningskod",
-  "e813e97237bc096b": [
+  "e3146fa638a888bb": [
     "Hämta en från Använd Saturn i en annan app (MCP), Inställningar → Delning och åtkomst eller",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "saturn auth pairing create"
     },
     " på den här datorn."
   ],
@@ -17263,6 +16918,38 @@
   "80391d61ed9e0839": "Återuppta tråd",
   "c15fea239e040477": "Öppna inmatningsfältet för att komprimera och skicka",
   "6ed1f6ebea9e3f63": "Skicka meddelande",
+  "6de69f985a5eb5dd": "Avbryt",
+  "584d80a616103d2b": "Körningen hittades inte",
+  "0c73e55b9635fc72": "AgentMesh listar inte längre den här körningen.",
+  "90aecc1a9e782234": "Det gick inte att läsa körningen",
+  "55d15da9e3f6c84f": [
+    "Meddelande till ",
+    [
+      "role"
+    ]
+  ],
+  "38f9ba0ef75954c8": "Agenten läser det under sin pågående tur.",
+  "50520fb1de686787": "Agenten arbetar inte. Ditt meddelande startar en ny tur.",
+  "239e02315a53e240": "Meddelande",
+  "3c1b66a2c683daa3": "Skicka",
+  "d9829ff416cd9e16": "Det gick inte att skicka meddelandet",
+  "1bbecf7ef7f3ce31": "Meddelandet skickat",
+  "4f4279eee2ab2bb6": "Det gick inte att avbryta agenten",
+  "1e9178dd49cb8ae5": "Det gick inte att ändra status",
+  "4f1832fb698f5427": [
+    "Ledare: ",
+    [
+      "lead"
+    ]
+  ],
+  "e4069c27c3532b77": "Kontroller körs",
+  "31267e9436f284dd": "Kontroller misslyckades",
+  "f932f388907dace5": "Kontroller godkända",
+  "bece2bbf76578f18": "Ange status",
+  "d7e0dc16918f3cfa": "Ändrar etiketten, inte agenterna",
+  "a881f20ee1d07f09": "Markera som klar",
+  "47ea959be516fd95": "Inga agenter arbetar med den här körningen.",
+  "4ad9c747ac74f6b6": "Rapport",
   "ec537f9a128255ed": "Ögonblicksbilden är inte längre tillgänglig.",
   "ea6854b703167275": "Ögonblicksbilden är inte redo att kopieras.",
   "27462e1470f4846e": "Förbereder röstinmatning",
@@ -17370,6 +17057,10 @@
     ]
   ],
   "d3b340e769135606": "Save as Skill",
+  "9e75faad7d6c173c": "Skriver en återanvändbar SKILL.md till .agents/skills så att alla agenter kan köra arbetsflödet.",
+  "9caed881c8b20a6f": "Skillnamn",
+  "02af58edead1ff39": "Veckovis driftsammanfattning",
+  "65462f3c803ab354": "Kortnamn",
   "6776c8c65bce6d94": [
     "Ny tråd i ",
     {
@@ -18689,6 +18380,7 @@
   "83573caaca81c9e4": "Fäll ihop plan",
   "ab327fb1fdb92a79": "Fäll ut plan",
   "0a9329ecdd07ae0d": "Sparar...",
+  "3a5eb0359bab8063": "Spara SKILL.md",
   "ab72d114d0d156a9": "Spara",
   "17a26127d9e6c769": "Skapa grupp",
   "b1d47cb8da547ee1": "Trådarna stannar i sina nuvarande listor.",
@@ -20026,7 +19718,6 @@
     ]
   ],
   "82bae19370780d87": "Kontrollera igen",
-  "e70e15600bd79a77": "Lägg till",
   "d75da1327d7c4b27": "Lägg till agenternas egen kopia",
   "0019e97b2f3494a0": "Slå på",
   "d9490cd0395a943f": "Stäng av",
@@ -21455,7 +21146,6 @@
   "5f22769ea6e0ca23": "Mobilklienter",
   "e3fdf96d0915cc82": "Mobila enheter som får aviseringar från dina miljöer.",
   "fe4e834cd36123fe": "Inga mobilklienter",
-  "fdbd3d3802fb31a2": "Installera Saturn på telefonen och logga in på T3 Connect för att få push-aviseringar och liveaktiviteter.",
   "de111af2fe5653a6": "Kunde inte läsa in mobilklienter",
   "789f6d23627d33da": "T3 Connect-inställningar",
   "095fd3460c161958": "Den finns inte längre på ditt T3 Connect-konto.",
@@ -21633,7 +21323,7 @@
   "c246e33dafd359cc": "Lägg till",
   "6e9c8c936d00accd": "Auktoriseringsbegäran",
   "574d77de110f6229": "Den här anslutningslänken är ofullständig",
-  "44a4ac4b96c80f53": "Länken saknar sin auktoriseringsbegäran. Kör `t3 connect` igen i terminalen och öppna den nyutskrivna URL:en.",
+  "07daada34c7b4573": "Länken saknar sin auktoriseringsbegäran. Kör `saturn connect` igen i terminalen och öppna den nyutskrivna URL:en.",
   "07f8d431b51259fc": "Auktorisering i webbläsaren",
   "4875506ed308b0d1": "Ansluter din terminal",
   "1bde34f41322fad2": "Omdirigerar för att auktorisera T3 Connect för ditt CLI…",
@@ -23145,6 +22835,7 @@
   "d37430d49c7b81e2": "Tilldelade",
   "6c153c606975ca7d": "Att ändra tilldelade kräver triageåtkomst i den här ärendehanteraren.",
   "43fd78982dfdb01f": "Beskrivning",
+  "f25a389ed5fef723": "När ska agenter använda den här skillen?",
   "5409427d66947407": "Redigera beskrivning",
   "0b1272e86761a7d9": "_Ingen beskrivning angiven._",
   "7a35b2050efbd057": [
@@ -23380,6 +23071,17 @@
   ],
   "8997cba2abc2b94f": "Bara appar du godkänner kan använda den. Du kan stänga av det i Inställningar.",
   "e0ba31a8b02bd1a8": "Aktivera",
+  "f0bfc2f4382b2a6c": "Ta bort det här utkastet?",
+  "dda0b75fc5854fda": "Ta bort",
+  "2a1adc374948a52f": "Inget väntar på dig",
+  "cbd68307832883ff": "Frågor från körningar och arbetsflöden och uppgiftsutkast från agenter visas här.",
+  "ada68ba0e84f64fe": "Fält saknas",
+  "51e9ac3763377a6b": "Fyll i namn, kortnamn, beskrivning och instruktioner.",
+  "b276a01ad989fddd": "Ingen arbetsyta vald",
+  "bba77bf6ce623d78": "Byt till globalt omfång eller öppna en tråd i ett projekt.",
+  "b4187d7bc6685787": "Det gick inte att spara skillen",
+  "77d19898230f2b24": "Det gick inte att skriva SKILL.md till disk.",
+  "fe946584c1dcdf65": "Skillen sparad",
   "92fb7ae87f357ba8": "Hantera tunnlar",
   "f035d15b725e7af5": "När appen öppnar inloggningssidan väljer du vad den får göra och godkänner med ditt T3 Connect-konto.",
   "815797a8ec35954c": [
@@ -23971,10 +23673,7 @@
     ]
   ],
   "37594e7aadec2c39": "Telefon",
-  "38b625a24c80fbda": "Saturn-appen för iPhone och Android",
-  "d555ef79e7e50037": "Kontrollera T3 Connect",
-  "13cf23e550bff7c3": "T3 Connect är på, men appen kan inte nå den här datorn.",
-  "2a87380f9cfca8b4": "Inloggad. Dela den här datorn så att appen kan nå den.",
+  "3582ffc3d3467774": "Öppna parkoppling via LAN och Tailscale",
   "cbd74fb932556cd7": "Granska kommandot och tryck sedan på Enter för att köra det.",
   "e0d076c5eb27f9e9": "Kunde inte öppna konfigurationsterminalen.",
   "3bc215a0bf819a72": "Förbereder kommando...",
@@ -24065,27 +23764,7 @@
   ],
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
-  "d61b3621a99dbb74": [
-    "Saturn samlar in pseudonyma produktanvändningsdata för att förbättra appen. Öppna Inställningar för att ändra nivån eller stänga av det. Mer information finns i",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "3ea437f214bc0c1d": "Tillbaka",
-  "b33f35083757b42c": [
-    "Se",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "integritetspolicyn"
-    },
-    "."
-  ],
   "f77d000c0710f066": "Aktivera",
   "867aad9fa51d58df": "Konfigurera alla",
   "d45aa3e45e1f98e3": [
@@ -24126,11 +23805,7 @@
     "-historik"
   ],
   "ad1b2417624151e2": "Använd Saturn på telefonen",
-  "37c66042ce1906da": "Skanna med telefonen för att skaffa appen.",
-  "1b4364ef89b07f35": "Kunde inte kontrollera T3 Connect.",
-  "7b10d40dd15938e5": "Din telefon kan nå den här datorn. Logga in i appen med samma konto.",
-  "8330812e7b81f020": "T3 Connect är på för den här datorn. Logga in i appen med samma konto.",
-  "b625d6ba3be34a56": "Logga in på T3 Connect här och sedan i appen med samma konto.",
+  "b4545dfaa717e60d": "Anslut direkt via ditt lokala nätverk (LAN) eller Tailscale HTTPS med en parkopplingslänk eller QR-kod. Inget molnkonto krävs.",
   "fc05a3512bf05489": "Kontrollerar…",
   "8ea6b18a95b11d41": [
     "Kör",
@@ -24147,7 +23822,7 @@
     "i den här terminalen."
   ],
   "9d9b9624c7bd95df": "Andra mappar",
-  "cf0f6af764c149e2": [
+  "c841ce612c1f2f46": [
     "Tillagd i ",
     {
       "i": 1,
@@ -24158,16 +23833,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "saturn"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "9789a229feaced5c": [
     "Använd ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "saturn"
     },
     " från valfri terminal. Lägger till en rad i",
     " ",
@@ -27295,7 +26970,6 @@
   "20f3cb39c1f669d7": "Kunde inte inaktivera ACP-leverantören",
   "47d6ece51d3ebbb2": "Kunde inte logga ut från ACP-agenten",
   "d625821545e3ae43": "Inbyggda sessioner",
-  "d92270ccb20ba9fd": "Återuppta agentägda konversationer som T3-trådar.",
   "e516960215bf709e": "Lägg till ett projekt innan du importerar sessioner.",
   "8b3cdd5bc557db66": "Loggar ut",
   "5271f62a8c9e39ef": "Logga ut",
@@ -27401,12 +27075,12 @@
   ],
   "92d06a062c5b5236": "Lägg till miljö",
   "57523972fdd8efe5": "Parkoppla den här datorn igen via en annan adress, till exempel dess Tailscale-namn. Den ansluter till de befintliga rutterna i stället för att lägga till en andra dator.",
-  "063bcb497a48e505": [
+  "37506505989d7f69": [
     "Skapa en parkopplingskod på ",
     [
       "environment"
     ],
-    ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."
+    ", i dess Inställningar → Delning och åtkomst eller med `saturn auth pairing create`, och ange den här."
   ],
   "b8202934a70c3f04": "Parkoppla en annan miljö med den här klienten.",
   "6376c778fad07067": "Ange en backend-värd och en parkopplingskod.",
@@ -27573,7 +27247,6 @@
   "b35256ca61016104": "Lägg till källa",
   "27b770d3402abfa2": "Avancerat",
   "2f0c483a5aea8b35": "Grafik",
-  "e1ade8e1d15f6e0d": "Nightly-grafik",
   "e37677a15b1dc4dc": "Dev-grafik",
   "83e9890e28774019": "Versionsetikett",
   "fa19d6dfe885a810": "Bekväm",
@@ -27582,10 +27255,6 @@
   "3030dbd27556b44d": "Samma som chatten",
   "6e884c1f8bd20472": "Ord",
   "355a2fee28a2a337": "Staplar",
-  "9d870d19f23c6721": "Bara inbyggda teman visar grafik, så det här temat visar versionsetiketten.",
-  "054c67007b708d88": "Bara inbyggda teman visar grafik.",
-  "ad0aa38ee9fe8b32": "Välj hur Dev- och Nightly-miljöer identifieras.",
-  "ae855c2abea26b43": "Visa Dev- eller Nightly-grafik i sidofältets sidhuvud.",
   "a995ac8a302b6845": "Färger och teman",
   "ae718f151c87307e": "Gränssnitt",
   "409e93ab18470e6c": "Justera kontrasten för färger och kantlinjer i hela gränssnittet.",
@@ -28134,18 +27803,18 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Kunde inte installera t3",
-  "53d25c6a8148e181": "Kunde inte ta bort t3",
-  "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
-  "dda730d24a4034fa": [
-    "En annan t3 i ",
+  "c7ab30e7e0615deb": "Kunde inte installera saturn",
+  "8afeb7be5b65f083": "Kunde inte ta bort saturn",
+  "2c510ca602f505df": "Kunde inte lägga till saturn i PATH",
+  "7765e3b32bbe3fb2": [
+    "En annan saturn i ",
     [
       "path"
     ],
     " körs först i en ny terminal. Ta bort den för att använda Saturns."
   ],
-  "aede42102904f333": [
-    "Kör Saturns CLI som `t3` från valfri terminal i WSL (",
+  "ef11beca1e805107": [
+    "Kör Saturns CLI som `saturn` från valfri terminal i WSL (",
     [
       "distro"
     ],
@@ -28162,7 +27831,7 @@
     ],
     ". Öppna en ny WSL-terminal för att använda den."
   ],
-  "b5de56eab5cea1d8": [
+  "bee77a0653078eb6": [
     "Installerad i WSL (",
     [
       "distro"
@@ -28171,9 +27840,9 @@
     [
       "path"
     ],
-    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `saturn`."
   ],
-  "28342dc289c8f7d3": "Kör Saturns CLI som `t3` från valfri terminal.",
+  "8e0b1057ac5db976": "Kör Saturns CLI som `saturn` från valfri terminal.",
   "497204e7b2dfae2d": [
     "Installerad i ",
     [
@@ -28199,15 +27868,15 @@
     ],
     ", som inte finns i din PATH än."
   ],
-  "06d1d1d6663b2bf2": [
+  "fba7ca526f7a52c6": [
     "Installerad i ",
     [
       "path"
     ],
-    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `saturn`."
   ],
-  "9fcba6ab75be131d": "Ta bort",
-  "5a7141d30e272792": "Installera",
+  "cde7b8eebdce4a51": "Ta bort",
+  "47abfd9455df61f2": "Installera",
   "73076e4b1abe7154": "OpenRouter-modell",
   "3dd684fce2f7fd48": "Sök transkriberingsmodeller",
   "d6a83a50104ff552": "Kunde inte spara ändringen. Kontrollera anslutningen och försök igen.",
@@ -28390,17 +28059,8 @@
     ],
     "."
   ],
-  "8ab39dcbb580141d": [
-    "Hanteras av Saturn · v",
-    [
-      "version"
-    ],
-    "."
-  ],
   "b9c862d60252ffbd": "Uppdatera Codex",
   "24e64c9fa03cebcc": "Använder det anpassade kommandot nedan.",
-  "5c41a133a076f2d5": "Saturn kan inte installera det här.",
-  "76b43259ce12e1d7": "Saturn laddar ned och hanterar Codex åt dig.",
   "222f13f4adfb81ed": [
     "Fortsätt som ",
     [
@@ -28408,7 +28068,6 @@
     ],
     " hos OpenAI."
   ],
-  "804b41d2d3ca3b23": "Koppla från Saturn i ChatGPT:s inställningar också.",
   "505101204c4bea25": "Logga in hos OpenAI med kontot du väljer här.",
   "ed66a38561f3551f": "Växla synlighet för kontots e-postadress",
   "b7dfcbdfda54b4e4": "Klicka för att visa e-postadressen",
@@ -28442,7 +28101,6 @@
   ],
   "7d2b415089bfa0a0": "Om inloggningen inte återvänder till Saturn, klistra in URL:en från den sista localhost-sidan.",
   "90f46dbf8782cfde": "Anslut",
-  "90ad13e5c4703e22": "Använd T3-skrivbordsappen för automatisk återgång",
   "2f056879bcdd3ef5": "Problem med att logga in?",
   "6bc82694ee1b3f7b": "Försök ansluta igen",
   "ee07cdc25d1562d0": "Uppdatera Codex",
@@ -28602,7 +28260,7 @@
     "."
   ],
   "366db3049be070cc": "Exponerad på alla gränssnitt.",
-  "f81210ecb91f54fd": "Endast den här datorn kan ansluta, samt dina egna enheter när T3 Connect är på.",
+  "9f6f5b0212b083a7": "Only this machine can connect. Turn on Network access or Tailscale HTTPS to pair your phone or other devices directly without an account.",
   "792ac45bbfe850bd": "Den här anslutningen kan inte visa eller ändra nätverksexponeringen.",
   "95fdc73f6ac30759": "Fjärråtkomst är redan konfigurerad. Ändra nätverksexponeringen där servern startas.",
   "a85d67300d52c648": "Bara den här datorn kan ansluta. Starta om med en värd som inte är loopback för fjärrparkoppling.",
@@ -29064,7 +28722,6 @@
     ]
   ],
   "ffdd21efa04271ce": "Processen har redan avslutats",
-  "9dc8e988e685158a": "Processen är inte en underprocess till T3-servern. Den kan redan ha avslutats.",
   "ed33043f6024489c": "Anslut en miljö för att se diagnostik.",
   "09dcfad3da6317c4": "Kontrollerar åtkomst till diagnostik…",
   "3eb589386105b027": "Aktiva processer",
@@ -29079,7 +28736,6 @@
   "d489f6ab9a0ef0cd": "Resurshistorik",
   "2f19f17367b3ab23": "Uppdatera resurshistorik",
   "cb4cf9fd738f6d4d": "CPU-tid",
-  "4721d7f4ca1f7953": "Ungefärlig aktiv CPU-tid för T3-serverns rotprocess och dess underordnade processer under det valda fönstret. Den växer bara medan de samplade processerna använder CPU, och äldre sampel försvinner när fönstret flyttas.",
   "683c45c1912cd9de": "Sampel",
   "c3b9d0afcb711282": "Processampel som servern håller i minnet. Servern samplar bara medan diagnostiken är öppen, och detta nollställs när servern startar om.",
   "6fc1033f8bf7f4ed": "Intervall",
@@ -30320,7 +29976,6 @@
   "7649181bd2173f19": "Automatisk",
   "a0027242afc82925": "Agenter skickar ingen återkoppling till T3-teamet.",
   "96f205b7747a60c2": "När du ber om det visar agenter en kort rapport om Saturn och skickar den till T3-teamet om du godkänner den.",
-  "973891de5fb220db": "Agenter rapporterar även problem med Saturn som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "9d32746c0e493ffb": "Beta",
   "305873990baf4738": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
   "36cb362e5532a52c": "Stäng av enkelt sidofält",
@@ -30338,7 +29993,6 @@
   "53d1365efb943e75": "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Logga in på T3 Connect för att använda gästlänkar.",
   "8d64869059ad6f90": "Gästlänkar",
   "1c1929d5704758d3": "Länkade miljöer",
-  "612cd1682e2c6ea7": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns T3-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
   "b43641ed4dc3539a": "Arbetsflöden",
   "1740c3938dd7faa9": "Hur många överhoppade körningar varje arbetsflöde behåller i sin historik. Äldre överhoppade körningar tas bort; körningar som gjorde något behålls alltid.",
   "a8db80235fa5f820": "Återställ antal sparade överhoppade körningar till standard",
@@ -30572,7 +30226,7 @@
     ],
     " med full åtkomst och hämtar därför parkopplingskoden. Ingen kod att klistra in."
   ],
-  "d7417ba9f3a49bf5": "Från Delning och åtkomst där, eller t3 pair",
+  "49c0f98e3d0420e0": "Från Delning och åtkomst där, eller saturn pair",
   "6cb06b0b48367329": [
     "Länka även ",
     [
@@ -30782,15 +30436,6 @@
   "0be6b2546df12f66": "Stoppa",
   "7dbd7e8943e8931f": "Öppnar mikrofonen…",
   "efa31f38b611e912": "Kunde inte spela upp inspelningen. Försök spela in igen.",
-  "5e863511e8af63b1": "iPhone och iPad",
-  "9c44d877725e13a7": "Anslut till din server från din telefon eller surfplatta.",
-  "a70037f5ab490816": [
-    "Länk till ",
-    [
-      "store"
-    ]
-  ],
-  "cdcdc54a444a3636": "Skanna med telefonens kamera.",
   "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
   "9ee6f063bf6f5ed6": "Tillåt aviseringar i webbläsarens eller systemets inställningar och välj sedan det här alternativet igen. Endast ljud är fortfarande tillgängligt.",
@@ -31168,20 +30813,6 @@
     "…"
   ],
   "c510b1a477fdfb55": "Kontrollerar hur du loggar in…",
-  "444f5d5fd21901dd": [
-    "Logga in på ",
-    [
-      "provider"
-    ],
-    " utanför Saturn."
-  ],
-  "d6823b7a5a62daea": [
-    "Om ",
-    [
-      "provider"
-    ],
-    " kräver ett konto loggar du in utanför Saturn."
-  ],
   "a4122720df3b4983": [
     "Installera ",
     [
@@ -31189,7 +30820,6 @@
     ],
     " för att logga in."
   ],
-  "660d877024608ca5": "Saturn kan inte avgöra om du är inloggad.",
   "d8845dd7a67b22d2": "Inte ansluten.",
   "2ff57f87e8109ebd": "Inloggningen hos leverantören misslyckades. Försök igen.",
   "445d87468187ff0e": "Inloggningslänken är inte en webbadress, så den öppnades inte.",
@@ -31528,7 +31158,6 @@
   "da416e6391e24b47": "Från ACP Registry, till exempel devin.",
   "fcbc7f7fe0d10ae4": "Körs i stället för registrets program.",
   "b42f06e659480a8b": "ID för en inloggningsmetod som agenten erbjuder.",
-  "2ca0359ad643384d": "Lämna tomt så startar Saturn en.",
   "6cc2a57cc714f6f8": "Bara om servern kräver ett.",
   "f32851a69a452712": "Extra argument för pi --mode rpc.",
   "2a89ab4eaa034e67": "Kräver Kiro Pro eller högre.",
@@ -31646,7 +31275,6 @@
     ]
   ],
   "aa0c68302867f8aa": "Leverantören togs bort, men dess installerade filer finns kvar",
-  "1e152e52e1854268": "Miljön stöder inte den här inställningen. Uppdatera Saturn där.",
   "07d441d36e89e44a": "Rensningen av den hanterade binärfilen misslyckades.",
   "7e711a0ac38e9d8c": "Uppdatera leverantörsstatus",
   "7588f9ca8cb7e819": "Leverantören är inte längre tillgänglig på den här enheten.",
@@ -31967,7 +31595,6 @@
   "400a0f9306c4cf67": "Renderare",
   "c087e1da0dc9378b": "Electrons hjälpprocess",
   "3cbac41eddac50a5": "Övervakare",
-  "82d18b1120d49c38": "T3-process",
   "addc78bb457301d6": "Lagringsbyte",
   "dbcb24b060cb8669": "Logiska byte",
   "002cdca641ce0cb6": "Alla I/O-byte",
@@ -32180,7 +31807,6 @@
   "cd6fd6913adfa373": "Antal",
   "4d05417a58dd4fc2": "Ingen instrumenterad I/O i applikationen har registrerats än.",
   "ca04162de1fbce83": "Uppdatera telemetriögonblicksbild",
-  "2b067fba95e3312b": "T3:s systemavtryck",
   "68adbf70a881158a": "Aktiva inbyggda räknare för servern, leverantörer, terminaler, skrivbordsprocesser och själva övervakaren.",
   "d8aa38c63052c605": "Försök starta övervakaren igen",
   "1486685f8451aff4": "Värdens tillstånd",
@@ -32200,6 +31826,8 @@
   "1f9cf5bf4b81c465": "Inbyggda räknare visar vilken process som läser eller skriver. De här räknarna på applikationsnivå identifierar kända T3-åtgärder så att processtoppar kan kopplas till specifika lagrings- och loggningsvägar.",
   "080160002915c666": "Kräv godkännande för nya enheter",
   "73dd0f86f5363431": "Enheten måste godkännas här innan den kan ansluta igen.",
+  "159f9d5adaa1f3d4": "Devices wait until someone already connected approves them.",
+  "88256054a30e24d3": "Remote tunnel access.",
   "7df42b68a7c35187": [
     "Återansluter: ",
     [
@@ -32215,8 +31843,8 @@
   "217b8df0fc8e3f8c": "Urklipps-API:t är inte tillgängligt vid kopiering av MCP-URL:en.",
   "1cd9f4b9279781b9": "Kunde inte kopiera MCP-URL:en till urklipp.",
   "874677ba5dd6e121": "MCP-URL kopierad",
-  "1c2db511899e1153": [
-    "Lägg till den i en agent, t.ex. claude mcp add --transport http t3 ",
+  "6686ea271ed097e3": [
+    "Lägg till den i en agent, t.ex. claude mcp add --transport http saturn ",
     [
       "url"
     ]
@@ -32254,12 +31882,6 @@
           " rutter"
         ]
       }
-    ]
-  ],
-  "356a351409aa54b5": [
-    "Servern ",
-    [
-      "label"
     ]
   ],
   "7c16da895b8f6c2a": "Uppdatera",
@@ -32427,8 +32049,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect är på, men andra enheter kan inte nå den här miljön.",
   "62af7bbbac72b205": "T3 Connect är på. Nåbarheten har inte kontrollerats än.",
   "fecead165d17a845": "T3 Connect är inte synkroniserat. Miljön är bara länkad för att publicera agentaktivitet, så andra enheter kan inte ansluta. Slå på T3 Connect för att reparera det.",
-  "96c9afd98d0a44c0": "Miljön togs bort från T3 Connect. Kör `t3 connect link` på värden för att länka den igen.",
-  "52139d17887f92b4": "Kör `t3 connect link` på värden och starta sedan om Saturn där.",
+  "f45391f5785b9fb6": "Miljön togs bort från T3 Connect. Kör `saturn connect link` på värden för att länka den igen.",
+  "aa03807bfc1769f2": "Kör `saturn connect link` på värden och starta sedan om Saturn där.",
   "6e2e0ba1e1976ebf": "Logga in för att skicka aktivitet till mobilaviseringar och liveaktiviteter.",
   "ca17332d83eb1bd3": "Skicka aktivitet till mobilaviseringar och liveaktiviteter utan T3 Connect.",
   "d7034d415686736e": "Publicera agentaktivitet till mobilklienter",
@@ -32578,6 +32200,26 @@
   "916cac37cfe13e64": "Det går inte att ångra.",
   "b0526919863fa87e": "Kunde inte uppdatera den schemalagda uppgiften",
   "93efe2d31392f93f": "Pausad",
+  "f00059cf273f525c": "Väntar på kvot",
+  "5664e5b41918f53b": "Under granskning",
+  "b18e3e588eda37c4": "Godkänd",
+  "82cad9db6b9394db": "AgentMesh-körning",
+  "e200c72d3878fcfe": "Utkast till schemalagd uppgift",
+  "94f0bbbc2972e28b": "Det gick inte att läsa in godkännanden",
+  "79bf4e28e482f3ab": "Det gick inte att hantera godkännandet",
+  "9a726dafca1759f6": "Svara",
+  "e57403cf31560e7d": "Ditt svar",
+  "1b8cdaee0a049970": [
+    "Svara ”",
+    [
+      "choice"
+    ],
+    "”"
+  ],
+  "7828e75710f16d8d": "Motivering (valfritt)",
+  "e72fde0355deef79": "Skicka svar",
+  "de84e8a5e18fd40f": "Visa kontroller",
+  "bb53c53d1ef3df5f": "Avbryta den här körningen?",
   "1c4e8f979f5fe1f0": "Lyssnar",
   "9eef6c4b1c023fee": [
     "Aktivera ",
@@ -32645,6 +32287,9 @@
   "245d7f75e82193d6": "Varje körning fortsätter den här konversationen, i dess arbetsyta och med dess aktuella modell.",
   "a75a0689bcb3fae9": "Varje körning startar en ny session i den här tråden, utan kontext från tidigare körningar.",
   "1a1bbef01a4c2aaf": "Mål",
+  "7a1feb785caa4478": "Arbetsyta (.agents/skills)",
+  "0aad3431c3bd023c": "Globalt (~/.agents/skills)",
+  "b0f6dab9b7f853cb": "Instruktioner i SKILL.md",
   "5c4e7c23312b0d86": "Måltråd",
   "8b479a8cc85ec5d8": "Sök trådar",
   "93b04434101c9bf1": "Sök bland alla trådar...",
@@ -33175,7 +32820,6 @@
   "62510e88066336b3": "Återställ språk till standard",
   "3f671ca6449aa067": "Återställ tidsformat till standard",
   "f2450e56e5c042ec": "Format för tidsstämplar",
-  "63d8ab81051a8bf2": "Integritet och telemetri",
   "76fe26bbd888a7eb": [
     [
       "modifierLabel"
@@ -34391,7 +34035,6 @@
     ],
     " på alla datorer"
   ],
-  "a075d846d0c9faef": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda T3-hemmappen.",
   "d8db23c37e3b4683": "Återställ plats för worktrees till standard",
   "06488e13efb35ebc": "Plats för worktrees",
   "95e2dbc011342486": [
@@ -34763,6 +34406,11 @@
     ]
   ],
   "3d7bbc303ccd2dd1": "Fler åtgärder",
+  "a7496f0f1ac62a81": "Sök efter agenter som fastnat",
+  "680f602a2d33de2a": "Inställningar för Second Brain",
+  "a67a3939f32036aa": "Filtrera körningar efter status",
+  "7e0dabfa8974c86e": "Välj en körning",
+  "cbbb07af5532101d": "Dess agenter och rapport visas här.",
   "5fc756f8de16e0cc": [
     [
       "provider"
@@ -35624,13 +35272,9 @@
   "eec7e1b8549e1395": "Redan i Saturn.",
   "bc496be7fb02cd52": "Använder SSE, som Saturn inte stöder.",
   "62f675cebd956a18": "Avstängd",
-  "e2ee6e4a9f2bcaaa": "Avstängd i inställningarna. Saturn har kvar inloggningen.",
   "0462bb0803bc46c8": "Lokal",
-  "cc1a9b02fe13c9a9": "Körs på den här datorn. Saturn har kvar inloggningen.",
   "4fb23f60717d69d3": "Okrypterad HTTP",
-  "507dc2d8e54de112": "Okrypterad HTTP till en annan dator; Saturn skickar ingen inloggning dit. Saturn har kvar inloggningen.",
   "500ee9f256ddaf2f": "Certifikatet är inte betrott",
-  "75bda118b81be0be": "Saturn kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om Saturn-servern.",
   "eb18941d08cbd941": "Nåddes inte",
   "56f2dbd498ad43c7": "Kunde inte nå den för att kontrollera inloggning.",
   "6e26e63dc5feafca": "Använder HTTP-headers",
@@ -35640,7 +35284,6 @@
   "9eac33b5dfe37339": "Behöver ingen inloggning. Alla agenter får den.",
   "c81395b5770debd2": "Behöver ingen inloggning. Alla agenter i det här projektet får den.",
   "ad480c858a398334": "Körs på den här datorn.",
-  "9707bea3eb79cb1a": "Okrypterad HTTP till en annan dator; Saturn skickar ingen inloggning dit.",
   "87f474254f5564fe": "Avstängd i inställningarna.",
   "d7bf7c4fdd617190": "Kontrollerar dina MCP-servrar …",
   "0b5843cf39b250c2": "Kunde inte kontrollera dina MCP-servrar",
@@ -35689,13 +35332,6 @@
     [
       "title"
     ]
-  ],
-  "f185179de4cad4e1": [
-    "Kunde inte hitta den senaste versionen av ",
-    [
-      "label"
-    ],
-    " i miljöns npm-register."
   ],
   "6809d46f90948c8f": "Kontrollerar versioner…",
   "9009d3dd5fa62bb6": [
@@ -36429,6 +36065,44 @@
   "a13bf104e9658b64": "Anslut de valda utcheckningarna, eller uppdatera deras miljöer, för att återställa åsidosättningen.",
   "ccbf9b85953438d9": "Anslut miljöerna för att återställa åsidosättningarna.",
   "56f4343c0ad2011e": "Den här inställningen finns inte längre i den Saturn-version som den här miljön kör.",
+  "b09c78eb82f783fc": "Det gick inte att uppdatera Second Brain-mappen",
+  "0945cffea26a2671": "Kontrollera att sökvägen är giltig och åtkomlig på värden.",
+  "73cafac0ec812d8a": "Second Brain-mappen uppdaterad",
+  "9ce604a86d382886": "Synkroniseringen av Second Brain misslyckades",
+  "8cb34d83b2b3d9c5": "Det gick inte att köra agentmesh brain sync.",
+  "0f73c38031f065c8": "Second Brain synkroniserad",
+  "af3bdf04d800fefe": "Synkroniseringen slutfördes med varningar",
+  "f831277d7a4d0af1": "Synkroniseringskontrollen är klar.",
+  "1764d3eca6e5a56b": "Second Brain",
+  "69451f6bab867bd0": "Konfigurera den delade Second Brain-mappen och följ Git-synkstatusen.",
+  "fd48da4943b8752d": "Second Brain-mapp",
+  "2d8c8340d0fd4875": "Anslut till en primär miljö för att konfigurera ditt Second Brain-valv.",
+  "eaeae02dc3261c5c": "Läser in Second Brain-konfigurationen...",
+  "4a0dbffb94de2416": "Second Brain är inte tillgänglig",
+  "9a9ea67b641da227": "agentmesh-CLI på värden svarade inte.",
+  "5c9489d73e0954b5": "Valvmapp",
+  "8e0033e2b2d034c3": "Lokal mapp för Second Brains delade anteckningar, beslut och minne.",
+  "9fcacda1142d5dba": "t.ex. C:\\Users\\du\\SecondBrain eller ~/second-brain",
+  "359bd24af2303428": "Sökväg till Second Brain-mappen",
+  "a6ebf50689187273": "Git-synkstatus",
+  "bf842e095d476548": "Git-synk är aktiverad för det här valvet.",
+  "a2a9b20b10fe0e4d": "Git-synk är inte konfigurerad för det här valvet.",
+  "6b3fe7583b5173a7": "Git-synk på",
+  "cc318ae4a40cab5f": "Git-synk av",
+  "11f861b45b2b3866": [
+    "Köade skrivningar: ",
+    [
+      "count"
+    ]
+  ],
+  "1deec7b29b6ffa12": [
+    "Konflikter: ",
+    [
+      "count"
+    ]
+  ],
+  "d16d493755f989e5": "Konflikter: 0",
+  "a093297f47342f14": "Synka nu",
   "bb07d11abf370eed": "Detaljer om bakgrundspolicy",
   "0a8e9faa011e7f80": [
     "Återställ ",
@@ -36542,7 +36216,7 @@
   "87826b0c9c56666e": "dölj verktygsanrop kommandon redigeringar sökningar arbetslogg aktivitet tyst chatt zen bara slutliga svar",
   "c5fe746ec731243f": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "6a6e92b79568d715": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren fönstertitel fliktitel alt tab aktivitetsfält trådstatus ordning arbetar godkännande",
-  "88a0f175a2ee5030": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
+  "cfefceec29616516": "beta dela gäst bjud in länk kollega titta saturn connect tunnel",
   "7e11663d5385e332": "Delade trådar",
   "7281db75fc850ed0": "gästlänk sluta dela återkalla avsluta åtkomst",
   "250a9fc4b7e8bbda": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
@@ -36580,8 +36254,8 @@
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
   "0aa70bdc67e51816": "avisering ljud tyst slutförd klar godkännande indata fel",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
+  "39b766935165f800": "second brain valv katalog mapp sökväg git synk status köade skrivningar konflikter",
   "6cb68f069d92ec24": "Telemetri",
-  "5d54f2709400fd46": "integritet analys användningsdata spårning välja bort diagnostik kraschrapporter av minimal fullständig",
   "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
   "91e5a5c66217e7d0": "utdata token stycke buffrad vänta omgång äldre",
@@ -36614,15 +36288,12 @@
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
   "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
   "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
-  "57e546f4a6e5972e": "Kommandot t3",
+  "dc56fb503148bc38": "Kommandot saturn",
   "53950e7deed2d40e": "cli terminal skal sökväg installera kommandorad",
-  "91b2507cf21becbe": "Mobilapp",
-  "9fd00997254ee3c0": "telefon surfplatta iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
   "c3bdc69d53bbc007": "Integritetspolicy",
-  "0c46d104588a93ed": "telemetri analys användningsdata spårning juridiskt avböj",
-  "4a235d1b7925d25e": "OTel OTLP telemetri export slutpunkter loggar spår mätvärden Grafana",
+  "45da342cdc26b192": "privacy policy legal",
   "ed563ada609c0b4a": "loggar spår processer resurshistorik fel spans cpu minne",
   "6d39b0ef101b8992": "rapport bugg problem t3 team skicka återkoppling agenter verktyg automatiskt när jag ber om det",
   "5201b8c26ff58c79": "kortkommandon snabbtangenter kommandon tangentbindningar json",
@@ -36687,15 +36358,15 @@
   "8e35418e7d8df684": "hanterad tunnel moln andra enheter fjärr tunnlar gräns t3 chat",
   "cbd886a9eb4918dc": "MCP-URL",
   "7d0153532b939385": "externa agenter chatgpt claude codex molnbaserad bot oauth server adress kopiera",
-  "837fdf5088c8882a": "t3 connect enheter godkänn neka lita på återkalla parkopplingskod säkerhet konto",
+  "fab355bb304089c7": "saturn connect enheter godkänn neka lita på återkalla parkopplingskod säkerhet konto",
   "8ff171e5aaff7018": "Håll kvar webhooks i offlineläge",
-  "60669bf712200346": "webhook automatiseringar offline kö brevlåda t3 connect",
+  "a7de4c43eeea1cc2": "webhook automatiseringar offline kö brevlåda saturn connect",
   "2871d7ead7da3488": "mobil pushaviseringar liveaktiviteter live activities moln tunnel",
   "918229b38ab2c831": "Förhandsgranskningstunnel",
   "f3ad6fb1c4a347e5": "localhost loopback portvidarebefordran öppna på den här enheten webbläsarflikar strömma säkerhet port forwarding",
   "c9830652a255727f": "anslutningar server backend lokal fjärråtkomst administrativa behörigheter omfång parkopplingslänkar qr-kod auktoriserade klienter sessioner återkalla slutpunkt",
   "7a08bf5ecf7df3eb": "länka peer annan dator vps agenter arbetar där överlämning parkopplingskod",
-  "e20f0878193be8ee": "lägg till parkoppla backend värd kod ssh-konfiguration agent tunnel sparad t3 connect",
+  "1ad8dde256804600": "lägg till parkoppla backend värd kod ssh-konfiguration agent tunnel sparad saturn connect",
   "4bfcc5874edbfbc4": "Lastbalansering",
   "71d313d6073a3f20": "automatisk dator miljö resurser cpu minne kapacitet preferens vikt delade projekt",
   "27c0cd860622936f": "Delning av pull requests",
@@ -36784,6 +36455,13 @@
       "label"
     ],
     " nu. Detta sparar bara spåret."
+  ],
+  "8cafefdbbf898712": [
+    "Det gick inte att hitta den senaste utgåvan ",
+    [
+      "label"
+    ],
+    "."
   ],
   "1591611d81463719": "Den här anslutningen kan inte testa enhetsvärdar.",
   "abf442f5d96ccc55": "Kunde inte spara projektåtgärder",
@@ -36929,12 +36607,6 @@
   ],
   "cc68f10e6c5a1150": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "86bfd4007360f1b2": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
-  "54088d2b7b56b87b": [
-    [
-      "free"
-    ],
-    " kvar där Saturn sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
-  ],
   "a2ef71d438eccb33": "Vissa uppgifter väntar på en ledig processor.",
   "17fa2f20e4ca5c3f": "Vissa uppgifter väntar på att läsning eller skrivning till disken ska bli klar.",
   "3bcac46e6636e88c": [
@@ -38684,6 +38356,7 @@
   "faddd2cd3785f761": "Inget väntar på dig.",
   "42db5ac20ca78625": "Ingen fråga matchar filtret.",
   "9df234c85ea4dd13": "Körningar",
+  "688fefe633059e3b": "Godkännanden",
   "cf89c8609f7d9be1": "Frågor",
   "ddb4eff81475fcdd": "Stängd någon annanstans",
   "53df0600313b6fc3": [
@@ -38945,6 +38618,7 @@
   "381cb077d77f652c": "Avbruten",
   "44d2da5f43eb82da": "Tillbaka till listan över körningar",
   "653d4c0672c71cf7": "Avbryt körningen",
+  "f574e91662aef3a8": "Avvisa",
   "d7d74ac6a9f96f6a": "Stoppa",
   "3ef72248aecef948": [
     "tog ",
@@ -39200,6 +38874,11 @@
   "5a91caa9e89d9378": "Definitioner",
   "97c2f81dfd3f97c7": "Arbetsflöden är avstängda",
   "6b3d4937bd201f1a": "Ingen miljö ansluten",
+  "b2a3994a69e1d57c": "Anslut en miljö för att se dess AgentMesh-körningar.",
+  "0c6b78241625d1fd": "Markera som pågående",
+  "9847a5d67d615ab5": "Markera att den väntar på dig",
+  "a84b6dfe04066448": "Markera som väntar på kvot",
+  "07e750d2c41226a3": "Markera som pausad",
   "1f4cbbe2dbf718ea": "Anslut en miljö för att se dess arbetsflödeskörningar.",
   "2d6107cb78382d08": "Arbetsflöden",
   "16f7df687349b399": "Definitioner",
@@ -40770,21 +40449,7 @@
     ],
     " har återkallats"
   ],
-  "2c0262f6931c8c4d": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " tog inte emot den här enhetens inloggning"
-  ],
   "96b19540d3b0d48b": "T3 Connect avvisade den här enhetens inloggningsbevis",
-  "133b5b6c6db541b9": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " avvisade den här enhetens inloggningsbevis"
-  ],
   "99764ff16fb386f2": [
     "Den här enheten har inte behörighet att komma åt ",
     [
@@ -40867,13 +40532,6 @@
       "host"
     ],
     " som ger de behörigheter som behövs."
-  ],
-  "a424fe10a4cfed9d": [
-    "Saturn på ",
-    [
-      "host"
-    ],
-    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
   ],
   "57b997ea239b01eb": "Miljön tog inte emot några autentiseringsuppgifter för den här begäran.",
   "4e35f20768655e8d": "Miljösessionen har gått ut.",
@@ -41159,7 +40817,6 @@
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
   "a00650204a67f954": "Bara en adress som T3 Connect hittat kan parkopplas direkt.",
   "3706b4712aa54731": "Anslut till den här miljön innan du parkopplar direkt.",
-  "19ec7f443ee94399": "Uppdatera Saturn i den här miljön för att parkoppla direkt.",
   "2f27f3ecb9bf8c15": [
     "Miljön kunde inte utfärda en parkopplingskod: ",
     [
@@ -41400,13 +41057,6 @@
     ],
     "."
   ],
-  "308d0f4d21435be5": [
-    [
-      "target"
-    ],
-    " är inte online i Saturn."
-  ],
-  "8b02d3cdb4d6ac64": "Starta Saturn där och återanslut sedan för att länka utan parkopplingskod.",
   "fa895ba7c209a3e5": [
     "Din session på ",
     {
@@ -41609,64 +41259,6 @@
         "inProgress": "Skriver T3-feedback",
         "other": "Skriver T3-feedback",
         "stopped": "Slutade skriva T3-feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Sökte bland T3-verktyg ",
-          [
-            "count"
-          ],
-          " gång"
-        ],
-        "other": [
-          "Sökte bland T3-verktyg ",
-          [
-            "count"
-          ],
-          " gånger"
-        ]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Försökte söka bland T3-verktyg ",
-          [
-            "count"
-          ],
-          " gång"
-        ],
-        "other": [
-          "Försökte söka bland T3-verktyg ",
-          [
-            "count"
-          ],
-          " gånger"
-        ]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Sökte bland T3-verktyg",
-        "declined": "Avböjde att söka bland T3-verktyg",
-        "failed": "Kunde inte söka bland T3-verktyg",
-        "inProgress": "Söker bland T3-verktyg",
-        "other": "Söker bland T3-verktyg",
-        "stopped": "Slutade söka bland T3-verktyg"
       }
     ]
   ],
@@ -41938,7 +41530,6 @@
   "d474542c17ada902": "Lägg till åsidosättning",
   "76d971e4bb0bb02c": "T3 Connect-inloggningen lästes inte in.",
   "55253b2649fa3c7a": "Den här enhetens T3 Connect-inloggning lästes inte in",
-  "c2ab471c74abf17c": "Läs in igen eller starta om Saturn på den här enheten.",
   "9e2a4250338e7b0b": "Om den fortfarande inte läses in loggar du in på T3 Connect igen under Inställningar.",
   "b32762d16cdfa7a3": "T3 Connect-inloggningen lästes inte in",
   "1ac67990326d3510": [
@@ -42665,14 +42256,10 @@
   "5f6b022c19233280": "Agenten kunde inte laddas ned. Försök igen.",
   "0513507264b264c3": "Kräv godkännande",
   "14ed820c14822664": "Nya enheter väntar",
-  "37f8524dd30c3934": "Enheter som loggar in på ditt T3 Connect-konto väntar tills någon som redan är ansluten godkänner dem.",
-  "84c5b67dab5b9144": "Gör miljöer tillgängliga för dina andra enheter via T3 Connect.",
   "aa2bb35cec64b218": "Låter andra enheter öppna en miljös lokala servrar. Av: webbläsarflikar strömmas från den i stället.",
-  "c445f8b9be0a7fe0": "Skickar aktivitet till mobilnotiser och liveaktiviteter. Fungerar utan T3 Connect.",
+  "9cd6513c8759742b": "Sends activity to mobile notifications and Live Activities over direct LAN or Tailscale connections.",
   "09f5d96f9361bdd8": "Behåller webhook-anrop i upp till 24 timmar medan en miljö är offline och levererar dem sedan.",
   "3b9afc126e12469b": "En ändring gäller alla anslutna miljöer som tillåter den.",
-  "0a570a74e01a6da5": "Tunneln fungerar inte",
-  "19bceaa4b0a695ee": "Kunde inte kontrollera T3 Connect",
   "78901263cee625c0": "Dina behörigheter",
   "1937be30afd0bde8": "Vad den här klienten får göra i varje miljö.",
   "bea57df90163628b": "Öppna lokala servrar annanstans",
@@ -42715,5 +42302,519 @@
       "machines"
     ],
     "."
-  ]
+  ],
+  "bb006dd436ec3183": [
+    [
+      "organization"
+    ],
+    " hanterar uppdateringar av Saturn."
+  ],
+  "30095e936babb65a": [
+    [
+      "organization"
+    ],
+    " hanterar uppdateringar av Saturn. Bara stabila versioner kan installeras."
+  ],
+  "904404ad3fad08bc": [
+    "Förbered kontexten medan agenten arbetar med ",
+    [
+      "providers"
+    ],
+    ". För ",
+    [
+      "openCode"
+    ],
+    " börjar ändringarna gälla nästa gång Saturn startar servern. I Codex-tester minskade pauserna från 7–8 sekunder till cirka 20 ms. Codex kräver fjärrkomprimering v2 och tillämpar ändringar nästa tur."
+  ],
+  "3f300f041389ce91": "Ge Saturn Full skivåtkomst i Systeminställningar → Integritet och säkerhet och försök sedan igen.",
+  "736a46d7ca016a1d": "De finns i agenternas egna konfigurationer, som Saturn aldrig ändrar.",
+  "ae839f8b8ea88dd0": "Agenter i Saturn slutar läsa in den här servern. Den ursprungliga konfigurationen finns kvar. Du kan aktivera servern igen under Hittade i dina agenter.",
+  "0c91904fccc790d7": "Saturn loggar ut dig om ingen annan konfiguration använder inloggningen.",
+  "68b954bd44cc446d": [
+    "Den här klienten kräver en nyare server. Uppdatera Saturn på ",
+    [
+      "host"
+    ],
+    " för att ansluta."
+  ],
+  "755acd7a996f0ce6": [
+    [
+      "host"
+    ],
+    " kör en äldre Saturn"
+  ],
+  "bb9b8c863de78314": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " returnerade ett fel"
+  ],
+  "2a7c8f42c23144db": [
+    "Tunneln fungerar, men Saturn på ",
+    [
+      "host"
+    ],
+    " svarade inte"
+  ],
+  "0e084c994949779e": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " skickade ett oväntat svar"
+  ],
+  "0e32fe7e224d2ce5": "Anslut den här enheten till internet. Saturn återansluter av sig själv.",
+  "18a0299389db3f90": "Vänta en stund. Saturn försöker igen av sig själv.",
+  "5f240cfbc25f0ab6": "Om den fortsätter att vänta, läs in igen eller starta om Saturn på den här enheten.",
+  "9af0df54a06d46ca": "Läs in igen eller starta om Saturn på den här enheten.",
+  "b2c050f52a7f06d0": [
+    "Uppdatera Saturn på ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "1ff315b270e96c6f": "Vänta en minut. Saturn försöker igen av sig själv.",
+  "9f8c18ac0ef4eca1": "Vänta några minuter. Saturn försöker igen av sig själv.",
+  "2e5ece0452b39eb9": [
+    "Försök igen. Om det fortsätter att misslyckas, starta om Saturn på ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "60efd7206b082824": [
+    "Om det inte hjälper, kopiera diagnostiken och sök efter spårnings-ID:t i Saturns logg på ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "6322b50179b742ed": [
+    "Se till att ",
+    [
+      "host"
+    ],
+    " är vaken och att Saturn körs på den."
+  ],
+  "c2ef048c27c4da26": [
+    "Öppna eller starta om Saturn på ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "6af1e01f3875dece": "Starta om Saturn på den här enheten.",
+  "d220f61ca4ef9af7": [
+    "Se till att Saturn körs på ",
+    [
+      "host"
+    ],
+    "."
+  ],
+  "0afe7bf927343554": [
+    "Saturn på ",
+    [
+      "host"
+    ]
+  ],
+  "739b1082126bfb44": [
+    "Den här adressen kör nu en annan Saturn-installation (",
+    [
+      "actual"
+    ],
+    ", inte ",
+    [
+      "expected"
+    ],
+    "). Ta bort anslutningen och lägg till den igen."
+  ],
+  "6933f0ca82108506": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " var för upptagen för att svara."
+  ],
+  "4079f0c8f4184d85": [
+    "Uppdatera Saturn på ",
+    [
+      "host"
+    ],
+    " manuellt; det kan inte uppdatera sig självt."
+  ],
+  "6629eab9b7a2eba9": [
+    [
+      "host"
+    ],
+    " kom inte tillbaka med en kompatibel version av Saturn."
+  ],
+  "ab1ce5eef7dc2357": "Har varit offline ett tag, så dess T3 Connect-tunnel togs bort. Starta Saturn på den datorn och uppdatera till den senaste versionen för att återansluta.",
+  "c6c0a28e60e7ec9e": "Den här miljöns Saturn-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
+  "5c1850da09dcd42c": "De trådarna och eventuella arkiverade trådar tas bort från Saturn. Leverantörssessioner behålls.",
+  "500cde039d623164": "Eventuella arkiverade trådar tas bort från Saturn. Leverantörssessioner behålls.",
+  "6357cad67e26cb7d": "Saturn-verktyg",
+  "95a9ba0349a1cb48": "Full åtkomst hoppar över godkännanden, men agenten stannar ändå för några egna säkerhetskontroller som ingen inställning kan hoppa över, till exempel en radering vars sökväg den inte kan verifiera. Saturn kan inte stänga av dem, så kontrollera begäran och godkänn den om den är vad du väntar dig.",
+  "9ec3483aa699ce9e": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skapade Saturn-trådar",
+        "declined": "Avböjde att skapa Saturn-trådar",
+        "failed": "Kunde inte skapa Saturn-trådar",
+        "inProgress": "Skapar Saturn-trådar",
+        "other": "Skapar Saturn-trådar",
+        "stopped": "Slutade skapa Saturn-trådar"
+      }
+    ]
+  ],
+  "6ed6beec4a088676": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Startade en Saturn-tråd",
+        "declined": "Avböjde att starta en Saturn-tråd",
+        "failed": "Kunde inte starta en Saturn-tråd",
+        "inProgress": "Startar en Saturn-tråd",
+        "other": "Startar en Saturn-tråd",
+        "stopped": "Slutade starta en Saturn-tråd"
+      }
+    ]
+  ],
+  "0cdaec9b24528b07": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listade Saturn-trådar",
+        "declined": "Avböjde att lista Saturn-trådar",
+        "failed": "Kunde inte lista Saturn-trådar",
+        "inProgress": "Listar Saturn-trådar",
+        "other": "Listar Saturn-trådar",
+        "stopped": "Slutade lista Saturn-trådar"
+      }
+    ]
+  ],
+  "24ab401cf4e14d62": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Läste en Saturn-tråd",
+        "declined": "Avböjde att läsa en Saturn-tråd",
+        "failed": "Kunde inte läsa en Saturn-tråd",
+        "inProgress": "Läser en Saturn-tråd",
+        "other": "Läser en Saturn-tråd",
+        "stopped": "Slutade läsa en Saturn-tråd"
+      }
+    ]
+  ],
+  "01c5c8223b1b968a": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skickade till en Saturn-tråd",
+        "declined": "Avböjde att skicka till en Saturn-tråd",
+        "failed": "Kunde inte skicka till en Saturn-tråd",
+        "inProgress": "Skickar till en Saturn-tråd",
+        "other": "Skickar till en Saturn-tråd",
+        "stopped": "Slutade skicka till en Saturn-tråd"
+      }
+    ]
+  ],
+  "72f7fe3e96b1589c": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Väntade på en Saturn-tråd",
+        "declined": "Avböjde att vänta på en Saturn-tråd",
+        "failed": "Kunde inte vänta på en Saturn-tråd",
+        "inProgress": "Väntar på en Saturn-tråd",
+        "other": "Väntar på en Saturn-tråd",
+        "stopped": "Slutade vänta på en Saturn-tråd"
+      }
+    ]
+  ],
+  "09e0c71f7074a56f": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Begärde avbrott av en Saturn-tråd",
+        "declined": "Avböjde att avbryta en Saturn-tråd",
+        "failed": "Kunde inte avbryta en Saturn-tråd",
+        "inProgress": "Avbryter en Saturn-tråd",
+        "other": "Avbryter en Saturn-tråd",
+        "stopped": "Slutade försöka avbryta en Saturn-tråd"
+      }
+    ]
+  ],
+  "879ff07bd22b1016": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Uppdaterade Saturn-trådens metadata",
+        "declined": "Avböjde att uppdatera Saturn-trådens metadata",
+        "failed": "Kunde inte uppdatera Saturn-trådens metadata",
+        "inProgress": "Uppdaterar Saturn-trådens metadata",
+        "other": "Uppdaterar Saturn-trådens metadata",
+        "stopped": "Slutade uppdatera Saturn-trådens metadata"
+      }
+    ]
+  ],
+  "ed9168cd40d6c733": [
+    "Den här prompten är längre än ",
+    [
+      "maxLength"
+    ],
+    " tecken, så Saturn öppnade den inte."
+  ],
+  "e6a39324594bd8d9": "Den här prompten innehöll bara dolda tecken, så den kan vara skadlig. Saturn öppnade den inte.",
+  "d1a8a71c9f6b02ca": "Den här länken pekar på en pull request som Saturn inte kan läsa.",
+  "474c804641d8c4e4": "Den här länken pekar på ett repo som Saturn inte kan läsa.",
+  "882585151029ed51": "Skapa Saturn-trådar",
+  "39695f178b2192e4": "Starta en Saturn-tråd",
+  "87fd96729fe16b69": "Lista Saturn-trådar",
+  "e4d279c8588c48f8": "Läs en Saturn-tråd",
+  "b1cd9a8b8f3b76ce": "Skicka till en Saturn-tråd",
+  "08b46af62118f4a3": "Vänta på en Saturn-tråd",
+  "6ae78b7a86beae38": "Avbryt en Saturn-tråd",
+  "321ae96364ae8590": "Uppdatera Saturn-trådens metadata",
+  "8ddcab97722e9f78": [
+    "Installera Saturn på den datorn från",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "sidan med utgåvor"
+    },
+    " och kör sedan:"
+  ],
+  "33e9fcd6d46ff578": [
+    "Saturn lägger till kommandot ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "saturn"
+    },
+    ". Om det inte hittas lägger du till det i Saturns inställningar."
+  ],
+  "f0ea545a5c6f24ba": [
+    [
+      "label"
+    ],
+    " kör Saturn ",
+    [
+      "serverVersion"
+    ],
+    ", men den här skrivbordsappen är ",
+    [
+      "appVersion"
+    ],
+    ", och servern kunde inte ta emot parkopplingen. Starta om Saturn-servern på ",
+    [
+      "label"
+    ],
+    " så att den kör ",
+    [
+      "appVersion"
+    ],
+    " och försök sedan igen."
+  ],
+  "5bc5795a4fd77f5d": [
+    "Saturn kontrollerar om ",
+    [
+      "provider"
+    ],
+    " är installerat när du har lagt till det."
+  ],
+  "3aa416bcc114e48d": "Lägg till",
+  "ccf167439f511aee": "Agenterna slutar få den från Saturn.",
+  "45b0ac0a376519ee": "Telefoner som är inloggade i T3 Connect visas här och får pushnotiser och liveaktiviteter.",
+  "ff156d19323d7cb2": "Återuppta agentägda konversationer som Saturn-trådar.",
+  "a86ecdf2e3527f4d": "Natthimmel",
+  "662e57cbea76b8ea": "Bara inbyggda teman visar bilder, så det här temat visar versionsetiketten i stället.",
+  "dc7588f978837939": "Välj bilden i sidofältets sidhuvud och på skickaknappen.",
+  "40da9392ab68b10b": "Saturn laddar ned och hanterar Codex åt dig.",
+  "242bcd1e2b3b5e99": [
+    "Hanteras av Saturn · v",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "7bca126cf366ef24": "Saturn kan inte installera det här.",
+  "5d34e0f6f195d860": "Koppla från Saturn i ChatGPT:s inställningar också.",
+  "4aa374bc50e52cad": "Använd Saturn-skrivbordsappen för automatisk återgång",
+  "5d7eb090806501b4": "Processen är inte en underprocess till Saturn-servern. Den kan redan ha avslutats.",
+  "2f2e6500bd02d94e": "Ungefärlig aktiv CPU-tid för Saturn-serverns rotprocess och dess underordnade processer under det valda fönstret. Den växer bara medan de samplade processerna använder CPU, och äldre sampel försvinner när fönstret flyttas.",
+  "42fa7769c4c6c6b6": "Agenter rapporterar även problem med Saturn som de själva stöter på, till exempel ett Saturn-verktyg som misslyckats.",
+  "702314974997997f": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns Saturn-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
+  "2de02373fbfc1733": [
+    "Logga in på ",
+    [
+      "provider"
+    ],
+    " utanför Saturn."
+  ],
+  "c04bdd158d783413": [
+    "Om ",
+    [
+      "provider"
+    ],
+    " kräver ett konto loggar du in utanför Saturn."
+  ],
+  "7db97de8925ea1b6": "Saturn kan inte avgöra om du är inloggad.",
+  "7742df7dff7c76ce": "Lämna tomt så startar Saturn en.",
+  "9cb5b921fd870932": "Saturn-process",
+  "2a428522de311751": "Saturn:s systemavtryck",
+  "ee23e1172410c976": [
+    "Servern ",
+    [
+      "label"
+    ]
+  ],
+  "24426973407963d4": [
+    "Saturn använder namnet ",
+    [
+      "name"
+    ],
+    " för själva leverantören. Välj ett annat för det här kontot."
+  ],
+  "cf5387bca1a44bd8": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda Saturn-hemmappen.",
+  "72a89aeabba4145a": "Avstängd i inställningarna. Saturn har kvar inloggningen.",
+  "4f4c6d9acfaa9305": "Körs på den här datorn. Saturn har kvar inloggningen.",
+  "773907a43f77e8bb": "Okrypterad HTTP till en annan dator; Saturn skickar ingen inloggning dit. Saturn har kvar inloggningen.",
+  "6232aff8cbfc0c7b": "Saturn kunde inte verifiera MCP-serverns TLS-certifikat när inloggningsalternativen kontrollerades. Om du använder en privat certifikatutfärdare anger du sökvägen till dess PEM-fil i NODE_EXTRA_CA_CERTS och startar om Saturn-servern.",
+  "bbe2e7db305c6aac": "Okrypterad HTTP till en annan dator; Saturn skickar ingen inloggning dit.",
+  "70f808d72df1486d": [
+    [
+      "free"
+    ],
+    " kvar där Saturn sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver."
+  ],
+  "c4e8dd93bd857e9f": "macOS kan räkna in lokala agenter och deras verktyg i minnesanvändningen för Saturn.",
+  "0d25be68570bf9e5": [
+    "Lokala agenter och deras verktyg använder cirka ",
+    [
+      "usage"
+    ],
+    ". macOS kan räkna in detta i minnesanvändningen för Saturn."
+  ],
+  "1b3b44b0d7fb2890": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " tog inte emot den här enhetens inloggning"
+  ],
+  "41c273716c063b14": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " avvisade den här enhetens inloggningsbevis"
+  ],
+  "ddb4650b185e87a2": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " godtog inte den här enheten"
+  ],
+  "df0ec1d05a3e22db": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " svarade inte"
+  ],
+  "b39c64465b3e062b": [
+    "Öppna Inställningar > Delning och åtkomst på ",
+    [
+      "host"
+    ],
+    " eller kör `saturn connect status`."
+  ],
+  "79ddeca515b6ab54": [
+    "Saturn på ",
+    [
+      "host"
+    ],
+    " godtog inte den här enhetens inloggning. Försök igen, eller logga ut från T3 Connect och logga in igen."
+  ],
+  "e39517d3c4130fdd": "Den här miljösessionen är inte längre giltig (invalid_credential). Uppdatera sidan eller avsluta och öppna Saturn igen.",
+  "b7ab8dd4ad7c2259": "Uppdatera Saturn i den här miljön för att parkoppla direkt.",
+  "164239a043851deb": [
+    [
+      "target"
+    ],
+    " är inte online i Saturn."
+  ],
+  "ff8cce0139dbb647": "Starta Saturn där och återanslut sedan för att länka utan parkopplingskod.",
+  "79013740c988d943": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Sökte bland Saturn-verktyg ",
+          [
+            "count"
+          ],
+          " gång"
+        ],
+        "other": [
+          "Sökte bland Saturn-verktyg ",
+          [
+            "count"
+          ],
+          " gånger"
+        ]
+      }
+    ]
+  ],
+  "6489ccf7ebd6139e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Försökte söka bland Saturn-verktyg ",
+          [
+            "count"
+          ],
+          " gång"
+        ],
+        "other": [
+          "Försökte söka bland Saturn-verktyg ",
+          [
+            "count"
+          ],
+          " gånger"
+        ]
+      }
+    ]
+  ],
+  "d03c40b875c53ddc": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sökte bland Saturn-verktyg",
+        "declined": "Avböjde att söka bland Saturn-verktyg",
+        "failed": "Kunde inte söka bland Saturn-verktyg",
+        "inProgress": "Söker bland Saturn-verktyg",
+        "other": "Söker bland Saturn-verktyg",
+        "stopped": "Slutade söka bland Saturn-verktyg"
+      }
+    ]
+  ],
+  "4b1ed2a5aa6329a2": "Saturn har redan en server med det här namnet."
 }

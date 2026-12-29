@@ -26,7 +26,6 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Random from "effect/Random";
 import * as Ref from "effect/Ref";
-import * as Result from "effect/Result";
 import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
@@ -297,12 +296,6 @@ export const make = Effect.gen(function* () {
     });
   };
 
-  // Counts the reductions so far. Work that began before one, such as a send still waiting for
-  // its answer or an event being written, compares its count afterwards and is dropped when it
-  // changed. A tier that is back by then does not bring the work back.
-  const revoked = { all: 0, full: 0 };
-  const revokedSince = (before: typeof revoked, tier: SendingTier) =>
-    revoked.all !== before.all || (tier === "full" && revoked.full !== before.full);
   // Owners that stay observed, such as a connected client's. Set below.
   let observeOwnersAgain: Effect.Effect<void> = Effect.void;
 
@@ -317,8 +310,6 @@ export const make = Effect.gen(function* () {
     const tier = sendingTelemetryTier(status);
     const resumed = sendingTelemetryTier(previous) === "off" && tier !== "off";
     if (isTelemetryTierBelow(tier, sendingTelemetryTier(previous))) {
-      revoked.full += 1;
-      if (tier === "off") revoked.all += 1;
       yield* Ref.update(bufferRef, (events) => fitToTier(events, tier));
       // Repeat counts from before the reduction never ride on a later opt-in.
       yield* Ref.set(errorReportsRef, new Map());
@@ -345,7 +336,6 @@ export const make = Effect.gen(function* () {
     return yield* SubscriptionRef.get(statusRef);
   });
   const syncStatus = applyStatus();
-  const sendingTier = Effect.map(syncStatus, sendingTelemetryTier);
 
   // A queued settings push can be older than a level set since, so each push reads the saved
   // level again under the lock. One read after subscribing covers a change made before it.
@@ -363,17 +353,9 @@ export const make = Effect.gen(function* () {
   // Back off even after dropping rejected batches so a bad payload cannot drain the queue in a tight loop.
   const flush: AnalyticsService["Service"]["flush"] = Effect.void;
 
-  const record: AnalyticsService["Service"]["record"] = Effect.fn("AnalyticsService.record")(
-    function* (_event, _properties) {
-      return false;
-    },
-  );
+  const record: AnalyticsService["Service"]["record"] = () => Effect.succeed(false);
 
-  const recordError: AnalyticsService["Service"]["recordError"] = Effect.fn(
-    "AnalyticsService.recordError",
-  )(function* (_report) {
-    return false;
-  });
+  const recordError: AnalyticsService["Service"]["recordError"] = () => Effect.succeed(false);
 
   const setTier: AnalyticsService["Service"]["setTier"] = Effect.fn("AnalyticsService.setTier")(
     function* (input) {

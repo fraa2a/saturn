@@ -8,6 +8,7 @@ import {
   loadSaturnPromptContext,
   observeSaturnShellCommand,
 } from "../../saturn/experience/index.ts";
+import { claudeGuardHook } from "../../saturn/guard/claude.ts";
 import {
   compactDynamicToolOutput,
   mcpToolResultOutput,
@@ -3096,7 +3097,7 @@ To wait for background work (not dev servers), call \`t3_background_wait\` befor
 // Claude Code words every `Query.backgroundTasks` move as the user's, and only T3 calls it.
 const CLAUDE_BACKGROUND_MOVE_INSTRUCTIONS = `
 
-"Manually backgrounded by user" means T3 Code moved it to deliver a message, not the user.`;
+"Manually backgrounded by user" means Saturn moved it to deliver a message, not the user.`;
 
 // Claude 5.1+ returns text written before a tool call as a progress update, which the API
 // returns only as a summary.
@@ -3149,6 +3150,7 @@ export function makeClaudeQueryOptions(input: {
   readonly canUseTool?: CanUseTool;
   readonly onUserDialog?: ClaudeQueryOptions["onUserDialog"];
   readonly onElicitation?: ClaudeQueryOptions["onElicitation"];
+  readonly onPreToolUse?: HookCallback;
   readonly onStop?: HookCallback;
   readonly onPostToolUse?: HookCallback;
   readonly onPostToolUseFailure?: HookCallback;
@@ -3336,11 +3338,15 @@ export function makeClaudeQueryOptions(input: {
     },
     ...(deviceInstructions ||
     browserInstructions ||
+    input.onPreToolUse !== undefined ||
     input.onStop !== undefined ||
     input.onPostToolUse !== undefined ||
     input.onPostToolUseFailure !== undefined
       ? {
           hooks: {
+            ...(input.onPreToolUse === undefined
+              ? {}
+              : { PreToolUse: [{ hooks: [input.onPreToolUse] }] }),
             ...(deviceInstructions || browserInstructions
               ? {
                   SubagentStart: [
@@ -14240,7 +14246,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               failure: makeProviderFailure({
                 class: "provider_error",
                 code: "claude_mod_ui_unsupported",
-                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which T3 Code cannot show. Disable the mod for sessions run from T3 Code, or run the task in the Claude Code terminal.`,
+                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which Saturn cannot show. Disable the mod for sessions run from Saturn, or run the task in the Claude Code terminal.`,
               }),
             });
             // Closing ends the CLI process and abandons the held tool call
@@ -17403,8 +17409,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                   mcpSession?.capabilities?.has("preview") === true,
                   turnInput.runtimePolicy.cwd,
                 ),
-                Effect.tryPromise(() => loadSaturnPromptContext(turnInput.runtimePolicy.cwd)).pipe(
-                  Effect.catch(() => Effect.succeed(undefined)),
+                Effect.promise(() =>
+                  loadSaturnPromptContext(turnInput.runtimePolicy.cwd).catch(() => undefined),
                 ),
               ],
               { concurrency: "unbounded" },
@@ -17460,36 +17466,38 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             mcpOverrides.sdkSettings,
           );
           const saturnTurnCwd = turnInput.runtimePolicy.cwd;
-          const onPostToolUse = createClaudePostToolUseHook(({ toolName, input: toolInput, response }) => {
-            if (toolName !== "Bash" && toolName !== "PowerShell") return;
-            if (
-              typeof toolInput !== "object" ||
-              toolInput === null ||
-              typeof (toolInput as Record<string, unknown>).command !== "string"
-            ) {
-              return;
-            }
-            const resp =
-              typeof response === "object" && response !== null
-                ? (response as Record<string, unknown>)
-                : undefined;
-            const stdout = typeof resp?.stdout === "string" ? resp.stdout : "";
-            const stderr = typeof resp?.stderr === "string" ? resp.stderr : "";
-            const output = [stdout, stderr].filter(Boolean).join("\n");
-            const exitCode =
-              typeof resp?.exitCode === "number"
-                ? resp.exitCode
-                : typeof resp?.exit_code === "number"
-                  ? resp.exit_code
-                  : 0;
-            void observeSaturnShellCommand({
-              sessionId: nativeThreadId,
-              cwd: saturnTurnCwd,
-              command: (toolInput as Record<string, unknown>).command as string,
-              output,
-              exitCode,
-            }).catch(() => {});
-          });
+          const onPostToolUse = createClaudePostToolUseHook(
+            ({ toolName, input: toolInput, response }) => {
+              if (toolName !== "Bash" && toolName !== "PowerShell") return;
+              if (
+                typeof toolInput !== "object" ||
+                toolInput === null ||
+                typeof (toolInput as Record<string, unknown>).command !== "string"
+              ) {
+                return;
+              }
+              const resp =
+                typeof response === "object" && response !== null
+                  ? (response as Record<string, unknown>)
+                  : undefined;
+              const stdout = typeof resp?.stdout === "string" ? resp.stdout : "";
+              const stderr = typeof resp?.stderr === "string" ? resp.stderr : "";
+              const output = [stdout, stderr].filter(Boolean).join("\n");
+              const exitCode =
+                typeof resp?.exitCode === "number"
+                  ? resp.exitCode
+                  : typeof resp?.exit_code === "number"
+                    ? resp.exit_code
+                    : 0;
+              void observeSaturnShellCommand({
+                sessionId: nativeThreadId,
+                cwd: saturnTurnCwd,
+                command: (toolInput as Record<string, unknown>).command as string,
+                output,
+                exitCode,
+              }).catch(() => {});
+            },
+          );
           const onPostToolUseFailure: HookCallback = async (hookInput) => {
             if (hookInput.hook_event_name !== "PostToolUseFailure") return {};
             if (hookInput.tool_name !== "Bash" && hookInput.tool_name !== "PowerShell") return {};
@@ -17558,6 +17566,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             canUseTool,
             onUserDialog,
             onElicitation,
+            onPreToolUse: claudeGuardHook(turnInput.threadId),
             onStop,
             onPostToolUse,
             onPostToolUseFailure,

@@ -15,7 +15,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { scratchProjectDefaultLabel } from "@t3tools/client-runtime/state/scratch-project-title";
-import { ChevronDownIcon, SparklesIcon } from "lucide-react";
+import { ChevronDownIcon, BookmarkPlusIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -502,7 +502,7 @@ export const ChatHeader = memo(function ChatHeader({
             }
             label={gt`Save as Skill`}
           >
-            <SparklesIcon className="size-3.5" />
+            <BookmarkPlusIcon className="size-3.5" />
           </SharedTooltipTrigger>
           <GuestShareIndicator threadRef={activeThreadRef} />
           {saveSkillOpen ? (

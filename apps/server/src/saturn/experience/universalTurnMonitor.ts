@@ -59,7 +59,9 @@ function stringifyToolOutput(output: unknown): string {
   return String(output);
 }
 
-function isDynamicToolFailure(turnItem: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>): boolean {
+function isDynamicToolFailure(
+  turnItem: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>,
+): boolean {
   if (turnItem.status === "failed") return true;
   if (typeof turnItem.output === "object" && turnItem.output !== null) {
     const obj = turnItem.output as Record<string, unknown>;
@@ -99,7 +101,8 @@ export class UniversalTurnMonitor {
       if (!this.seenShellItems.has(turnItem.id)) {
         this.remember(this.seenShellItems, turnItem.id);
         const exitCode =
-          turnItem.exitCode ?? (turnItem.status === "failed" || turnItem.outputIndicatesFailure ? 1 : 0);
+          turnItem.exitCode ??
+          (turnItem.status === "failed" || turnItem.outputIndicatesFailure ? 1 : 0);
         void observeSaturnShellCommand({
           sessionId: threadId,
           cwd,
@@ -144,7 +147,9 @@ export class UniversalTurnMonitor {
 
       const toolName = turnItem.toolName ?? "dynamic_tool";
       const args =
-        typeof turnItem.input === "object" && turnItem.input !== null && !Array.isArray(turnItem.input)
+        typeof turnItem.input === "object" &&
+        turnItem.input !== null &&
+        !Array.isArray(turnItem.input)
           ? (turnItem.input as Record<string, unknown>)
           : { input: turnItem.input };
       return this.recordFailure({

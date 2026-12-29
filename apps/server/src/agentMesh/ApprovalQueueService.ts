@@ -23,7 +23,8 @@ function extractWorkflowQuestionMeta(request: unknown): {
     return {};
   }
   const record = request as Record<string, unknown>;
-  const title = typeof record.title === "string" && record.title.trim() ? record.title.trim() : undefined;
+  const title =
+    typeof record.title === "string" && record.title.trim() ? record.title.trim() : undefined;
   const summary =
     typeof record.summary === "string" && record.summary.trim()
       ? record.summary.trim()
@@ -62,7 +63,7 @@ export class ApprovalQueueService extends Context.Service<
       input: ApprovalsResolveInput,
     ) => Effect.Effect<ApprovalsResolveResult, ApprovalError>;
   }
->()("saturn/agentMesh/ApprovalQueueService") {}
+>()("t3/agentMesh/ApprovalQueueService") {}
 
 export const make = Effect.gen(function* () {
   const agentMesh = yield* AgentMeshService.AgentMeshService;
@@ -70,77 +71,83 @@ export const make = Effect.gen(function* () {
   const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
 
   const list: ApprovalQueueService["Service"]["list"] = Effect.gen(function* () {
-      const fetchedAt = DateTime.formatIso(yield* DateTime.now);
-      const [meshResult, workflowQuestions, scheduledResult] = yield* Effect.all(
-        [
-          agentMesh.listRuns({ includeDone: false }).pipe(
-            Effect.orElseSucceed(() => ({
-              available: false,
-              runs: [],
-              fetchedAt,
-            })),
+    const fetchedAt = DateTime.formatIso(yield* DateTime.now);
+    const [meshRuns, workflowQuestions, scheduledResult] = yield* Effect.all(
+      [
+        agentMesh.status.pipe(
+          Effect.flatMap(({ installed }) =>
+            installed
+              ? agentMesh.listRuns({}).pipe(Effect.map(({ runs }) => runs))
+              : Effect.succeed([]),
           ),
-          workflows.questions.pipe(Effect.orElseSucceed(() => [])),
-          scheduledTasks.list().pipe(
-            Effect.orElseSucceed(() => ({
-              tasks: [],
-            })),
-          ),
-        ],
-        { concurrency: "unbounded" },
-      );
+          Effect.orElseSucceed(() => []),
+        ),
+        workflows.questions.pipe(Effect.orElseSucceed(() => [])),
+        scheduledTasks.list().pipe(
+          Effect.orElseSucceed(() => ({
+            tasks: [],
+          })),
+        ),
+      ],
+      { concurrency: "unbounded" },
+    );
 
-      const items: Array<ApprovalItem> = [];
+    const items: Array<ApprovalItem> = [];
 
-      for (const run of meshResult.runs) {
-        if (run.status !== "waiting_user") continue;
-        items.push({
-          id: `agentmesh:${run.runId}`,
-          source: "agentmesh",
-          title: run.title,
-          summary: run.note ?? `AgentMesh run ${run.runId} is waiting for your decision.`,
-          project: run.project,
-          runId: run.runId,
-        });
-      }
+    for (const run of meshRuns) {
+      if (run.status !== "waiting_user") continue;
+      items.push({
+        id: `agentmesh:${run.runId}`,
+        source: "agentmesh",
+        title: run.title,
+        summary: run.note ?? `AgentMesh run ${run.runId} is waiting for your decision.`,
+        project: run.project,
+        runId: run.runId,
+        // An attached lead is someone's own chat, which AgentMesh cannot resume.
+        canReply: run.orchestrator !== null && run.orchestratorState !== "attached",
+        ...(run.gate ? { gate: run.gate } : {}),
+      });
+    }
 
-      for (const question of workflowQuestions) {
-        const meta = extractWorkflowQuestionMeta(question.request);
-        items.push({
-          id: `workflow:${question.runId}:${question.name}`,
-          source: "workflow",
-          title: meta.title ?? `Workflow question: ${question.name}`,
-          summary: meta.summary ?? `Workflow run ${question.runId} is awaiting an answer.`,
-          runId: question.runId,
-          questionName: question.name,
-          ...(meta.choices !== undefined ? { choices: meta.choices } : {}),
-          createdAt: question.askedAt,
-        });
-      }
+    for (const question of workflowQuestions) {
+      const meta = extractWorkflowQuestionMeta(question.request);
+      items.push({
+        id: `workflow:${question.runId}:${question.name}`,
+        source: "workflow",
+        title: meta.title ?? `Workflow question: ${question.name}`,
+        summary: meta.summary ?? `Workflow run ${question.runId} is awaiting an answer.`,
+        runId: question.runId,
+        questionName: question.name,
+        ...(meta.choices !== undefined ? { choices: meta.choices } : {}),
+        createdAt: question.askedAt,
+      });
+    }
 
-      for (const task of scheduledResult.tasks) {
-        // Disabled drafts (especially MCP/agent-created or never-run drafts) await human approval.
-        if (task.enabled) continue;
-        if (task.creationSource !== "mcp" && task.lastRunAt !== null) continue;
-        items.push({
-          id: `scheduled_task:${task.id}`,
-          source: "scheduled_task",
-          title: task.title,
-          summary: task.prompt,
-          taskId: task.id,
-          createdAt: task.createdAt,
-        });
-      }
+    for (const task of scheduledResult.tasks) {
+      // Only a task an agent drafted and nobody has turned on yet awaits approval.
+      if (task.enabled || task.creationSource !== "mcp" || task.lastRunAt !== null) continue;
+      items.push({
+        id: `scheduled_task:${task.id}`,
+        source: "scheduled_task",
+        title: task.title,
+        summary: task.prompt,
+        taskId: task.id,
+        createdAt: task.createdAt,
+      });
+    }
 
-      return {
-        items,
-        fetchedAt,
-      } satisfies ApprovalsListResult;
-    }).pipe(Effect.withSpan("ApprovalQueueService.list"));
+    return {
+      items,
+      fetchedAt,
+    } satisfies ApprovalsListResult;
+  }).pipe(Effect.withSpan("ApprovalQueueService.list"));
 
   const resolve: ApprovalQueueService["Service"]["resolve"] = Effect.fn(
     "ApprovalQueueService.resolve",
   )(function* (input) {
+    const toApprovalError = (cause: { readonly message: string }) =>
+      new ApprovalError({ message: cause.message, cause });
+
     switch (input.source) {
       case "agentmesh": {
         const runId = input.runId ?? input.id.replace(/^agentmesh:/, "");
@@ -151,48 +158,16 @@ export const make = Effect.gen(function* () {
               message: "Reply message is required for AgentMesh runs.",
             });
           }
-          if (input.sessionId) {
-            return yield* agentMesh
-              .steerWorker({ sessionId: input.sessionId, message })
-              .pipe(
-                Effect.mapError(
-                  (cause) => new ApprovalError({ message: cause.message, cause }),
-                ),
-              );
-          }
-          const detail = yield* agentMesh
-            .getRunDetail({ runId })
-            .pipe(
-              Effect.mapError((cause) => new ApprovalError({ message: cause.message, cause })),
-            );
-          const targetWorker =
-            detail.workers.find((worker) => worker.role === "orchestrator") ?? detail.workers[0];
-          if (targetWorker) {
-            return yield* agentMesh
-              .steerWorker({ sessionId: targetWorker.sessionId, message })
-              .pipe(
-                Effect.mapError(
-                  (cause) => new ApprovalError({ message: cause.message, cause }),
-                ),
-              );
-          }
           return yield* agentMesh
-            .resolveRun({ runId, status: "paused", note: message })
-            .pipe(
-              Effect.mapError((cause) => new ApprovalError({ message: cause.message, cause })),
-            );
+            .steerOrchestrator({ runId, message })
+            .pipe(Effect.mapError(toApprovalError));
         }
-
-        const status = input.action === "approve" ? "done" : "cancelled";
+        if (input.action === "approve") {
+          return yield* agentMesh.markRunDone({ runId }).pipe(Effect.mapError(toApprovalError));
+        }
         return yield* agentMesh
-          .resolveRun({
-            runId,
-            status,
-            ...(input.message !== undefined ? { note: input.message } : {}),
-          })
-          .pipe(
-            Effect.mapError((cause) => new ApprovalError({ message: cause.message, cause })),
-          );
+          .cancelRun({ runId, note: input.message })
+          .pipe(Effect.mapError(toApprovalError));
       }
 
       case "workflow": {
@@ -204,21 +179,16 @@ export const make = Effect.gen(function* () {
           });
         }
         const choice =
-          input.action === "approve"
-            ? "approve"
-            : input.action === "reject"
-              ? "reject"
-              : (input.message?.trim() || "reply");
+          input.choice ?? (input.action === "reply" ? input.message?.trim() : input.action);
+        if (!choice) {
+          return yield* new ApprovalError({ message: "An answer is required." });
+        }
         yield* workflows
           .answer(runId, questionName, {
             choice,
             ...(input.message?.trim() ? { reason: input.message.trim() } : {}),
           })
-          .pipe(
-            Effect.mapError(
-              (cause) => new ApprovalError({ message: cause.message, cause }),
-            ),
-          );
+          .pipe(Effect.mapError(toApprovalError));
         return {
           ok: true,
           output: `Answered workflow question ${questionName} with "${choice}".`,
@@ -227,36 +197,18 @@ export const make = Effect.gen(function* () {
 
       case "scheduled_task": {
         const taskId = input.taskId ?? input.id.replace(/^scheduled_task:/, "");
+        const id = ScheduledTaskId.make(taskId);
         if (input.action === "approve") {
           yield* scheduledTasks
-            .setEnabled({ id: ScheduledTaskId.make(taskId), enabled: true })
-            .pipe(
-              Effect.mapError(
-                (cause) => new ApprovalError({ message: cause.message, cause }),
-              ),
-            );
-          return {
-            ok: true,
-            output: `Enabled scheduled task ${taskId}.`,
-          } satisfies ApprovalsResolveResult;
+            .setEnabled({ id, enabled: true })
+            .pipe(Effect.mapError(toApprovalError));
+          return { ok: true, output: `Enabled scheduled task ${taskId}.` };
         }
         if (input.action === "reject") {
-          yield* scheduledTasks
-            .delete({ id: ScheduledTaskId.make(taskId) })
-            .pipe(
-              Effect.mapError(
-                (cause) => new ApprovalError({ message: cause.message, cause }),
-              ),
-            );
-          return {
-            ok: true,
-            output: `Deleted draft scheduled task ${taskId}.`,
-          } satisfies ApprovalsResolveResult;
+          yield* scheduledTasks.delete({ id }).pipe(Effect.mapError(toApprovalError));
+          return { ok: true, output: `Deleted draft scheduled task ${taskId}.` };
         }
-        return {
-          ok: true,
-          output: `Noted comment on scheduled task ${taskId}.`,
-        } satisfies ApprovalsResolveResult;
+        return yield* new ApprovalError({ message: "A scheduled task draft takes no reply." });
       }
     }
   });

@@ -37,7 +37,11 @@ export function isGitCommitCommand(command: string): boolean {
   return GIT_COMMIT.test(command);
 }
 
-export function observe(command: string, output: string, exitCode: number): Observation | undefined {
+export function observe(
+  command: string,
+  output: string,
+  exitCode: number,
+): Observation | undefined {
   const pipelines = splitCommand(command);
   if (!pipelines || pipelines.length > 2) return undefined;
   const [first, second] = pipelines;
@@ -82,7 +86,8 @@ function readInvocation(words: Array<string>): Invocation | undefined {
   const [first, second, third] = rest;
   if (!first || /^\w+=/.test(first)) return undefined;
   const name = baseName(first);
-  if (LAUNCHERS.has(name)) return isWord(second) ? { form: `${name} ${second}`, tool: second } : undefined;
+  if (LAUNCHERS.has(name))
+    return isWord(second) ? { form: `${name} ${second}`, tool: second } : undefined;
   if (RUNNERS.test(`${name} ${second}`)) {
     return isWord(third) ? { form: `${name} ${second} ${third}`, tool: third } : undefined;
   }
@@ -108,7 +113,8 @@ function isWord(word: string | undefined): word is string {
 }
 
 function findStartError(tool: string, output: string): string | undefined {
-  const name = tool === "python" ? "(?:python[\\d.]*|py)" : tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const name =
+    tool === "python" ? "(?:python[\\d.]*|py)" : tool.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const says = (pattern: string) => new RegExp(pattern, "i").test(output);
   if (
     says(`(^|[\\s:'"/\\\\])${name}['"]?: (command )?not found`) ||

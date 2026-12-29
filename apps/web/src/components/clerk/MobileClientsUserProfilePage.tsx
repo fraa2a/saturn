@@ -111,8 +111,8 @@ function EmptyMobileClients() {
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Install Saturn on your phone and sign in to T3 Connect to get push notifications and
-            Live Activities.
+            Phones signed in to T3 Connect appear here and get push notifications and Live
+            Activities.
           </T>
         </EmptyDescription>
       </EmptyHeader>

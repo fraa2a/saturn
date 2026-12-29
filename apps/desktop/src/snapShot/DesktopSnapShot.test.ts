@@ -487,7 +487,7 @@ const layerTest = (
           DesktopEnvironment.DesktopEnvironment,
           DesktopEnvironment.DesktopEnvironment.of({
             platform,
-            displayName: "T3 Code (Dev)",
+            displayName: "Saturn (Dev)",
             stateDir: "/state",
             linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
             appRoot: "/repo",
@@ -1231,7 +1231,7 @@ it.effect("flags revoked macOS permissions on read and re-registers once they re
       const revoked = yield* service.state;
       assert.equal(
         revoked.message,
-        "Allow Screen Recording in System Settings, then restart T3 Code.",
+        "Allow Screen Recording in System Settings, then restart Saturn.",
       );
       assert.deepEqual(revoked.macPermissions, { screenRecording: false, accessibility: true });
 
@@ -1244,7 +1244,7 @@ it.effect("flags revoked macOS permissions on read and re-registers once they re
       const blocked = yield* service.state;
       assert.equal(
         blocked.message,
-        "Allow Screen Recording in System Settings, then restart T3 Code.",
+        "Allow Screen Recording in System Settings, then restart Saturn.",
       );
       assert.isFalse(blocked.shortcutRegistered);
 
@@ -1547,7 +1547,7 @@ it.effect("cleans up after testing macOS capture without publishing it", () => {
     platform: "macos",
     id: 42,
     title: "Setup",
-    owner: { name: "T3 Code", processId: 123, path: "/Applications/T3 Code.app" },
+    owner: { name: "Saturn", processId: 123, path: "/Applications/Saturn.app" },
     bounds: { x: 0, y: 0, width: 800, height: 600 },
   };
   activeWindowMock.mockReset().mockResolvedValue(active);

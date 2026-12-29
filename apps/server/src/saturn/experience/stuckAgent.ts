@@ -105,7 +105,7 @@ export function formatRecoveryNote(stuck: StuckState, filesRestored = false): st
     error.length <= MAX_ERROR_LENGTH ? error : `...${error.slice(-MAX_ERROR_LENGTH)}`;
   const lines: Array<string> = [];
   let length = 0;
-  for (const attempt of [...new Set(attempts)]) {
+  for (const attempt of new Set(attempts)) {
     length += attempt.length;
     if (length > MAX_ATTEMPTS_LENGTH) break;
     lines.push(`- ${attempt}`);
