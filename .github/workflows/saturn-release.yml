@@ -1,54 +1,105 @@
-# Publishes a release of Saturn when its tag is pushed (docs/saturn/releasing.md).
-name: Saturn release
+name: Saturn Release
 
 on:
   push:
-    tags: ['saturn-v*']
+    tags:
+      - "saturn-v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without prefix (for example 2.0.0)"
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  build-windows:
+    name: Build Windows installer
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            VERSION="${{ inputs.version }}"
+            TAG="saturn-v${VERSION}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#saturn-v}"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Vite+ and dependencies
+        uses: ./.github/actions/setup-ci-deps
         with:
-          node-version: 22
+          install-args: --frozen-lockfile --ignore-scripts --filter !./apps/mobile --filter !./apps/mobile-nitro --filter !./apps/marketing
 
-      # First, so that a wrong tag stops before the long build.
-      - name: Read the notes of this version
+      - name: Ensure Electron runtime
+        shell: bash
+        run: vp run --filter @t3tools/desktop ensure:electron
+
+      - name: Build Windows NSIS installer
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: >-
+          vp exec node scripts/build-desktop-artifact.ts
+          --platform win
+          --target nsis
+          --arch x64
+          --build-version "${{ steps.meta.outputs.version }}"
+          --output-dir release-artifacts
+          --verbose
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: saturn-windows-x64
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Windows artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: saturn-windows-x64
+          path: release-artifacts
+
+      - name: Generate SHA256SUMS
+        shell: bash
         run: |
-          version=$(jq -r .piConfig.version packages/coding-agent/package.json)
-          test "$GITHUB_REF_NAME" = "saturn-v$version" || { echo "The tag is $GITHUB_REF_NAME, the version is $version."; exit 1; }
-          awk -v start="## [$version]" 'index($0, start) == 1 { on = 1; next } on && /^(## |\[[^]]+\]: )/ { exit } on' CHANGELOG.md > notes.md
-          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $version."; exit 1; }
-          cat .github/release-notes.md >> notes.md
+          cd release-artifacts
+          sha256sum * > SHA256SUMS.txt
 
-      - name: Install dependencies
-        run: npm ci --ignore-scripts
-
-      - name: Build
-        run: npm run build
-
-      - name: Pack the command
-        run: |
-          npm exec -c "node scripts/pack-saturn.mjs release"
-          mv release/saturn-agent-*.tgz release/saturn-agent.tgz
-
-      - name: Build the installer
-        run: npm run package --workspace apps/desktop
-
-      - name: Publish
+      - name: Create or update GitHub Release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build-windows.outputs.tag }}
+          VERSION: ${{ needs.build-windows.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Saturn ${GITHUB_REF_NAME#saturn-v}" --notes-file notes.md \
-            release/saturn-agent.tgz apps/desktop/dist/release/Saturn-setup.exe apps/desktop/dist/release/install.ps1
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-artifacts/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" release-artifacts/* \
+              --repo "${{ github.repository }}" \
+              --title "Saturn ${VERSION}" \
+              --notes "Saturn ${VERSION} built on T3 Code with AgentMesh v2, Human-in-the-Loop approvals, and Business Brain setup." \
+              --latest
+          fi

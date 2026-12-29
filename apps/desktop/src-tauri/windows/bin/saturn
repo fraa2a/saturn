@@ -1,3 +1,0 @@
-#!/bin/sh
-engine=$(dirname "$0")/..
-exec "$engine/node.exe" "$engine/saturn/node_modules/saturn-agent/dist/bundle/cli.js" "$@"

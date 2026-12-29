@@ -1,26 +1,11 @@
-# Default to LF for text files across the repo
+# git autocrlf=true converts LF to CRLF on Windows, causing issues with oxfmt
 * text=auto eol=lf
-
-# Windows scripts should keep CRLF
-*.bat text eol=crlf
+# Batch files need CRLF for cmd.exe to parse them reliably.
 *.cmd text eol=crlf
-*.ps1 text eol=crlf
-
-# Shell scripts should keep LF
-*.sh text eol=lf
-
-# Archived patch artifacts preserve whitespace exactly
-packages/agent/docs/**/*.diff -whitespace
-
-# Common binary assets
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.webp binary
-*.ico binary
-*.pdf binary
-*.zip binary
-*.gz binary
-*.woff binary
-*.woff2 binary
+*.bat text eol=crlf
+# GitHub's, Linear's and Expo's GraphQL schemas and the operations graphqlgen writes from them.
+packages/source-control-github/schema/** linguist-generated
+packages/issue-tracker-linear/schema/** linguist-generated
+apps/server/schema/** linguist-generated
+**/*.graphql.ts linguist-generated
+packages/shared/src/htmlRender/assets.generated.ts linguist-generated

@@ -1,15 +1,8 @@
 {
-	"extends": "../../tsconfig.base.json",
-	"compilerOptions": {
-		"noEmit": true,
-		"module": "ESNext",
-		"moduleResolution": "Bundler",
-		"rewriteRelativeImportExtensions": false,
-		"declaration": false,
-		"declarationMap": false,
-		"lib": ["ES2024", "DOM", "DOM.Iterable"],
-		"jsx": "react-jsx",
-		"types": ["node", "vite/client"]
-	},
-	"include": ["src/**/*", "test/**/*"]
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "electron", "vite-plus/client"],
+    "lib": ["ESNext", "DOM", "esnext.disposable"]
+  },
+  "include": ["src", "scripts", "vite.config.ts", "../../scripts/lib"]
 }
