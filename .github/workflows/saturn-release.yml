@@ -43,14 +43,7 @@ jobs:
       - name: Setup Vite+ and dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: >-
-            --frozen-lockfile --ignore-scripts
-            -- --filter "."
-            --filter "./scripts..."
-            --filter "./apps/server..."
-            --filter "./apps/web..."
-            --filter "./apps/desktop..."
-            --filter "./packages/*"
+          install-args: --frozen-lockfile --ignore-scripts -- --filter @t3tools/monorepo --filter ./scripts... --filter ./apps/server... --filter ./apps/web... --filter ./apps/desktop...
 
       - name: Ensure Electron runtime
         shell: bash
