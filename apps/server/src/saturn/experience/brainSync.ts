@@ -1,5 +1,6 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+// oxlint-disable effecttsgo/node-builtin-import -- plain async helpers around the optional agentmesh CLI, outside any Effect context.
+import * as NodeChildProcess from "node:child_process";
+import * as NodeUtil from "node:util";
 import {
   brainFactTitle,
   CONFIRMATIONS,
@@ -10,7 +11,7 @@ import {
 } from "./facts.ts";
 import type { RepositoryStore } from "./repositoryStore.ts";
 
-const execFileAsync = promisify(execFile);
+const execFileAsync = NodeUtil.promisify(NodeChildProcess.execFile);
 
 const BRAIN_CONTEXT_TIMEOUT_MS = 2_500;
 const BRAIN_MUTATION_TIMEOUT_MS = 8_000;
@@ -40,6 +41,16 @@ async function runAgentMeshCli(
   } catch {
     return { ok: false, stdout: "" };
   }
+}
+
+let agentMeshInstalled: Promise<boolean> | undefined;
+
+/** Asked once per server process. */
+export function isAgentMeshInstalled(cwd: string): Promise<boolean> {
+  agentMeshInstalled ??= runAgentMeshCli(["--version"], cwd, BRAIN_MUTATION_TIMEOUT_MS).then(
+    (result) => result.ok,
+  );
+  return agentMeshInstalled;
 }
 
 export async function syncConfirmedFactsToBrain(
@@ -82,16 +93,7 @@ export async function syncConfirmedFactsToBrain(
 
 export async function retireFactInBrain(fact: Fact, reason: string, cwd: string): Promise<void> {
   await runAgentMeshCli(
-    [
-      "brain",
-      "retire",
-      "--kind",
-      "command",
-      "--title",
-      brainFactTitle(fact),
-      "--reason",
-      reason,
-    ],
+    ["brain", "retire", "--kind", "command", "--title", brainFactTitle(fact), "--reason", reason],
     cwd,
     BRAIN_MUTATION_TIMEOUT_MS,
   );
@@ -99,11 +101,7 @@ export async function retireFactInBrain(fact: Fact, reason: string, cwd: string)
 
 /** Triggers a non-blocking background refresh of the AgentMesh Second Brain code map after git commits. */
 export function refreshBrainMapInBackground(cwd: string): void {
-  void runAgentMeshCli(
-    ["brain", "map", "refresh", "--background"],
-    cwd,
-    BRAIN_MUTATION_TIMEOUT_MS,
-  );
+  void runAgentMeshCli(["brain", "map", "refresh", "--background"], cwd, BRAIN_MUTATION_TIMEOUT_MS);
 }
 
 export function clearBrainContextCache(): void {
@@ -115,6 +113,7 @@ export async function getBrainContextSummary(
   cwd: string,
   options?: { readonly maxChars?: number; readonly ttlMs?: number; readonly timeoutMs?: number },
 ): Promise<string | undefined> {
+  // oxlint-disable-next-line effecttsgo/global-date -- cache expiry in a plain async function with no Clock.
   const now = Date.now();
   const cached = brainContextCache.get(cwd);
   if (cached && cached.expiresAt > now) {

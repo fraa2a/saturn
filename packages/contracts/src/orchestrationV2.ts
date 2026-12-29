@@ -4239,6 +4239,18 @@ export const OrchestrationV2Command = Schema.Union([
     workspaceStrategy: Schema.optional(OrchestrationV2ThreadLaunchWorkspaceStrategy),
     // Defaults to settled_only; fire-and-forget wakes require always.
     completionWake: Schema.optional(Schema.Literals(["always", "settled_only"])),
+    // Saturn's own CLI delegating for a thread: its latest finished turn may hold the task.
+    host: Schema.optional(
+      Schema.Struct({
+        /** A git worktree the caller already made, used as the child's checkout. */
+        checkout: Schema.optional(
+          Schema.Struct({
+            worktreePath: TrimmedNonEmptyString,
+            branch: Schema.NullOr(TrimmedNonEmptyString),
+          }),
+        ),
+      }),
+    ),
     createdAt: Schema.optional(Schema.DateTimeUtc),
   }),
   Schema.Struct({

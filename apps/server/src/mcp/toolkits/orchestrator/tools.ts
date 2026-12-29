@@ -23,6 +23,9 @@ import {
   OrchestratorMcpRequestSecretInput,
   OrchestratorMcpRequestSecretResult,
   OrchestratorMcpFailure,
+  OrchestratorMcpHostCancelInput,
+  OrchestratorMcpHostDelegateInput,
+  OrchestratorMcpHostTaskInput,
   OrchestratorMcpListScheduledTasksInput,
   OrchestratorMcpListScheduledTasksResult,
   OrchestratorMcpSaveScheduledTaskInput,
@@ -402,6 +405,46 @@ const EnvironmentUnlinkTool = Tool.make("t3_environment_unlink", {
   .annotate(Tool.Idempotent, true)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenWhileLinksOff);
 
+const HostDelegateTaskTool = Tool.make("t3_host_delegate_task", {
+  description:
+    "For Saturn's own CLI: start a delegated child task for `parentThreadId`, also after its turn ended.",
+  parameters: OrchestratorMcpHostDelegateInput,
+  success: OrchestratorMcpDelegateTaskResult,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Delegate a task for a thread")
+  .annotate(Tool.Destructive, true)
+  .annotate(Tool.OpenWorld, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromThreads);
+
+const HostTaskStatusTool = Tool.make("t3_host_task_status", {
+  description: "For Saturn's own CLI: read a delegated task of `parentThreadId`.",
+  parameters: OrchestratorMcpHostTaskInput,
+  success: OrchestratorMcpDelegateTaskResult,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Get a thread's delegated task")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromThreads);
+
+const HostTaskCancelTool = Tool.make("t3_host_task_cancel", {
+  description: "For Saturn's own CLI: stop a delegated task of `parentThreadId` and its delegates.",
+  parameters: OrchestratorMcpHostCancelInput,
+  success: OrchestratorMcpTaskCancelResult,
+  failure: OrchestratorMcpFailure,
+  failureMode: "return",
+  dependencies,
+})
+  .annotate(Tool.Title, "Cancel a thread's delegated task")
+  .annotate(Tool.Destructive, true)
+  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromThreads);
+
 export const OrchestratorToolkit = Toolkit.make(
   OrchestratorCapabilitiesTool,
   DelegateTaskTool,
@@ -425,4 +468,7 @@ export const OrchestratorToolkit = Toolkit.make(
   EnvironmentLinkTool,
   EnvironmentUnlinkTool,
   ThreadHandoffTool,
+  HostDelegateTaskTool,
+  HostTaskStatusTool,
+  HostTaskCancelTool,
 );
