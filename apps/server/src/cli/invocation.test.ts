@@ -295,7 +295,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       // `..` in a relative target counts from the link's real directory, not the one PATH named.
       yield* fs.symlink("../../.saturn/runtime/versions/1.0.0/saturn", launcher);
       yield* fs.symlink(path.dirname(launcher), path.join(root, "bin"));
-      yield* fs.symlink("../bin/saturn", path.join(root, "alias/t3"));
+      yield* fs.symlink("../bin/saturn", path.join(root, "alias/saturn"));
       yield* fs.symlink("b", path.join(root, "loop/a"));
       yield* fs.symlink("a", path.join(root, "loop/b"));
       const resolve = (invokedAs: string) =>
