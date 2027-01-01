@@ -358,8 +358,9 @@ export async function getStructuredBrainContext(
     // Never cache timeout/error/unavailable as a 60s empty success.
     if (useCache && (context.status === "ok" || context.status === "offline")) {
       // oxlint-disable-next-line effecttsgo/global-date -- cache expiry in a plain async function with no Clock.
+      const expiresAt = Date.now() + (options?.ttlMs ?? BRAIN_CONTEXT_TTL_MS);
       setBoundedCache(cwd, {
-        expiresAt: Date.now() + (options?.ttlMs ?? BRAIN_CONTEXT_TTL_MS),
+        expiresAt,
         context,
       });
     }

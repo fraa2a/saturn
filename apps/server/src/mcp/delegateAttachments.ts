@@ -33,6 +33,8 @@ export interface IngestDelegatedAttachmentsResult {
   readonly records: ReadonlyArray<IngestedDelegatedAttachment>;
 }
 
+const decodeChatAttachmentId = Schema.decodeSync(ChatAttachmentId);
+
 const MIME_BY_EXTENSION: Readonly<Record<string, string>> = {
   ".md": "text/markdown",
   ".txt": "text/plain",
@@ -124,7 +126,7 @@ export async function ingestDelegatedAttachments(input: {
       throw new Error(`Unable to derive attachment id for child thread ${input.childThreadId}`);
     }
     const extSuffix = extension.replace(/^\./, "").toLowerCase();
-    const attachmentId = Schema.decodeUnknownSync(ChatAttachmentId)(
+    const attachmentId = decodeChatAttachmentId(
       isNativeImage ? baseId : `${baseId}-${extSuffix || "bin"}`,
     );
 

@@ -192,12 +192,8 @@ export async function loadSaturnPromptContextSections(
     return bounded;
   };
 
-  // Priority order:
-  // 1. Host AgentMesh orchestration rule (short, fixed)
-  // 2. Active design profile (protected from operational facts and general summary truncation)
-  // 3. Explicit brain diagnostics/warnings (never hide timeout or offline status)
-  // 4. Repository learned facts
-  // 5. General Second Brain summary
+  // Reserve budget in strict priority: host rule, active design profile, brain diagnostics, then facts/summary.
+  // Keeps design preferences intact even when operational notes or summaries are large.
   const agentMeshInstruction = take(agentMesh ? AGENTMESH_INSTRUCTION : undefined, 600);
   const designHeader = brain?.profileHash
     ? `Design profile (hash ${brain.profileHash}, status ${brain.status}):\n${brain.designSection}`
