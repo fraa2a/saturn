@@ -195,6 +195,17 @@ export const OrchestratorMcpTerminalDelegatedTaskStatus = Schema.Literals([
 export type OrchestratorMcpTerminalDelegatedTaskStatus =
   typeof OrchestratorMcpTerminalDelegatedTaskStatus.Type;
 
+export const OrchestratorMcpAttachmentRole = Schema.Literals(["inspiration", "preserve", "avoid"]);
+export type OrchestratorMcpAttachmentRole = typeof OrchestratorMcpAttachmentRole.Type;
+
+export const OrchestratorMcpReferenceAttachment = Schema.Struct({
+  path: TrimmedNonEmptyString.annotate({
+    description: "Local absolute path of an approved reference file (image or document) to attach.",
+  }),
+  role: Schema.optional(OrchestratorMcpAttachmentRole),
+});
+export type OrchestratorMcpReferenceAttachment = typeof OrchestratorMcpReferenceAttachment.Type;
+
 export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
   task: OrchestratorMcpPrompt,
   // Some providers send the whole target object as JSON text.
@@ -226,6 +237,7 @@ export const OrchestratorMcpDelegateTaskInput = Schema.Struct({
     }),
   ),
   interactionMode: Schema.optional(OrchestratorMcpInteractionMode),
+  attachments: Schema.optional(Schema.Array(OrchestratorMcpReferenceAttachment)),
 });
 export type OrchestratorMcpDelegateTaskInput = typeof OrchestratorMcpDelegateTaskInput.Type;
 
@@ -246,6 +258,7 @@ export const OrchestratorMcpHostDelegateInput = Schema.Struct({
   runtimeMode: Schema.optional(OrchestratorMcpRuntimeMode),
   interactionMode: Schema.optional(OrchestratorMcpInteractionMode),
   clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
+  attachments: Schema.optional(Schema.Array(OrchestratorMcpReferenceAttachment)),
 });
 export type OrchestratorMcpHostDelegateInput = typeof OrchestratorMcpHostDelegateInput.Type;
 

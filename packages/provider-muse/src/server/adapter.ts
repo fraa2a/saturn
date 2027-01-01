@@ -2182,6 +2182,19 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
               turnInput.runtimePolicy.workspace?.extraRoots ?? [],
               (root) => museCanonicalPath(root).pipe(Effect.flatMap(museWorkspaceRoot)),
             );
+            const appContextBlock =
+              turnInput.appContext && turnInput.appContext.length > 0
+                ? "\n\n" +
+                  turnInput.appContext
+                    .map((entry) => {
+                      const updatedAt =
+                        entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
+                      return entry.key.startsWith("saturn_")
+                        ? `<saturn_context key="${entry.key}"${updatedAt}>${entry.text}</saturn_context>`
+                        : `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
+                    })
+                    .join("\n")
+                : "";
             yield* turnInput.onPromptOffer ?? Effect.void;
             const result = yield* request(
               "turn/start",
@@ -2197,7 +2210,8 @@ export const makeMuseAdapter = Effect.fn("makeMuseAdapter")(function* (
                         reasoningEffort: effort,
                         runtimePolicy: turnInput.runtimePolicy,
                       }) +
-                      (hasBrowserTools ? `\n${T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : ""),
+                      (hasBrowserTools ? `\n${T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim()}\n` : "") +
+                      appContextBlock,
                   },
                   ...parts,
                 ],

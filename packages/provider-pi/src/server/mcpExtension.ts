@@ -412,6 +412,15 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
     },
   });
 
+  let appContextBlock: string | undefined;
+  pi.registerCommand(piMcpConfig.APP_CONTEXT_COMMAND, {
+    description: "Deliver Saturn experience and app context through the system prompt",
+    handler: async (args) => {
+      const encoded = args.trim();
+      appContextBlock = encoded ? Buffer.from(encoded, "base64").toString("utf8") : undefined;
+    },
+  });
+
   // Off until T3 asks, so the status exists only while background compaction is on.
   let reportsCompactionPoint = false;
   const reportCompactionPoint = (
@@ -667,6 +676,19 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
         "warning",
       );
     });
+    pi.on("before_agent_start", (event) => {
+      if (!appContextBlock) return undefined;
+      const sections = event.systemPromptOptions?.sections;
+      if (
+        sections &&
+        typeof sections === "object" &&
+        event.systemPromptOptions?.forceSystemPrompt === undefined
+      ) {
+        sections.t3_code_app_context = appContextBlock;
+        return undefined;
+      }
+      return { systemPrompt: event.systemPrompt + "\n\n" + appContextBlock };
+    });
     return;
   }
 
@@ -871,8 +893,12 @@ export default async function t3McpExtension(pi: ExtensionAPI) {
     ) {
       // A full prompt override bypasses Pi's later section rendering.
       sections.t3_code_orchestration = instructions;
+      if (appContextBlock) {
+        sections.t3_code_app_context = appContextBlock;
+      }
       return undefined;
     }
-    return { systemPrompt: event.systemPrompt + "\n\n" + instructions };
+    const extraContext = appContextBlock ? "\n\n" + appContextBlock : "";
+    return { systemPrompt: event.systemPrompt + "\n\n" + instructions + extraContext };
   });
 }

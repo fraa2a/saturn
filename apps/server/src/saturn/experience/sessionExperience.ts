@@ -1,9 +1,11 @@
 import {
-  getBrainContextSummary,
+  getStructuredBrainContext,
   isAgentMeshInstalled,
   refreshBrainMapInBackground,
   retireFactInBrain,
   syncConfirmedFactsToBrain,
+  type AgentMeshCliRunner,
+  type BrainContextStatus,
 } from "./brainSync.ts";
 import {
   emptyFacts,
@@ -16,7 +18,21 @@ import {
 import { isGitCommitCommand, observe } from "./observe.ts";
 import { findRepository, RepositoryStore, type RepositoryStoreOptions } from "./repositoryStore.ts";
 
-const MAX_COMBINED_CONTEXT_BYTES = 3_600;
+const MAX_COMBINED_CONTEXT_BYTES = 7_000;
+const MAX_DESIGN_SECTION_BYTES = 2_800;
+const MAX_FACTS_SECTION_BYTES = 1_600;
+const MAX_DIAGNOSTICS_BYTES = 450;
+const DEFAULT_CODEX_CHUNK_MAX_BYTES = 3_800;
+
+export interface SaturnPromptContextSections {
+  readonly agentMeshInstruction?: string;
+  readonly designProfile?: string;
+  readonly diagnostics?: string;
+  readonly facts?: string;
+  readonly brainSummary?: string;
+  readonly profileHash?: string;
+  readonly brainStatus?: BrainContextStatus;
+}
 
 interface SessionState {
   readonly facts: SessionFacts;
@@ -56,32 +72,103 @@ const AGENTMESH_INSTRUCTION =
   "AgentMesh is installed. Inside an AgentMesh run, start workers with `agentmesh agent start`, not `delegate_task` or a native subagent: they run as Saturn subagents. Outside a run, delegate as usual. Never launch claude, codex or agy by hand.";
 
 function truncateUtf8Bytes(text: string, maxBytes: number): string {
+  if (maxBytes <= 0) return "";
   if (Buffer.byteLength(text, "utf8") <= maxBytes) return text;
   const suffix = "\n[truncated]";
-  const budget = Math.max(0, maxBytes - Buffer.byteLength(suffix, "utf8"));
-  let end = text.length;
-  while (end > 0 && Buffer.byteLength(text.slice(0, end), "utf8") > budget) {
-    end = Math.floor(end * 0.9);
+  const suffixBytes = Buffer.byteLength(suffix, "utf8");
+  if (maxBytes <= suffixBytes) return "";
+  const budget = maxBytes - suffixBytes;
+  let low = 0;
+  let high = text.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (Buffer.byteLength(text.slice(0, mid), "utf8") <= budget) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  // Avoid splitting surrogate pairs.
+  let end = low;
+  if (end > 0 && end < text.length) {
+    const code = text.charCodeAt(end - 1);
+    if (code >= 0xd800 && code <= 0xdbff) end -= 1;
   }
   return `${text.slice(0, end).trimEnd()}${suffix}`;
 }
 
-/** Loads learned repository facts and bounded Second Brain context for prompt injection. */
-export async function loadSaturnPromptContext(
+/** Splits context into UTF-8 byte-bounded chunks so Codex never silently truncates >4000 B entries. */
+export function splitUtf8ContextChunks(
+  text: string,
+  maxBytesPerChunk: number = DEFAULT_CODEX_CHUNK_MAX_BYTES,
+): ReadonlyArray<string> {
+  if (Buffer.byteLength(text, "utf8") <= maxBytesPerChunk) {
+    return [text];
+  }
+  const paragraphs = text.split(/\n\n+/u);
+  const chunks: Array<string> = [];
+  let current = "";
+  for (const para of paragraphs) {
+    const candidate = current ? `${current}\n\n${para}` : para;
+    if (Buffer.byteLength(candidate, "utf8") <= maxBytesPerChunk) {
+      current = candidate;
+      continue;
+    }
+    if (current) {
+      chunks.push(current);
+      current = "";
+    }
+    if (Buffer.byteLength(para, "utf8") <= maxBytesPerChunk) {
+      current = para;
+      continue;
+    }
+    // Single paragraph exceeds chunk limit: split cleanly by lines, then UTF-8 safe slices.
+    let lineBuf = "";
+    for (const line of para.split("\n")) {
+      const next = lineBuf ? `${lineBuf}\n${line}` : line;
+      if (Buffer.byteLength(next, "utf8") <= maxBytesPerChunk) {
+        lineBuf = next;
+        continue;
+      }
+      if (lineBuf) {
+        chunks.push(lineBuf);
+        lineBuf = "";
+      }
+      if (Buffer.byteLength(line, "utf8") <= maxBytesPerChunk) {
+        lineBuf = line;
+      } else {
+        chunks.push(truncateUtf8Bytes(line, maxBytesPerChunk));
+      }
+    }
+    if (lineBuf) current = lineBuf;
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+/** Loads repository facts and structured Second Brain context with per-section byte budgets. */
+export async function loadSaturnPromptContextSections(
   cwd: string | null | undefined,
   options?: {
     readonly storeOptions?: RepositoryStoreOptions;
     readonly maxBytes?: number;
     readonly includeBrainContext?: boolean;
+    readonly forceRefreshBrain?: boolean;
+    readonly runner?: AgentMeshCliRunner;
   },
-): Promise<string | undefined> {
+): Promise<SaturnPromptContextSections | undefined> {
   if (!cwd) return undefined;
-  const [repository, brainSummary, agentMesh] = await Promise.all([
+  const [repository, brain, agentMesh] = await Promise.all([
     resolveRepositoryCached(cwd),
     options?.includeBrainContext === false
       ? Promise.resolve(undefined)
-      : getBrainContextSummary(cwd),
-    isAgentMeshInstalled(cwd),
+      : getStructuredBrainContext(cwd, {
+          ...(options?.forceRefreshBrain !== undefined
+            ? { forceRefresh: options.forceRefreshBrain }
+            : {}),
+          ...(options?.runner !== undefined ? { runner: options.runner } : {}),
+        }),
+    isAgentMeshInstalled(cwd, options?.runner),
   ]);
 
   let factsSection: string | undefined;
@@ -89,19 +176,80 @@ export async function loadSaturnPromptContext(
     const store = new RepositoryStore("facts", repository, emptyFacts, options?.storeOptions);
     const file = await store.read();
     factsSection = formatFactsSection(file);
-    if (Object.values(file.facts).some(isUnsavedFact)) {
+    if (options?.runner === undefined && Object.values(file.facts).some(isUnsavedFact)) {
       void syncConfirmedFactsToBrain(store, file, cwd).catch(() => {});
     }
   }
 
-  const sections = [
-    agentMesh ? AGENTMESH_INSTRUCTION : undefined,
-    factsSection,
-    brainSummary ? `Second Brain context for this repository:\n${brainSummary}` : undefined,
-  ].filter((section): section is string => Boolean(section && section.trim().length > 0));
+  const totalBudget = options?.maxBytes ?? MAX_COMBINED_CONTEXT_BYTES;
+  let remaining = totalBudget;
+  const take = (raw: string | undefined, cap: number): string | undefined => {
+    if (!raw || !raw.trim() || remaining <= 0) return undefined;
+    const budget = Math.min(cap, remaining);
+    const bounded = truncateUtf8Bytes(raw.trim(), budget);
+    if (!bounded) return undefined;
+    remaining = Math.max(0, remaining - Buffer.byteLength(bounded, "utf8") - 2);
+    return bounded;
+  };
 
-  if (sections.length === 0) return undefined;
-  return truncateUtf8Bytes(sections.join("\n\n"), options?.maxBytes ?? MAX_COMBINED_CONTEXT_BYTES);
+  // Reserve budget in strict priority: host rule, active design profile, brain diagnostics, then facts/summary.
+  // Keeps design preferences intact even when operational notes or summaries are large.
+  const agentMeshInstruction = take(agentMesh ? AGENTMESH_INSTRUCTION : undefined, 600);
+  const designHeader = brain?.profileHash
+    ? `Design profile (hash ${brain.profileHash}, status ${brain.status}):\n${brain.designSection}`
+    : brain?.designSection;
+  const designProfile = take(
+    brain?.designSection ? designHeader : undefined,
+    Math.min(MAX_DESIGN_SECTION_BYTES, Math.floor(totalBudget * 0.6)),
+  );
+  const diagnosticLines =
+    brain && brain.warnings.length > 0 && brain.status !== "unavailable"
+      ? `Second Brain status (${brain.status}): ${brain.warnings.join(" ")}`
+      : undefined;
+  const diagnostics = take(diagnosticLines, MAX_DIAGNOSTICS_BYTES);
+  const facts = take(factsSection, MAX_FACTS_SECTION_BYTES);
+  const brainSummary = take(
+    brain?.summarySection
+      ? `Second Brain context for this repository:\n${brain.summarySection}`
+      : undefined,
+    remaining,
+  );
+
+  if (!agentMeshInstruction && !designProfile && !diagnostics && !facts && !brainSummary) {
+    return undefined;
+  }
+  return {
+    ...(agentMeshInstruction ? { agentMeshInstruction } : {}),
+    ...(designProfile ? { designProfile } : {}),
+    ...(diagnostics ? { diagnostics } : {}),
+    ...(facts ? { facts } : {}),
+    ...(brainSummary ? { brainSummary } : {}),
+    ...(brain?.profileHash ? { profileHash: brain.profileHash } : {}),
+    ...(brain?.status ? { brainStatus: brain.status } : {}),
+  };
+}
+
+/** Loads learned repository facts and section-budgeted Second Brain context for prompt injection. */
+export async function loadSaturnPromptContext(
+  cwd: string | null | undefined,
+  options?: {
+    readonly storeOptions?: RepositoryStoreOptions;
+    readonly maxBytes?: number;
+    readonly includeBrainContext?: boolean;
+    readonly forceRefreshBrain?: boolean;
+    readonly runner?: AgentMeshCliRunner;
+  },
+): Promise<string | undefined> {
+  const sections = await loadSaturnPromptContextSections(cwd, options);
+  if (!sections) return undefined;
+  const ordered = [
+    sections.agentMeshInstruction,
+    sections.designProfile,
+    sections.diagnostics,
+    sections.facts,
+    sections.brainSummary,
+  ].filter((part): part is string => Boolean(part && part.trim().length > 0));
+  return ordered.length > 0 ? ordered.join("\n\n") : undefined;
 }
 
 /** Observes a completed shell command to learn repository facts and refresh the brain map on git commit. */

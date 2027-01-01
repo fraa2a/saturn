@@ -210,4 +210,43 @@ describe("outputFilters", () => {
     NodeAssert.ok(output.includes("error[E0308]: mismatched types"));
     NodeAssert.ok(!output.includes("Compiling dep_0"));
   });
+
+  it("bypasses lossy compression for visual/design MCP tools and design token commands", async () => {
+    const htmlWithCssAndSvg =
+      "<!doctype html><html><head><style>.card{background:#1E1E1E;border-radius:4px}</style></head><body>" +
+      "<svg viewBox='0 0 24 24'><path d='M0 0h24v24H0z'/></svg>" +
+      "<main>" +
+      "<p>Design system token inspection content.</p>".repeat(80) +
+      "</main></body></html>";
+    const visualResult = {
+      content: [{ type: "text", text: htmlWithCssAndSvg }],
+      isError: false,
+    };
+
+    const previewUntouched = await compressMcpToolResult(visualResult, "preview_snapshot");
+    NodeAssert.equal(previewUntouched.content[0]!.text, htmlWithCssAndSvg);
+
+    const figmaUntouched = await filterClaudeResult("mcp__figma__get_design_context", {}, [
+      { type: "text", text: htmlWithCssAndSvg },
+    ]);
+    NodeAssert.equal(figmaUntouched, undefined);
+
+    const playwrightUntouched = await filterClaudeResult("mcp__playwright__browser_snapshot", {}, [
+      { type: "text", text: htmlWithCssAndSvg },
+    ]);
+    NodeAssert.equal(playwrightUntouched, undefined);
+
+    const tokensJson = JSON.stringify(
+      {
+        tokens: Array.from({ length: 30 }, (_, i) => ({
+          name: `surface-${i}`,
+          value: "#1E1E1E",
+          role: "panel",
+        })),
+      },
+      null,
+      2,
+    );
+    NodeAssert.equal(filterOutput("node dump tokens.json", tokensJson), undefined);
+  });
 });

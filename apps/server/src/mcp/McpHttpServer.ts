@@ -1518,6 +1518,7 @@ const withSaturnMcpOutputFilter = Effect.fn("McpHttpServer.withSaturnMcpOutputFi
   const filteringServer = McpServer.McpServer.of({
     ...server,
     addTool: Effect.fn("McpServer.addTool", { attributes: routineSpan })(function (options) {
+      const toolName = options.tool.name;
       return server.addTool({
         ...options,
         handle: Effect.fnUntraced(function* (payload) {
@@ -1525,7 +1526,9 @@ const withSaturnMcpOutputFilter = Effect.fn("McpHttpServer.withSaturnMcpOutputFi
           // A linked environment parses the text as JSON; only agents read the compressed form.
           const invocation = yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext);
           if (Option.getOrUndefined(invocation)?.client?.linked === true) return result;
-          return yield* Effect.promise(() => compressMcpToolResult(result).catch(() => result));
+          return yield* Effect.promise(() =>
+            compressMcpToolResult(result, toolName).catch(() => result),
+          );
         }),
       });
     }),

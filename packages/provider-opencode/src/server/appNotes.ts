@@ -14,11 +14,14 @@ export const recordAppNotes = (delivered: DeliveredAppNotes, notes: AppNotes) =>
   for (const note of notes) delivered.set(note.key, note.text);
 };
 
-// Notes are written by the app, so they are tagged as external rather than as the user's words.
+// Host Saturn notes use <saturn_context>; third-party app widget notes stay tagged as external.
 export const appNotesText = (notes: AppNotes) =>
   notes
     .map((note) => {
       const updatedAt = note.updatedAt === undefined ? "" : ` updated_at="${note.updatedAt}"`;
+      if (note.key.startsWith("saturn_")) {
+        return `<saturn_context key="${note.key}"${updatedAt}>${note.text}</saturn_context>`;
+      }
       return `<external_${note.key}${updatedAt}>${note.text}</external_${note.key}>`;
     })
     .join("\n");

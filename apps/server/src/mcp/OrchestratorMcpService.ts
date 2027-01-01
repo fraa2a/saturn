@@ -132,7 +132,12 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
+import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ServerConfig from "../config.ts";
+import {
+  formatDelegatedAttachmentsManifest,
+  ingestDelegatedAttachments,
+} from "./delegateAttachments.ts";
 import * as ContextHandoffService from "../orchestration-v2/ContextHandoffService.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
 import {
@@ -702,6 +707,26 @@ function invalidOptionSelections(
   return problems;
 }
 
+const REASONING_OPTION_IDS = new Set(["effort", "reasoningEffort"]);
+
+function normalizeReasoningAliases(
+  descriptors: ReadonlyArray<ProviderOptionDescriptor> | undefined,
+  options: ReadonlyArray<ProviderOptionSelection> | undefined,
+): ReadonlyArray<ProviderOptionSelection> | undefined {
+  if (descriptors === undefined || options === undefined || options.length === 0) return options;
+  const knownIds = new Set(descriptors.map((descriptor) => descriptor.id));
+  const advertisedReasoning = descriptors.find((descriptor) =>
+    REASONING_OPTION_IDS.has(descriptor.id),
+  );
+  if (advertisedReasoning === undefined) return options;
+  return options.map((selection) => {
+    if (!knownIds.has(selection.id) && REASONING_OPTION_IDS.has(selection.id)) {
+      return { ...selection, id: advertisedReasoning.id };
+    }
+    return selection;
+  });
+}
+
 /** Validate and normalize requested options against the model's advertised option descriptors. */
 export const validateModelOptions = (
   provider: ServerProvider,
@@ -710,7 +735,8 @@ export const validateModelOptions = (
   descriptorModel: ServerProviderModel | undefined = advertisedModel(provider, model),
 ): Effect.Effect<ReadonlyArray<ProviderOptionSelection> | undefined, OrchestratorMcpFailure> => {
   const descriptors = descriptorModel?.capabilities?.optionDescriptors;
-  const normalized = withLegacyUltracodeEffort(descriptors, options);
+  const aliased = normalizeReasoningAliases(descriptors, options);
+  const normalized = withLegacyUltracodeEffort(descriptors, aliased);
   if (normalized === undefined) return Effect.undefined;
   const invalid = invalidOptionSelections(normalized, descriptors);
   return invalid.length > 0
@@ -3838,6 +3864,30 @@ const make = Effect.gen(function* () {
         };
       }
       const parentNodeId = parentRun.rootNodeId;
+      const derivedChildThreadId = IdAllocator.derive.delegatedTaskThread({ commandId });
+      const ingestedAttachments =
+        input.attachments && input.attachments.length > 0
+          ? yield* Effect.tryPromise({
+              try: () =>
+                ingestDelegatedAttachments({
+                  attachmentsDir,
+                  childThreadId: derivedChildThreadId,
+                  commandId,
+                  attachments: input.attachments!,
+                }),
+              catch: (cause) =>
+                failure(
+                  "invalid_request",
+                  cause instanceof Error
+                    ? cause.message
+                    : `Invalid delegated attachment: ${String(cause)}`,
+                ),
+            })
+          : undefined;
+      const finalTaskText =
+        ingestedAttachments && ingestedAttachments.records.length > 0
+          ? `${taskPrompt(input)}${formatDelegatedAttachmentsManifest(ingestedAttachments.records)}`
+          : taskPrompt(input);
       // The command commits the child's preparing run, which only this call
       // prepares, so a caller that goes away must not stop it in between.
       return yield* Effect.uninterruptibleMask((restore) =>
@@ -3854,7 +3904,10 @@ const make = Effect.gen(function* () {
               parentThreadId: scope.thread.threadId,
               parentRunId: parentRun.id,
               parentNodeId,
-              task: taskPrompt(input),
+              task: finalTaskText,
+              ...(ingestedAttachments && ingestedAttachments.attachments.length > 0
+                ? { attachments: [...ingestedAttachments.attachments] }
+                : {}),
               ...(title === undefined ? {} : { title }),
               modelSelection: target.modelSelection,
               runtimeMode,

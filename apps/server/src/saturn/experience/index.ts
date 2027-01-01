@@ -1,9 +1,15 @@
 export {
   clearBrainContextCache,
   getBrainContextSummary,
+  getStructuredBrainContext,
+  isAgentMeshInstalled,
   refreshBrainMapInBackground,
   retireFactInBrain,
   syncConfirmedFactsToBrain,
+  type AgentMeshCliResult,
+  type AgentMeshCliRunner,
+  type BrainContextStatus,
+  type StructuredBrainContext,
 } from "./brainSync.ts";
 export {
   brainFactTitle,
@@ -20,7 +26,13 @@ export {
 } from "./facts.ts";
 export { isGitCommitCommand, observe, type Invocation, type Observation } from "./observe.ts";
 export { findRepository, RepositoryStore, type RepositoryStoreOptions } from "./repositoryStore.ts";
-export { loadSaturnPromptContext, observeSaturnShellCommand } from "./sessionExperience.ts";
+export {
+  loadSaturnPromptContext,
+  loadSaturnPromptContextSections,
+  observeSaturnShellCommand,
+  splitUtf8ContextChunks,
+  type SaturnPromptContextSections,
+} from "./sessionExperience.ts";
 export {
   formatRecoveryNote,
   normalizeFailureSignature,

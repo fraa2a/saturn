@@ -9,6 +9,7 @@ import { t3CodeOrchestrationSections } from "@t3tools/provider-core/server/orche
 import { PULL_REQUEST_LINKING_INSTRUCTIONS } from "@t3tools/provider-core/server/runtimeInstructions";
 
 import {
+  PI_T3_APP_CONTEXT_COMMAND,
   PI_T3_COMPACTION_EXTENSION_SOURCE,
   PI_T3_COMPACTION_POINT_COMMAND,
   PI_T3_COMPACTION_POINT_STATUS,
@@ -135,6 +136,26 @@ describe("Pi orchestration prompt section", () => {
     bridge.restoreActiveTools([...bridge.getActiveTools(), "subagent"]);
     await start();
     assert.include(sections.t3_code_orchestration, t3CodeOrchestrationSections(true)[0]!);
+  });
+
+  it("injects saturn appContext via before_agent_start without touching user prompt text", async () => {
+    const handlers = await loadHooks();
+    const setContext = handlers.get(`/${PI_T3_APP_CONTEXT_COMMAND}`) as CommandHandler;
+    const beforeStart = handlers.get("before_agent_start") as (
+      event: { systemPrompt: string; systemPromptOptions?: { sections?: Record<string, string> } },
+      ctx: { ui: { notify: () => void }; isProjectTrusted: () => boolean },
+    ) => { systemPrompt: string } | undefined;
+    assert.isDefined(setContext);
+    const sentinel = '<saturn_context key="saturn_experience">DESIGN_SENTINEL_PI</saturn_context>';
+    await setContext(Buffer.from(sentinel, "utf8").toString("base64"));
+
+    const ctx = { ui: { notify: () => {} }, isProjectTrusted: () => true };
+    const sections: Record<string, string> = {};
+    beforeStart({ systemPrompt: "base", systemPromptOptions: { sections } }, ctx);
+    assert.include(sections.t3_code_app_context, "DESIGN_SENTINEL_PI");
+
+    const fallback = beforeStart({ systemPrompt: "base" }, ctx);
+    assert.include(fallback?.systemPrompt ?? "", "DESIGN_SENTINEL_PI");
   });
 });
 

@@ -6,6 +6,7 @@ import {
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
   t3AcpPromptWithInstructions,
+  t3CodeOrchestrationSections,
   t3OrchestrationPrompt,
   t3OrchestrationSystemPrompt,
 } from "./orchestrationInstructions.ts";
@@ -216,5 +217,17 @@ describe("T3 device instructions", () => {
 
     const prose = "Why does <t3_code_instructions> show up in chat?";
     assert.equal(stripT3PromptInstructions(prose), prose);
+  });
+
+  it("preserves shared preview guard while allowing headless visual QA and stays under Codex 4000 byte cap", () => {
+    const sections = t3CodeOrchestrationSections(true, { themeRouting: true, widgetRouting: true });
+    for (const section of sections) {
+      assert.isBelow(Buffer.byteLength(section, "utf8"), 4_000);
+    }
+    const visuals = sections.find((section) => section.includes("### Visuals and preview"));
+    assert.isDefined(visuals);
+    assert.include(visuals!, "Never use `preview_*` unasked");
+    assert.include(visuals!, "headless/sandboxed verification");
+    assert.include(visuals!, "agentmesh look");
   });
 });

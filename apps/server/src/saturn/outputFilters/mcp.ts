@@ -1,3 +1,4 @@
+import { isVisualOrDesignToolName } from "./filter.ts";
 import { filterServerToolOutput } from "./index.ts";
 
 interface McpTextBlock {
@@ -26,11 +27,14 @@ function isMcpCallToolResultLike(value: unknown): value is McpCallToolResultLike
 
 /**
  * Compresses large JSON or HTML text blocks inside an MCP CallToolResult using
- * Saturn's lossless output filters so every provider calling Saturn MCP tools
- * receives reduced token output while preserving structuredContent and errors.
+ * Saturn's output filters while skipping visual, browser, DOM and design tools
+ * whose markup, styles or tokens must remain lossless.
  */
-export async function compressMcpToolResult<T>(result: T): Promise<T> {
+export async function compressMcpToolResult<T>(result: T, toolName?: string): Promise<T> {
   if (!isMcpCallToolResultLike(result) || result.isError === true) {
+    return result;
+  }
+  if (isVisualOrDesignToolName(toolName)) {
     return result;
   }
 
