@@ -181,6 +181,7 @@ import { buildCodexAdditionalContext } from "../../provider/CodexDeveloperInstru
 import {
   loadSaturnPromptContext,
   observeSaturnShellCommand,
+  splitUtf8ContextChunks,
 } from "../../saturn/experience/index.ts";
 import {
   describeMcpElicitation,
@@ -1060,11 +1061,16 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
             getModelSelectionStringOptionValue(input.modelSelection, "cyberAccessProgram"),
             input.cyberAccess.defaultProgram,
           ].find(isCodexCyberAccessProgram);
-    // MCP-written app context must be quoted user input, not developer instructions.
+    // MCP-written app context stays untrusted user input; Saturn host keys are trusted application context.
     const appContext = Object.fromEntries(
       (input.appContext ?? []).map((entry) => [
         entry.key,
-        { kind: "untrusted" as const, value: entry.text },
+        {
+          kind: (entry.key.startsWith("saturn_") ? "application" : "untrusted") as
+            | "application"
+            | "untrusted",
+          value: entry.text,
+        },
       ]),
     );
     const t3Context =
@@ -1092,10 +1098,20 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
     const saturnContextText = yield* Effect.promise(() =>
       loadSaturnPromptContext(input.runtimePolicy.cwd).catch(() => undefined),
     );
-    const saturnExperienceContext =
-      saturnContextText === undefined
-        ? undefined
-        : { saturn_experience: { kind: "application" as const, value: saturnContextText } };
+    const saturnExperienceContext = (() => {
+      if (saturnContextText === undefined) return undefined;
+      // Codex silently truncates any additionalContext entry over 4,000 UTF-8 bytes; split cleanly under 3,800 B.
+      const chunks = splitUtf8ContextChunks(saturnContextText, 3_800);
+      if (chunks.length === 1) {
+        return { saturn_experience: { kind: "application" as const, value: chunks[0]! } };
+      }
+      return Object.fromEntries(
+        chunks.map((chunk, idx) => [
+          `saturn_experience_${String(idx + 1).padStart(2, "0")}`,
+          { kind: "application" as const, value: chunk },
+        ]),
+      );
+    })();
     const additionalContext =
       t3Context === undefined &&
       workspaceContext === undefined &&

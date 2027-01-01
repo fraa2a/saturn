@@ -11,6 +11,7 @@ export {
   filterDocument,
   filterOutput,
   filterSearch,
+  isVisualOrDesignToolName,
   withNotices,
   type FilteredOutput,
 } from "./filter.ts";

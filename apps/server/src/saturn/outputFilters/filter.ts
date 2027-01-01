@@ -23,6 +23,14 @@ const DOWNLOADS_PAGE = new Set([
 ]);
 const LOCAL_HOST = /\blocalhost\b|\b127\.0\.0\.1\b|\b0\.0\.0\.0\b|\[::1\]|\.(local|test)\b/i;
 const CURL_HEADER = /^\s*% Total[^\n]*\n([^\n]*Speed)\r?\n/;
+const VISUAL_OR_DESIGN_TOOL =
+  /(?:^|__)(?:preview_|t3_preview_|html_preview|html_render|device_|t3_theme_read|browser_|playwright|chrome[-_]?devtools|figma)/i;
+const DESIGN_ARTIFACT_COMMAND =
+  /\b(?:DESIGN\.md|tokens?\.json|theme\.json|tailwind\.config|agentmesh\s+(?:look|brain\s+context))\b/i;
+
+export function isVisualOrDesignToolName(toolName: string | undefined): boolean {
+  return typeof toolName === "string" && VISUAL_OR_DESIGN_TOOL.test(toolName);
+}
 
 const TABLES_NOTE =
   "JSON with arrays as tables, all data kept. An empty cell is a missing key, `a.b` is key b inside a.";
@@ -38,6 +46,7 @@ export interface FilteredOutput {
 
 export function filterOutput(command: string, output: string): FilteredOutput | undefined {
   if (output.length < MIN_LENGTH || output.length > MAX_LENGTH) return undefined;
+  if (DESIGN_ARTIFACT_COMMAND.test(command)) return undefined;
   const program = findProgram(command);
   const isDownload = program !== undefined && DOWNLOADS_PAGE.has(program.name);
   const source = isDownload ? removeCurlProgress(output) : output;

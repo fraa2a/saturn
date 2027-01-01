@@ -3183,16 +3183,34 @@ export const makeCursorAdapter = Effect.fn("makeCursorAdapter")(function* (
             ),
             runtimePolicy: turnInput.runtimePolicy,
           });
+          const appContextText =
+            turnInput.appContext && turnInput.appContext.length > 0
+              ? turnInput.appContext
+                  .map((entry) => {
+                    const updatedAt =
+                      entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
+                    return entry.key.startsWith("saturn_")
+                      ? `<saturn_context key="${entry.key}"${updatedAt}>${entry.text}</saturn_context>`
+                      : `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
+                  })
+                  .join("\n")
+              : "";
+          const userTextWithContext =
+            appContextText.length > 0
+              ? userText.length > 0
+                ? `${appContextText}\n\n${userText}`
+                : appContextText
+              : userText;
           // Resend only on a new/compacted/rewound conversation or when the instructions change.
           const sendRuntimeInstructions = delivered.runtime !== runtimeInstructions;
           const text = sendRuntimeInstructions
-            ? userText.length === 0
+            ? userTextWithContext.length === 0
               ? runtimeInstructions
-              : `${userText}\n\n${runtimeInstructions}`
-            : userText;
+              : `${userTextWithContext}\n\n${runtimeInstructions}`
+            : userTextWithContext;
           return {
             message: images.length === 0 ? text : ({ text, images } satisfies SDKUserMessage),
-            prompt: userText,
+            prompt: userTextWithContext,
             runtimeInstructions: sendRuntimeInstructions ? runtimeInstructions : undefined,
           };
         });

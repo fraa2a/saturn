@@ -2643,6 +2643,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
         Effect.asVoid,
       );
 
+      const deliveredAppContext = new Map<string, Map<string, string>>();
       const beginTurn = Effect.fnUntraced(function* (
         turnInput: ProviderAdapter.ProviderAdapterTurnInput,
         compactOnly: boolean,
@@ -2669,7 +2670,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
         }
         const session = yield* load(state, turnInput.modelSelection, turnInput.runtimePolicy);
         yield* applySettings(state, session, turnInput.modelSelection, turnInput.runtimePolicy);
-        const prompt =
+        const basePrompt =
           adopts || compacting || suppressInit
             ? undefined
             : yield* resolveMessage(
@@ -2677,6 +2678,28 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
                 turnInput.resume === true ? { ...message, text: RESUME_PROMPT } : message,
                 turnInput.inlineContextLength,
               );
+        const seenContext = deliveredAppContext.get(state.nativeId) ?? new Map<string, string>();
+        const unseenContext = (turnInput.appContext ?? []).filter(
+          (entry) => seenContext.get(entry.key) !== entry.text,
+        );
+        const prompt = (() => {
+          if (basePrompt === undefined || unseenContext.length === 0) return basePrompt;
+          const prefix = unseenContext
+            .map((entry) => {
+              const updatedAt =
+                entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
+              return entry.key.startsWith("saturn_")
+                ? `<saturn_context key="${entry.key}"${updatedAt}>${entry.text}</saturn_context>`
+                : `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
+            })
+            .join("\n");
+          for (const entry of unseenContext) seenContext.set(entry.key, entry.text);
+          deliveredAppContext.set(state.nativeId, seenContext);
+          return {
+            ...basePrompt,
+            prompt: `${prefix}\n\n${basePrompt.prompt}`,
+          };
+        })();
         const { wake } = state;
         // Only stored events can be rewound to, so an ephemeral one cannot name the turn.
         const wakeEvent = wake?.held.find(

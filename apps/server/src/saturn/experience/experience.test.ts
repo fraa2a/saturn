@@ -6,18 +6,23 @@ import * as NodePath from "node:path";
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { describe, it } from "vite-plus/test";
 import {
+  clearBrainContextCache,
   CONFIRMATIONS,
   emptyFacts,
   formatFactsSection,
   formatRecoveryNote,
+  getStructuredBrainContext,
   isConfirmed,
   isGitCommitCommand,
+  loadSaturnPromptContext,
   observe,
   REPEATS,
   RepositoryStore,
   SessionFacts,
+  splitUtf8ContextChunks,
   StuckAgentDetector,
   UniversalTurnMonitor,
+  type AgentMeshCliRunner,
 } from "./index.ts";
 
 describe("saturn experience", () => {
@@ -163,5 +168,92 @@ describe("saturn experience", () => {
       NodeAssert.equal(detected.threadId, threadId);
       NodeAssert.ok(detected.recoveryNote.includes("The same error came back 3 times"));
     }
+  });
+
+  it("preserves design profile under long Unicode summaries and splits Codex chunks under 4000 bytes", async () => {
+    clearBrainContextCache();
+    const sentinel = "DESIGN_SENTINEL_CARBON_#1E1E1E_SHARP_4PX";
+    const longUnicodeSummary =
+      "Stato operativo del progetto: " + "dettagli tecnici èàòù ".repeat(400);
+    const fakeJson = JSON.stringify({
+      version: 1,
+      brain_status: "ok",
+      profile_hash: "abc123def456",
+      warnings: [],
+      sections: {
+        design: `## Carbon: design preferences (explicit or verified)\n- [Carbon, explicit, 2027-01-01] Surface: ${sentinel}`,
+        state: `## Carbon: current state\n${longUnicodeSummary}`,
+      },
+      rendered: `${longUnicodeSummary}\n${sentinel}`,
+    });
+    const runner: AgentMeshCliRunner = async (args) => {
+      if (args[0] === "--version") return { ok: true, stdout: "agentmesh 0.3.1\n" };
+      if (args.includes("--json")) return { ok: true, stdout: fakeJson };
+      return { ok: true, stdout: "" };
+    };
+
+    const prompt = await loadSaturnPromptContext(NodeOS.tmpdir(), {
+      maxBytes: 3_600,
+      runner,
+    });
+    NodeAssert.ok(prompt);
+    NodeAssert.ok(
+      prompt.includes(sentinel),
+      "design sentinel must survive tight total byte budget",
+    );
+    NodeAssert.ok(prompt.includes("abc123def456"), "profile hash must be included");
+    NodeAssert.ok(Buffer.byteLength(prompt, "utf8") <= 3_600);
+
+    // Larger combined context splits cleanly into UTF-8 chunks strictly under 3,800 bytes for Codex.
+    const bigContext = await loadSaturnPromptContext(NodeOS.tmpdir(), {
+      maxBytes: 7_000,
+      runner,
+    });
+    NodeAssert.ok(bigContext);
+    const chunks = splitUtf8ContextChunks(bigContext, 3_800);
+    NodeAssert.ok(chunks.length >= 2);
+    for (const chunk of chunks) {
+      NodeAssert.ok(Buffer.byteLength(chunk, "utf8") <= 3_800);
+    }
+    NodeAssert.ok(chunks.join("\n\n").includes(sentinel));
+  });
+
+  it("reports timeout/error explicitly without caching empty undefined success", async () => {
+    clearBrainContextCache();
+    let calls = 0;
+    const flakyRunner: AgentMeshCliRunner = async (args) => {
+      calls += 1;
+      if (calls <= 2) {
+        return { ok: false, stdout: "", timedOut: true, error: "ETIMEDOUT" };
+      }
+      if (args.includes("--json")) {
+        return {
+          ok: true,
+          stdout: JSON.stringify({
+            version: 1,
+            brain_status: "ok",
+            profile_hash: "recovered999",
+            warnings: [],
+            sections: { design: "## Design\n- Recovered preference" },
+          }),
+        };
+      }
+      return { ok: false, stdout: "" };
+    };
+
+    const first = await getStructuredBrainContext("/fake/repo", {
+      timeoutMs: 100,
+      runner: flakyRunner,
+    });
+    NodeAssert.equal(first.status, "timeout");
+    NodeAssert.ok(first.warnings.some((w) => w.includes("timed out")));
+
+    // Subsequent call immediately recovers instead of serving a cached empty result.
+    const second = await getStructuredBrainContext("/fake/repo", {
+      timeoutMs: 100,
+      runner: flakyRunner,
+    });
+    NodeAssert.equal(second.status, "ok");
+    NodeAssert.ok(second.designSection?.includes("Recovered preference"));
   });
 });

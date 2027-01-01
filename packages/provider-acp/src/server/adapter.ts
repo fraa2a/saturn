@@ -222,6 +222,9 @@ type AcpAppContextEntry = NonNullable<
 
 function formatAcpAppContextEntry(entry: AcpAppContextEntry): string {
   const updatedAt = entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
+  if (entry.key.startsWith("saturn_")) {
+    return `<saturn_context key="${entry.key}"${updatedAt}>${entry.text}</saturn_context>`;
+  }
   return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
 }
 

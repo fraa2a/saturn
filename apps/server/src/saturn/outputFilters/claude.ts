@@ -6,6 +6,7 @@ import {
   filterDocument,
   filterOutput,
   filterSearch,
+  isVisualOrDesignToolName,
   withNotices,
 } from "./filter.ts";
 import { writeOutputFile } from "./outputFiles.ts";
@@ -26,6 +27,7 @@ export async function filterClaudeResult(
   response: unknown,
 ): Promise<unknown> {
   if (toolName === "Read") return undefined;
+  if (isVisualOrDesignToolName(toolName)) return undefined;
   if (isMcpToolName(toolName)) return filterMcpResponse(response);
   if (!isFields(input) || !isFields(response)) return undefined;
   if (toolName === "Bash" || toolName === "PowerShell") {

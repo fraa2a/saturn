@@ -102,6 +102,7 @@ import {
 } from "./mcpInjection.ts";
 import {
   PI_FILE_CHANGE_TOOLS,
+  PI_T3_APP_CONTEXT_COMMAND,
   PI_T3_COMPACTION_EXTENSION_SOURCE,
   PI_T3_SUGGESTION_GUARD_EXTENSION_SOURCE,
   T3_PI_CACHE_SESSION_ID_ENV,
@@ -4392,6 +4393,25 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
                 ),
                 Effect.ignore,
               );
+            }
+            // Deliver Saturn/app context via extension command so before_agent_start injects it
+            // into the system prompt without wrapping user text (preserving slash-command expansion).
+            if (!continuation && turnInput.appContext && turnInput.appContext.length > 0) {
+              const formattedAppContext = turnInput.appContext
+                .map((entry) => {
+                  const updatedAt =
+                    entry.updatedAt === undefined ? "" : ` updated_at="${entry.updatedAt}"`;
+                  if (entry.key.startsWith("saturn_")) {
+                    return `<saturn_context key="${entry.key}"${updatedAt}>${entry.text}</saturn_context>`;
+                  }
+                  return `<external_${entry.key}${updatedAt}>${entry.text}</external_${entry.key}>`;
+                })
+                .join("\n\n");
+              const encoded = Buffer.from(formattedAppContext, "utf8").toString("base64");
+              yield* request({
+                type: "prompt",
+                message: `/${PI_T3_APP_CONTEXT_COMMAND} ${encoded}`,
+              }).pipe(Effect.ignore);
             }
             // Resolve attachments before turn installation so failures cannot strand activeTurn.
             // Inject instructions through before_agent_start; wrapping user text breaks slash-command expansion.
