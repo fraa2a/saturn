@@ -1023,6 +1023,25 @@ const launchWorkspaceStrategy = Effect.fnUntraced(function* (input: {
   };
 });
 
+export const parseModelOptions = Effect.fn("cli.thread.parseModelOptions")(function* (
+  option: ReadonlyArray<string>,
+) {
+  const options: Array<{ readonly id: string; readonly value: string | boolean }> = [];
+  for (const entry of option) {
+    const separator = entry.indexOf("=");
+    const id = separator < 0 ? "" : entry.slice(0, separator).trim();
+    const value = separator < 0 ? "" : entry.slice(separator + 1).trim();
+    if (id.length === 0 || value.length === 0) {
+      return yield* new ThreadUsageError({ detail: `--option '${entry}' is not id=value.` });
+    }
+    if (options.some((candidate) => candidate.id === id)) {
+      return yield* new ThreadUsageError({ detail: `--option ${id} is given more than once.` });
+    }
+    options.push({ id, value: value === "true" ? true : value === "false" ? false : value });
+  }
+  return options;
+});
+
 /**
  * Options are model specific, so they need an explicit model. `true` and
  * `false` become booleans because boolean options such as fastMode only match
@@ -1042,19 +1061,7 @@ export const launchModelSelection = Effect.fn("cli.thread.launchModelSelection")
     }
     return undefined;
   }
-  const options: Array<{ readonly id: string; readonly value: string | boolean }> = [];
-  for (const entry of input.option) {
-    const separator = entry.indexOf("=");
-    const id = separator < 0 ? "" : entry.slice(0, separator).trim();
-    const value = separator < 0 ? "" : entry.slice(separator + 1).trim();
-    if (id.length === 0 || value.length === 0) {
-      return yield* new ThreadUsageError({ detail: `--option '${entry}' is not id=value.` });
-    }
-    if (options.some((option) => option.id === id)) {
-      return yield* new ThreadUsageError({ detail: `--option ${id} is given more than once.` });
-    }
-    options.push({ id, value: value === "true" ? true : value === "false" ? false : value });
-  }
+  const options = yield* parseModelOptions(input.option);
   return {
     instanceId: input.provider.value,
     model: input.model.value,
@@ -1615,11 +1622,42 @@ const resolveParentThread = Effect.fn("cli.thread.resolveParent")(function* (
   return yield* decodeThreadId(value);
 });
 
+const VALID_ATTACH_ROLES = new Set(["inspiration", "preserve", "avoid"]);
+
+export function parseAttachArgument(
+  raw: string,
+  resolvePath: (value: string) => string,
+): { readonly path: string; readonly role?: "inspiration" | "preserve" | "avoid" } {
+  const eq = raw.indexOf("=");
+  if (eq > 0) {
+    const prefix = raw.slice(0, eq).trim();
+    const rest = raw.slice(eq + 1).trim();
+    if (VALID_ATTACH_ROLES.has(prefix) && rest.length > 0) {
+      return {
+        path: resolvePath(rest),
+        role: prefix as "inspiration" | "preserve" | "avoid",
+      };
+    }
+  }
+  return { path: resolvePath(raw.trim()) };
+}
+
 const printTask = (task: OrchestratorMcpDelegateTaskResult, json: boolean) =>
   json
     ? printJson(task)
     : Console.log(
-        [`${task.taskId}  ${task.status}  ${task.childThreadId ?? ""}`, task.summary ?? ""]
+        [
+          `${task.taskId}  ${task.status}  ${task.childThreadId ?? ""}`,
+          [
+            task.providerInstanceId,
+            task.executedModel ?? task.model,
+            ...(task.options ?? []).map((opt) => `${opt.id}=${String(opt.value)}`),
+          ]
+            .filter((part): part is string => Boolean(part))
+            .join("  "),
+          task.summary ?? "",
+        ]
+          .filter((line) => line.length > 0)
           .join("\n")
           .trimEnd(),
       );
@@ -1678,6 +1716,12 @@ const threadDelegateCommand = Command.make("delegate", {
     Flag.withDescription("Repeat it on a retry to get the same task."),
     Flag.optional,
   ),
+  attach: Flag.String("attach").pipe(
+    Flag.withDescription(
+      "Reference file to attach as <path> or <role>=<path> (role: inspiration|preserve|avoid). Repeatable.",
+    ),
+    Flag.atLeast(0),
+  ),
   json: jsonFlag,
 }).pipe(
   Command.withDescription(
@@ -1698,13 +1742,19 @@ const threadDelegateCommand = Command.make("delegate", {
               ),
               Effect.flatMap(readMessageArgument),
             );
-      // --model alone keeps the thread's provider, and --provider alone its default model.
-      const selection = flags.option.length > 0 ? yield* launchModelSelection(flags) : undefined;
+      // --model alone keeps the thread's provider, --provider alone its default model, and
+      // --option works with any combination (including inherited provider/model).
+      const parsedOptions =
+        flags.option.length > 0 ? yield* parseModelOptions(flags.option) : undefined;
       const target = {
         ...(Option.isSome(flags.provider) ? { providerInstanceId: flags.provider.value } : {}),
         ...(Option.isSome(flags.model) ? { model: flags.model.value } : {}),
-        ...(selection?.options === undefined ? {} : { options: selection.options }),
+        ...(parsedOptions === undefined ? {} : { options: parsedOptions }),
       };
+      const attachments =
+        flags.attach.length > 0
+          ? flags.attach.map((entry) => parseAttachArgument(entry, (value) => path.resolve(value)))
+          : undefined;
       yield* withThreadTools(
         flags,
         Effect.fn("cli.thread.delegate")(function* (tools) {
@@ -1721,6 +1771,7 @@ const threadDelegateCommand = Command.make("delegate", {
               ...(Option.isSome(flags.runtimeMode) ? { runtimeMode: flags.runtimeMode.value } : {}),
               ...(flags.noWake ? { wake: false } : {}),
               ...(Option.isSome(flags.requestId) ? { clientRequestId: flags.requestId.value } : {}),
+              ...(attachments === undefined ? {} : { attachments }),
             },
             OrchestratorMcpDelegateTaskResult,
           );
